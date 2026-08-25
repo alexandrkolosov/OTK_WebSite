@@ -1,42 +1,65 @@
 ---
+/* «Магистраль» footer — the last signage plate. Flat ink, an --mg-edge-ink seam
+   along its top edge so the CTA board above it reads as a separate board, and
+   column heads set as sig-tint signage labels. Styling lives in .mg-foot-* /
+   .mg-footer in src/styles/global.css. */
 import Logo from './Logo.astro';
+import { t } from '../lib/typo';
+
+const services = [
+  { href: '/uslugi/arenda-avto-s-voditelem/', label: 'Аренда авто с водителем' },
+  { href: '/uslugi/arenda-avto-s-ekipazhem/', label: 'Аренда авто с экипажем по заявке' },
+  { href: '/uslugi/pervye-lica/', label: 'Обслуживание первых лиц' },
+  { href: '/uslugi/perevozka-korrespondencii/', label: 'Перевозка корреспонденции' },
+  { href: '/uslugi/tms/', label: 'TMS-платформа ОТК' },
+];
+
+const company = [
+  { href: '/o-kompanii/', label: 'О компании' },
+  { href: '/avtopark/', label: 'Автопарк' },
+  { href: '/keysy/', label: 'Кейсы и клиенты' },
+  { href: '/o-kompanii/#tenders', label: 'Тендеры и закупки' },
+  { href: '/blog/', label: 'Блог' },
+];
+
+const PHONE = '+7 (495) 787-40-95';
+const PHONE_HREF = 'tel:+74957874095';
 ---
-<footer class="bg-accent-900 text-bg">
-  <div class="max-w-container mx-auto px-[clamp(20px,4vw,56px)] pt-[clamp(44px,7vw,100px)] pb-6 grid grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr] gap-x-6 gap-y-9 lg:gap-[clamp(34px,3.8vw,68px)]">
-    <div class="col-span-2 lg:col-span-1 flex flex-col gap-[14px]">
+<footer class="mg-footer">
+  <div class="mg-foot-grid">
+    <div class="mg-foot-brand">
       <Logo variant="footer" width={96} height={29} />
-      <p class="m-0 text-sm leading-[1.6] text-[#f2f2f3b8] max-w-[30ch]">Корпоративное транспортное обслуживание: автомобили с водителями, поездки сотрудников по заявке, доставка корреспонденции и TMS-платформа управления автопарком.</p>
-      <div class="flex gap-[10px] flex-wrap mt-1">
-        <a class="btn btn-ondark min-h-[44px] tracking-[0.06em]" href="https://t.me/otktrans" target="_blank" rel="noopener">Telegram</a>
-        <a class="btn btn-ondark min-h-[44px] tracking-[0.06em]" href="tel:+74957874095">Позвонить</a>
+      <p>{t('Корпоративное транспортное обслуживание: автомобили с водителями, поездки сотрудников по заявке, доставка корреспонденции и TMS-платформа управления автопарком.')}</p>
+      <div class="mg-foot-btns">
+        <a class="mg-btn mg-btn-onink-line" href="https://t.me/otktrans" target="_blank" rel="noopener">Telegram</a>
+        <a class="mg-btn mg-btn-onink-line" href={PHONE_HREF}>Позвонить</a>
       </div>
     </div>
-    <div class="flex flex-col gap-[10px]">
-      <div class="font-heading text-xs tracking-[0.12em] uppercase text-accent-300 mb-1">Услуги</div>
-      <a href="/uslugi/arenda-avto-s-voditelem/" class="block py-1.5 text-sm text-[#f2f2f3] no-underline transition-colors duration-150 hover:text-accent-300">Аренда авто с водителем</a>
-      <a href="/uslugi/arenda-avto-s-ekipazhem/" class="block py-1.5 text-sm text-[#f2f2f3] no-underline transition-colors duration-150 hover:text-accent-300">Аренда авто с экипажем по заявке</a>
-      <a href="/uslugi/pervye-lica/" class="block py-1.5 text-sm text-[#f2f2f3] no-underline transition-colors duration-150 hover:text-accent-300">Обслуживание первых лиц</a>
-      <a href="/uslugi/perevozka-korrespondencii/" class="block py-1.5 text-sm text-[#f2f2f3] no-underline transition-colors duration-150 hover:text-accent-300">Перевозка корреспонденции</a>
-      <a href="/uslugi/tms/" class="block py-1.5 text-sm text-[#f2f2f3] no-underline transition-colors duration-150 hover:text-accent-300">TMS-платформа ОТК</a>
+
+    <div class="mg-foot-col">
+      <div class="mg-micro mg-foot-h">{t('Услуги')}</div>
+      {services.map((l) => <a href={l.href}>{t(l.label)}</a>)}
     </div>
-    <div class="flex flex-col gap-[10px]">
-      <div class="font-heading text-xs tracking-[0.12em] uppercase text-accent-300 mb-1">Компания</div>
-      <a href="/o-kompanii/" class="block py-1.5 text-sm text-[#f2f2f3] no-underline transition-colors duration-150 hover:text-accent-300">О компании</a>
-      <a href="/avtopark/" class="block py-1.5 text-sm text-[#f2f2f3] no-underline transition-colors duration-150 hover:text-accent-300">Автопарк</a>
-      <a href="/keysy/" class="block py-1.5 text-sm text-[#f2f2f3] no-underline transition-colors duration-150 hover:text-accent-300">Кейсы и клиенты</a>
-      <a href="/o-kompanii/#tenders" class="block py-1.5 text-sm text-[#f2f2f3] no-underline transition-colors duration-150 hover:text-accent-300">Тендеры и закупки</a>
-      <a href="/blog/" class="block py-1.5 text-sm text-[#f2f2f3] no-underline transition-colors duration-150 hover:text-accent-300">Блог</a>
+
+    <div class="mg-foot-col">
+      <div class="mg-micro mg-foot-h">{t('Компания')}</div>
+      {company.map((l) => <a href={l.href}>{t(l.label)}</a>)}
     </div>
-    <div class="flex flex-col gap-[10px]">
-      <div class="font-heading text-xs tracking-[0.12em] uppercase text-accent-300 mb-1">Контакты</div>
-      <a href="tel:+74957874095" class="font-heading font-semibold text-[20px] lg:text-[22px] text-[#f2f2f3] no-underline">+7 (495) 787-40-95</a>
-      <a href="mailto:info@otktrans.ru" class="block py-1.5 text-sm text-[#f2f2f3] no-underline transition-colors duration-150 hover:text-accent-300">info@otktrans.ru</a>
-      <p class="m-0 text-sm leading-[1.6] text-[#f2f2f3b8]">105005, Москва, наб. Академика Туполева, д. 15 к. 22, помещ. 1н</p>
-      <p class="m-0 text-[13px] text-[#f2f2f399]">Пн–Пт 9:00–19:00 · диспетчерская 24/7</p>
+
+    <div class="mg-foot-col">
+      <div class="mg-micro mg-foot-h">{t('Контакты')}</div>
+      <a class="mg-tel mg-foot-tel" href={PHONE_HREF}>{PHONE}</a>
+      <a href="mailto:info@otktrans.ru">info@otktrans.ru</a>
+      <p>{t('105005, Москва, наб. Академика Туполева, д. 15 к. 22, помещ. 1н')}</p>
+      <p>{t('Пн–Пт 9:00–19:00 · диспетчерская 24/7')}</p>
     </div>
   </div>
-  <div class="max-w-container mx-auto px-[clamp(20px,4vw,56px)] pt-5 pb-8 border-t border-[#f2f2f32e] flex gap-x-5 gap-y-3 flex-wrap justify-between text-[13px] text-[#f2f2f39e]">
-    <span>© 2026 ООО «ОТК». Транспортные услуги для бизнеса в Москве и регионах России.</span>
-    <span class="flex gap-5 flex-wrap"><a href="/politika-konfidencialnosti/" class="text-inherit no-underline hover:underline">Политика конфиденциальности</a><a href="/kontakty/" class="text-inherit no-underline hover:underline">Реквизиты</a></span>
+
+  <div class="mg-foot-bottom">
+    <span>{t('© 2026 ООО «ОТК». Транспортные услуги для бизнеса в Москве и регионах России.')}</span>
+    <span>
+      <a class="mg-foot-legal" href="/politika-konfidencialnosti/">{t('Политика конфиденциальности')}</a>
+      <a class="mg-foot-legal" href="/kontakty/">Реквизиты</a>
+    </span>
   </div>
 </footer>

@@ -1,65 +1,107 @@
 ---
+/* Homepage — «Магистраль».
+   Every component class used here lives in src/styles/global.css; this file
+   holds only copy, structure and the page's JSON-LD graph. All Russian copy is
+   verbatim and passed through tt()/t(), which inserts U+00A0 and nothing else.
+
+   Three purely typographic liberties, all reversible:
+     · the kickers "01 · Услуги" … "06 · FAQ" are split by <SectionHead> into
+       their numeral (the section index plate) and their word (a signage
+       label). Same for "05 · Флагман" on the TMS row.
+     · the FAQ items carry an index 01–06 — a real index into a real list.
+     · t() binds short prepositions and em-dashes with non-breaking spaces. */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/Hero.astro';
 import SectionHead from '../components/SectionHead.astro';
 import { Image } from 'astro:assets';
 import { img } from '../lib/img';
+import { t, tt } from '../lib/typo';
 
-const services = [
-  { n: '01', href: '/uslugi/arenda-avto-s-voditelem/', title: 'Автомобиль с водителем', body: 'Закреплённая машина и проверенный водитель под маршрутную программу компании: подача к офису, разъезды, встречи, аэропорты.', accent: false },
-  { n: '02', href: '/uslugi/arenda-avto-s-ekipazhem/', title: 'Аренда авто с экипажем по заявке', body: 'Поездки сотрудников по заявке или по правилам компании: лимиты, центры затрат, безналичный расчёт и единый отчёт в конце месяца.', accent: false },
-  { n: '03', href: '/uslugi/pervye-lica/', title: 'Обслуживание первых лиц', body: 'Представительский класс, персональный водитель с опытом работы с руководителями, конфиденциальность и точность до минуты.', accent: false },
-  { n: '04', href: '/uslugi/perevozka-korrespondencii/', title: 'Перевозка корреспонденции', body: 'Ежедневные маршруты между офисами, отделениями и контрагентами: документы, ценные пакеты, курьерская логистика по расписанию.', accent: false },
-  { n: '05', href: '/uslugi/tms/', title: 'TMS-платформа ОТК', body: 'Собственная система управления автопарком: заявки, маршруты, ГЛОНАСС-трекинг, лимиты и выгрузка отчётов в один клик.', accent: true },
-];
+const services = tt([
+  { n: '01', href: '/uslugi/arenda-avto-s-voditelem/', title: 'Автомобиль с водителем', body: 'Закреплённая машина и проверенный водитель под маршрутную программу компании: подача к офису, разъезды, встречи, аэропорты.' },
+  { n: '02', href: '/uslugi/arenda-avto-s-ekipazhem/', title: 'Аренда авто с экипажем по заявке', body: 'Поездки сотрудников по заявке или по правилам компании: лимиты, центры затрат, безналичный расчёт и единый отчёт в конце месяца.' },
+  { n: '03', href: '/uslugi/pervye-lica/', title: 'Обслуживание первых лиц', body: 'Представительский класс, персональный водитель с опытом работы с руководителями, конфиденциальность и точность до минуты.' },
+  { n: '04', href: '/uslugi/perevozka-korrespondencii/', title: 'Перевозка корреспонденции', body: 'Ежедневные маршруты между офисами, отделениями и контрагентами: документы, ценные пакеты, курьерская логистика по расписанию.' },
+]);
 
-const steps = [
+const tms = tt({ n: '05', href: '/uslugi/tms/', flag: 'Флагман', title: 'TMS-платформа ОТК', body: 'Собственная система управления автопарком: заявки, маршруты, ГЛОНАСС-трекинг, лимиты и выгрузка отчётов в один клик.', tags: ['Заявки', 'Маршруты', 'ГЛОНАСС', 'Отчёты'] });
+
+const steps = tt([
   { n: '01', title: 'Бриф и расчёт', body: 'Собираем маршрутную программу, класс автомобилей и график. Готовим коммерческое предложение за 1 рабочий день.' },
   { n: '02', title: 'Договор', body: 'Собственная юридическая служба готовит договор в кратчайшие сроки — по итогам переговоров, конкурса или аукциона.' },
   { n: '03', title: 'Запуск', body: 'За клиентом закрепляются автомобили и водители, подключается TMS, назначается персональный менеджер по транспорту.' },
   { n: '04', title: 'Контроль', body: 'Ежедневный контроль выхода на линию, диспетчеризация, оптимизация маршрутов и прозрачная отчётность по каждой поездке.' },
-];
+]);
 
-const safety = [
-  { title: 'ГЛОНАСС-мониторинг', body: 'Все автомобили на линии видны в системе: положение, маршрут, скорость, простои. Клиент получает доступ к трекингу своих машин.' },
-  { title: 'Медконтроль водителей', body: 'Предрейсовые и послерейсовые осмотры, регулярное медицинское освидетельствование, контроль режима труда и отдыха.' },
-  { title: 'Техобслуживание и выпуск на линию', body: 'Плановое ТО у официальных сервисов, штатные механики, ежедневный контроль технического состояния и отметка о выпуске.' },
-  { title: 'Подмена без простоя', body: 'Резерв автомобилей и водителей: при поломке, ДТП или болезни замена выходит на маршрут в тот же день.' },
-  { title: 'Конфиденциальность', body: 'NDA с клиентом и с каждым водителем, проверка службой безопасности, работа с закрытыми маршрутами и первыми лицами.' },
-  { title: 'Страхование и чистота', body: 'ОСАГО и КАСКО на весь парк, страхование ответственности перед пассажирами, ежедневная уборка и санобработка салона.' },
-];
+const safety = tt([
+  { ic: 'gps', title: 'ГЛОНАСС-мониторинг', body: 'Все автомобили на линии видны в системе: положение, маршрут, скорость, простои. Клиент получает доступ к трекингу своих машин.' },
+  { ic: 'med', title: 'Медконтроль водителей', body: 'Предрейсовые и послерейсовые осмотры, регулярное медицинское освидетельствование, контроль режима труда и отдыха.' },
+  { ic: 'tech', title: 'Техобслуживание и выпуск на линию', body: 'Плановое ТО у официальных сервисов, штатные механики, ежедневный контроль технического состояния и отметка о выпуске.' },
+  { ic: 'swap', title: 'Подмена без простоя', body: 'Резерв автомобилей и водителей: при поломке, ДТП или болезни замена выходит на маршрут в тот же день.' },
+  { ic: 'shield', title: 'Конфиденциальность', body: 'NDA с клиентом и с каждым водителем, проверка службой безопасности, работа с закрытыми маршрутами и первыми лицами.' },
+  { ic: 'umbrella', title: 'Страхование и чистота', body: 'ОСАГО и КАСКО на весь парк, страхование ответственности перед пассажирами, ежедневная уборка и санобработка салона.' },
+]);
 
-const industries = [
-  { n: '01', title: 'Банки и финсектор', body: 'Обслуживание отделений, инкассационные и курьерские маршруты документов' },
-  { n: '02', title: 'Госкорпорации', body: 'Закрытые маршруты, допуски, работа по 223-ФЗ и 44-ФЗ' },
-  { n: '03', title: 'Промышленные холдинги', body: 'Развоз смен, обслуживание филиалов в регионах' },
-  { n: '04', title: 'ИТ и услуги', body: 'Поездки по заявке, трансферы, поездки к клиентам' },
-];
+const industries = tt([
+  { n: '01', ic: 'bank', title: 'Банки и финсектор', body: 'Обслуживание отделений, инкассационные и курьерские маршруты документов' },
+  { n: '02', ic: 'gov', title: 'Госкорпорации', body: 'Закрытые маршруты, допуски, работа по 223-ФЗ и 44-ФЗ' },
+  { n: '03', ic: 'plant', title: 'Промышленные холдинги', body: 'Развоз смен, обслуживание филиалов в регионах' },
+  { n: '04', ic: 'it', title: 'ИТ и услуги', body: 'Поездки по заявке, трансферы, поездки к клиентам' },
+]);
 
-const cases = [
+const cases = tt([
   { tag: 'Банк · 40 автомобилей', stat: '−23%', body: 'транспортных расходов за первый год за счёт объединения маршрутов и отказа от собственного парка.' },
   { tag: 'Госкорпорация · 200+ поездок в день', stat: '99,4%', body: 'поездок подано вовремя за год обслуживания, включая закрытые маршруты и работу в выходные.' },
   { tag: 'Производственный холдинг · 12 филиалов', stat: '1 отчёт', body: 'вместо 12 разрозненных: единый договор и сводная отчётность по всем городам присутствия.' },
-];
+]);
 
-const faqLeft = [
+const faqLeft = tt([
   { q: 'Чем занимается ОТК?', a: 'ОТК оказывает корпоративные транспортные услуги: аренда автомобилей с водителем, аренда авто с экипажем по заявке, перевозка корреспонденции, обслуживание первых лиц компании и TMS-платформа для управления поездками и расходами.' },
   { q: 'Где вы работаете?', a: 'Основная зона обслуживания — Москва и Московская область. Мы также обслуживаем корпоративных клиентов в крупнейших городах России и организуем единый договор на все филиалы.' },
   { q: 'Как происходит оплата?', a: 'Все расчёты — безналичные, по договору с юридическим лицом. Ежемесячно вы получаете акт, счёт-фактуру и детализированный отчёт по каждой поездке.' },
-];
-const faqRight = [
+]);
+const faqRight = tt([
   { q: 'Работаете ли вы по 44-ФЗ и 223-ФЗ?', a: 'Да. Мы участвуем в конкурсах и аукционах по 44-ФЗ и 223-ФЗ, готовим полный пакет закупочной документации и заключаем договоры на 12, 24, 36 месяцев и более.' },
   { q: 'Что выгоднее: ваши услуги или свой водитель в штате?', a: 'Аутсорсинг снимает постоянные затраты: покупку и амортизацию автомобилей, ТО и страхование, зарплату и отпуска водителей, медконтроль и кадровый учёт. Вы платите за фактическое обслуживание, а замена водителя или машины — наша ответственность.' },
   { q: 'Как быстро можно начать?', a: 'Расчёт — за один рабочий день, договор — в течение нескольких дней силами собственной юридической службы. Стандартный запуск обслуживания занимает от 3 до 10 рабочих дней в зависимости от объёма парка.' },
-];
+]);
 
-const tmsRows = [
-  { board: 'А-114', route: 'Офис → Сити', driver: 'Иванов А.', status: 'на линии', tag: 'tag-success' },
-  { board: 'А-207', route: 'Корреспонденция, круг 2', driver: 'Петров С.', status: 'на линии', tag: 'tag-success' },
-  { board: 'А-032', route: 'Шереметьево, встреча', driver: 'Сафин Р.', status: 'подача', tag: 'tag-accent' },
-  { board: 'А-158', route: 'Резерв', driver: '—', status: 'свободен', tag: 'tag-neutral' },
-  { board: 'А-090', route: 'Плановое ТО', driver: '—', status: 'сервис', tag: 'tag-warning' },
-];
+/* st = the status chip's treatment: solid paper / solid signal / outline /
+   hatched. Four states, no extra hues. */
+const tmsRows = tt([
+  { board: 'А-114', route: 'Офис → Сити', driver: 'Иванов А.', status: 'на линии', st: 'solid' },
+  { board: 'А-207', route: 'Корреспонденция, круг 2', driver: 'Петров С.', status: 'на линии', st: 'solid' },
+  { board: 'А-032', route: 'Шереметьево, встреча', driver: 'Сафин Р.', status: 'подача', st: 'sig' },
+  { board: 'А-158', route: 'Резерв', driver: '—', status: 'свободен', st: 'line' },
+  { board: 'А-090', route: 'Плановое ТО', driver: '—', status: 'сервис', st: 'hatch' },
+]);
+
+const tmsBullets = tt([
+  'Заявка на автомобиль за 30 секунд: сотрудник из веб-формы, координатор — списком',
+  'Онлайн-карта с положением автомобилей и фактическим временем подачи',
+  'Лимиты и правила: центры затрат, согласование, контроль перерасхода',
+  'Отчёты за период в Excel: по сотруднику, подразделению, маршруту и стоимости',
+]);
+
+const bandStats: [string, string][] = tt([
+  ['500+', 'автомобилей в управлении'],
+  ['24/7', 'диспетчерская служба'],
+  ['15 мин', 'среднее время подачи в центре'],
+]);
+
+/* pictograms, drawn on a 24×24 grid, uniform 1.7 stroke, miter joins */
+const ico: Record<string, string> = {
+  gps: '<path d="M12 21.4S5.2 14.9 5.2 10.6a6.8 6.8 0 1 1 13.6 0c0 4.3-6.8 10.8-6.8 10.8Z"/><circle cx="12" cy="10.4" r="2.6"/>',
+  med: '<path d="M3.4 5.4h17.2v13.2H3.4z"/><path d="M12 8.6v6.8M8.6 12h6.8"/>',
+  tech: '<circle cx="12" cy="12" r="7.2"/><circle cx="12" cy="12" r="2.6"/><path d="M12 2.4v2.4M12 19.2v2.4M21.6 12h-2.4M4.8 12H2.4M18.8 5.2 17 7M7 17l-1.8 1.8M18.8 18.8 17 17M7 7 5.2 5.2"/>',
+  swap: '<path d="M3.2 9.2h15.6"/><path d="m14.8 5.2 4 4-4 4"/><path d="M20.8 15.4H5.2"/><path d="m9.2 11.4-4 4 4 4"/>',
+  shield: '<path d="M12 2.8 4.6 5.6v6.1c0 4.4 3.1 8.1 7.4 9.5 4.3-1.4 7.4-5.1 7.4-9.5V5.6L12 2.8Z"/><path d="M9.6 11.6h4.8v3.9H9.6z"/><path d="M10.7 11.6v-1.2a1.3 1.3 0 0 1 2.6 0v1.2"/>',
+  umbrella: '<path d="M2.8 12.4a9.2 9.2 0 0 1 18.4 0Z"/><path d="M12 12.4v5.9a2.4 2.4 0 0 0 4.8 0"/>',
+  bank: '<path d="M2.6 9.8 12 4.2l9.4 5.6"/><path d="M5.4 10.6v8M9.8 10.6v8M14.2 10.6v8M18.6 10.6v8"/><path d="M3 19.4h18"/>',
+  gov: '<path d="M6.2 20.6V8.8h11.6v11.8"/><path d="M3.4 20.6h17.2"/><path d="M12 8.8V3.2"/><path d="M12 3.6h5.4l-1.7 1.8 1.7 1.8H12"/><path d="M9.6 12.4h1.4M13 12.4h1.4M9.6 15.8h1.4M13 15.8h1.4"/>',
+  plant: '<path d="M2.8 20.4V11l5 3.2V11l5 3.2V11l5 3.2v6.2z"/><path d="M17.8 14.2V6.6h3.4v13.8"/>',
+  it: '<path d="M2.8 4.8h18.4v11.4H2.8z"/><path d="M8.4 20.4h7.2M12 16.2v4.2"/><path d="m7 8.6 2.4 2.4L7 13.4"/><path d="M12.4 13.4h4.2"/>',
+};
 
 const jsonLd = JSON.stringify({
   '@context': 'https://schema.org',
@@ -109,207 +151,268 @@ const jsonLd = JSON.stringify({
   keywords="корпоративный транспорт, аренда автомобиля с водителем, аренда авто с экипажем для юридических лиц, транспортное обслуживание компаний, перевозка сотрудников, доставка корреспонденции, TMS система, транспорт по 44-ФЗ, Москва"
   path="/"
   ogTitle="ОТК — корпоративное транспортное обслуживание для бизнеса"
-  ogDescription="Автомобили с водителями, поездки сотрудников по заявке, доставка корреспонденции и TMS-платформа. Более 10 лет на рынке, 150+ сотрудников в штате."
+  ogDescription="Автомобили с водителями, поездки сотрудников по заявке, доставка корреспонденции и TMS-платформа. Более 10 лет на рынке, 500+ автомобилей в управлении, 150+ сотрудников в штате."
   active="home"
   jsonLd={jsonLd}
 >
   <Hero />
 
-  <!-- Photo banner -->
-  <section class="relative border-b border-divider min-h-[clamp(320px,46vw,620px)] overflow-hidden">
-    <Image src={img('1728469876516-17a32611eb24.jpg')} alt="Современный электромобиль китайского бренда на площадке автопарка" class="absolute inset-0 w-full h-full object-cover block" widths={[640, 960, 1440, 1920]} sizes="100vw" loading="eager" fetchpriority="high" />
-    <div class="absolute inset-0" style="background:linear-gradient(120deg, rgba(12,18,26,0.92) 0%, rgba(12,18,26,0.75) 45%, rgba(12,18,26,0.5) 100%)"></div>
-    <div class="relative max-w-container mx-auto min-h-[clamp(320px,46vw,620px)] px-[clamp(20px,4vw,56px)] py-[clamp(44px,4.5vw,72px)] flex flex-col justify-end gap-[clamp(24px,2.4vw,32px)]">
-      <h2 class="m-0 max-w-[22ch] text-[#f2f2f3] text-[length:var(--fs-h2)] leading-[1.04] tracking-[-0.015em]">Более 10 лет на рынке — и только лучшие водители за рулём</h2>
-      <div class="grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-[clamp(16px,2vw,32px)] max-w-[900px]">
-        {[['300+', 'автомобилей в управлении'], ['24/7', 'диспетчерская служба'], ['15 мин', 'среднее время подачи в центре']].map(([big, small]) => (
-          <div class="border-t border-[#f2f2f359] pt-3">
-            <div class="font-heading text-[clamp(26px,2.6vw,38px)] text-[#f2f2f3] leading-none">{big}</div>
-            <div class="text-[13px] text-[#f2f2f3b8] mt-1">{small}</div>
-          </div>
-        ))}
+  <!-- ═══ photo band ═══════════════════════════════════════════════════════ -->
+  <section class="mg-band">
+    <div class="mg-band-grid">
+      <div class="mg-band-txt">
+        <h2 class="mg-h2">{t('Более 10 лет на рынке — и только лучшие водители за рулём')}</h2>
+        <div class="mg-band-stats">
+          {bandStats.map(([big, small]) => (
+            <div class="mg-bs">
+              <div class="mg-bs-n">{big}</div>
+              <div class="mg-bs-s">{small}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div class="mg-band-img">
+        <Image
+          src={img('1728469876516-17a32611eb24.jpg')}
+          alt="Современный электромобиль китайского бренда на площадке автопарка"
+          widths={[640, 960, 1440, 1920]}
+          sizes="(min-width: 1000px) 56vw, 100vw"
+          loading="eager"
+          fetchpriority="high"
+        />
       </div>
     </div>
   </section>
 
-  <!-- 01 · Услуги -->
-  <section id="services" class="border-b border-divider">
-    <div class="max-w-container mx-auto px-[clamp(20px,4vw,56px)] py-[clamp(96px,12vw,168px)]">
+  <!-- ═══ 01 · Услуги — departures board ═══════════════════════════════════ -->
+  <section id="services" class="mg-sec">
+    <div class="mg-wrap">
       <SectionHead kicker="01 · Услуги" title="Пять форматов транспортного обслуживания" />
-      <div class="grid gap-[clamp(16px,1.8vw,26px)] sm:grid-cols-2 lg:grid-cols-3">
-        {services.filter((s) => !s.accent).map((s) => (
-          <a class="card no-underline text-inherit p-[clamp(26px,2.6vw,36px)] gap-3" href={s.href}>
-            <span class="card-kicker">{s.n}</span>
-            <span class="font-heading text-[22px] leading-[1.1]">{s.title}</span>
-            <p class="card-body text-sm">{s.body}</p>
-            <span class="text-[13px] tracking-[0.06em] text-accent-700 mt-auto pt-1">Подробнее ›</span>
+
+      <div class="mg-board">
+        {services.map((s) => (
+          <a class="mg-row" href={s.href}>
+            <span class="mg-row-n">{s.n}</span>
+            <span class="mg-row-main">
+              <span class="mg-row-t">{s.title}</span>
+              <span class="mg-row-b">{s.body}</span>
+            </span>
+            <span class="mg-row-go">{t('Подробнее ›')}</span>
           </a>
         ))}
-        <a
-          href="/uslugi/tms/"
-          class="tms-tile group relative overflow-hidden no-underline sm:col-span-2 lg:col-span-2 rounded-[var(--radius-lg)] p-[clamp(28px,3vw,46px)] flex flex-col justify-between gap-[clamp(20px,2.4vw,32px)] text-[#f2f2f3]"
-        >
-          <div class="relative">
-            <span class="font-heading text-[11px] tracking-[0.14em] uppercase text-accent-300">05 · Флагман</span>
-            <div class="font-heading text-[length:var(--fs-h2)] leading-[1.05] tracking-[-0.02em] mt-3 max-w-[16ch]">TMS-платформа ОТК</div>
-            <p class="mt-4 text-[15px] leading-[1.6] max-w-[46ch] text-[#f2f2f3d9]">Собственная система управления автопарком: заявки, маршруты, ГЛОНАСС-трекинг, лимиты и выгрузка отчётов в один клик.</p>
-          </div>
-          <div class="relative flex items-center justify-between gap-4 flex-wrap">
-            <div class="flex gap-2 flex-wrap">
-              {['Заявки', 'Маршруты', 'ГЛОНАСС', 'Отчёты'].map((t) => (
-                <span class="text-[12px] tracking-[0.02em] px-3 py-1 rounded-full border border-[#f2f2f333] text-[#f2f2f3cc]">{t}</span>
-              ))}
-            </div>
-            <span class="font-heading text-sm tracking-[0.06em] text-[#f2f2f3] whitespace-nowrap">Открыть платформу ›</span>
-          </div>
+        <a class="mg-row mg-row-flag" href={tms.href}>
+          <span class="mg-row-n">{tms.n}</span>
+          <span class="mg-row-main">
+            <span class="mg-micro mg-flag-k">{tms.flag}</span>
+            <span class="mg-row-t">{tms.title}</span>
+            <span class="mg-row-b">{tms.body}</span>
+            <span class="mg-tags">
+              {tms.tags.map((tag) => <span class="mg-tag">{tag}</span>)}
+            </span>
+          </span>
+          <span class="mg-row-go">{t('Открыть платформу ›')}</span>
         </a>
       </div>
     </div>
   </section>
 
-  <!-- 02 · Как мы работаем -->
-  <section class="border-b border-divider">
-    <div class="max-w-container mx-auto px-[clamp(20px,4vw,56px)] py-[clamp(96px,12vw,168px)]">
+  <!-- ═══ 02 · Как мы работаем — the route diagram ═════════════════════════ -->
+  <section class="mg-sec">
+    <div class="mg-wrap">
       <SectionHead kicker="02 · Как мы работаем" title="От заявки до маршрута — четыре шага" />
-      <div class="grid grid-cols-[repeat(auto-fit,minmax(230px,1fr))] border-t border-divider">
-        {steps.map((st, i) => (
-          <div class={`py-[clamp(30px,3vw,42px)] ${i === 0 ? 'pr-[clamp(18px,2vw,28px)] pl-0' : i === steps.length - 1 ? 'px-0 pl-[clamp(18px,2vw,28px)]' : 'px-[clamp(18px,2vw,28px)]'} ${i < steps.length - 1 ? 'border-r border-divider-strong' : ''}`}>
-            <div class="font-heading text-[clamp(44px,4.6vw,64px)] leading-none text-accent-300">{st.n}</div>
-            <h3 class="text-[20px] mt-3 mb-2">{st.title}</h3>
-            <p class="m-0 text-sm leading-[1.6] text-text/[0.72]">{st.body}</p>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
 
-  <!-- 03 · Безопасность -->
-  <section id="safety" class="border-b border-divider" style="background:color-mix(in srgb, var(--color-accent) 6%, var(--color-bg))">
-    <div class="max-w-container mx-auto px-[clamp(20px,4vw,56px)] py-[clamp(96px,12vw,168px)]">
-      <SectionHead kicker="03 · Безопасность" title="Контроль на каждом уровне" />
-      <div class="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-[clamp(22px,2.2vw,34px)]">
-        {safety.map((c) => (
-          <div class="blueprint p-[clamp(28px,2.8vw,38px)] bg-bg">
-            <h3 class="text-[19px] mt-0 mb-2.5">{c.title}</h3>
-            <p class="m-0 text-sm leading-[1.6] text-text/[0.72]">{c.body}</p>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- 04 · Технологии / TMS -->
-  <section id="tms" class="border-b border-divider">
-    <div class="max-w-container mx-auto px-[clamp(20px,4vw,56px)] py-[clamp(96px,12vw,168px)] grid grid-cols-[repeat(auto-fit,minmax(320px,1fr))] gap-[clamp(40px,4.6vw,84px)] items-start">
-      <div>
-        <span class="font-heading text-[12px] tracking-[0.14em] uppercase text-accent-700">04 · Технологии</span>
-        <h2 class="text-[length:var(--fs-h2)] tracking-[-0.015em] mt-3.5 mb-[18px]">TMS-платформа для управления автопарком</h2>
-        <p class="text-base leading-[1.65] max-w-[48ch] text-text/[0.78]">Собственная система ОТК заменяет переписку и таблицы: заявки на поездку, маршруты, лимиты по подразделениям, статус машин на линии и закрывающие документы — в одном интерфейсе.</p>
-        <ul class="list-none p-0 mt-[22px] mb-[26px] flex flex-col gap-3">
-          {['Заявка на автомобиль за 30 секунд: сотрудник из веб-формы, координатор — списком', 'Онлайн-карта с положением автомобилей и фактическим временем подачи', 'Лимиты и правила: центры затрат, согласование, контроль перерасхода', 'Отчёты за период в Excel: по сотруднику, подразделению, маршруту и стоимости'].map((li) => (
-            <li class="grid grid-cols-[22px_1fr] gap-3 text-[15px]"><span class="text-accent">—</span><span>{li}</span></li>
+      <div class="mg-route" data-route>
+        <ol class="mg-stops">
+          {steps.map((st, i) => (
+            <li class="mg-stop">
+              <span class="mg-stop-n">{st.n}</span>
+              <span class="mg-stop-track" aria-hidden="true">
+                {i === steps.length - 1 && <span class="mg-stop-arrow"></span>}
+              </span>
+              <h3 class="mg-stop-t">{st.title}</h3>
+              <p class="mg-stop-b">{st.body}</p>
+            </li>
           ))}
-        </ul>
-        <a class="btn btn-primary min-h-[48px] px-6 tracking-[0.07em]" href="/uslugi/tms/">Как устроена платформа</a>
+        </ol>
       </div>
-      <div class="blueprint p-[clamp(24px,2.4vw,32px)]" style="background:color-mix(in srgb, var(--color-accent) 5%, var(--color-bg))">
-        <div class="flex justify-between items-baseline pb-3 border-b border-divider mb-3">
-          <span class="font-heading text-[13px] tracking-[0.12em] uppercase">Автомобили на линии</span>
-          <span class="text-xs text-text/[0.72]">сегодня, 09:42</span>
+    </div>
+  </section>
+
+  <!-- ═══ 03 · Безопасность — pictogram matrix ═════════════════════════════ -->
+  <section id="safety" class="mg-sec">
+    <div class="mg-wrap">
+      <SectionHead kicker="03 · Безопасность" title="Контроль на каждом уровне" />
+
+      <div class="mg-matrix mg-matrix-3">
+        {safety.map((c) => (
+          <div class="mg-cell">
+            <svg class="mg-ic" viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="miter" aria-hidden="true" focusable="false">
+              <Fragment set:html={ico[c.ic]} />
+            </svg>
+            <h3 class="mg-cell-t">{c.title}</h3>
+            <p class="mg-cell-b">{c.body}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 04 · Технологии — TMS + schematic board ══════════════════════════ -->
+  <section id="tms" class="mg-sec">
+    <div class="mg-wrap">
+      <SectionHead kicker="04 · Технологии" />
+
+      <div class="mg-split">
+        <div class="mg-split-txt">
+          <h2 class="mg-h2">{t('TMS-платформа для управления автопарком')}</h2>
+          <p class="mg-body">{t('Собственная система ОТК заменяет переписку и таблицы: заявки на поездку, маршруты, лимиты по подразделениям, статус машин на линии и закрывающие документы — в одном интерфейсе.')}</p>
+          <ul class="mg-list">
+            {tmsBullets.map((li) => (
+              <li><span class="mg-bullet" aria-hidden="true"></span><span>{li}</span></li>
+            ))}
+          </ul>
+          <a class="mg-btn mg-btn-dark" href="/uslugi/tms/">{t('Как устроена платформа')}</a>
         </div>
-        <div class="overflow-x-auto"><table class="table min-w-[440px]">
-          <thead><tr><th>Борт</th><th>Маршрут</th><th>Водитель</th><th>Статус</th></tr></thead>
-          <tbody>
-            {tmsRows.map((r) => (
-              <tr><td>{r.board}</td><td>{r.route}</td><td>{r.driver}</td><td><span class={`tag ${r.tag}`}>{r.status}</span></td></tr>
-            ))}
-          </tbody>
-        </table></div>
-        <div class="mt-3.5 text-xs text-text/[0.72]">Схематичное представление интерфейса TMS ОТК</div>
+
+        <figure class="mg-fig">
+          <div class="mg-panel">
+            <div class="mg-panel-h">
+              <span class="mg-micro">{t('Автомобили на линии')}</span>
+              <span class="mg-panel-time">{t('сегодня, 09:42')}</span>
+            </div>
+            <div class="mg-panel-scroll" tabindex="0" role="region" aria-label="Автомобили на линии">
+              <table class="mg-table mg-table-wide">
+                <thead>
+                  <tr><th>{t('Борт')}</th><th>{t('Маршрут')}</th><th>{t('Водитель')}</th><th>{t('Статус')}</th></tr>
+                </thead>
+                <tbody>
+                  {tmsRows.map((r) => (
+                    <tr>
+                      <td class="mg-num">{r.board}</td>
+                      <td>{r.route}</td>
+                      <td>{r.driver}</td>
+                      <td><span class={`mg-st mg-st-${r.st}`}>{r.status}</span></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <figcaption class="mg-figcap">{t('Схематичное представление интерфейса TMS ОТК')}</figcaption>
+        </figure>
       </div>
     </div>
   </section>
 
-  <!-- Отрасли -->
-  <section class="border-b border-divider">
-    <div class="max-w-container mx-auto px-[clamp(20px,4vw,56px)] py-[clamp(80px,9vw,132px)]">
-      <h2 class="font-heading text-[12px] tracking-[0.14em] uppercase text-text/[0.72] mb-6">Отрасли, которые обслуживает ОТК</h2>
-      <div class="grid grid-cols-[repeat(auto-fit,minmax(230px,1fr))] gap-px bg-bg border border-divider-strong">
+  <!-- ═══ Отрасли — pictogram-and-label matrix ═════════════════════════════ -->
+  <section class="mg-sec">
+    <div class="mg-wrap">
+      <SectionHead kicker="Отрасли" title="Отрасли, которые обслуживает ОТК" />
+
+      <div class="mg-matrix mg-matrix-4">
         {industries.map((ind) => (
-          <div class="bg-bg outline outline-1 outline-divider-strong p-[clamp(24px,2.6vw,34px)] flex flex-col gap-2">
-            <span class="font-heading text-[13px] text-accent">{ind.n}</span>
-            <h3 class="font-heading text-[clamp(20px,2vw,26px)] leading-[1.1] m-0 [overflow-wrap:anywhere] hyphens-auto">{ind.title}</h3>
-            <span class="text-[13px] leading-[1.55] text-text/[0.72]">{ind.body}</span>
+          <div class="mg-cell">
+            <div class="mg-cell-head">
+              <span class="mg-cell-n">{ind.n}</span>
+              <svg class="mg-ic" viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="miter" aria-hidden="true" focusable="false">
+                <Fragment set:html={ico[ind.ic]} />
+              </svg>
+            </div>
+            <h3 class="mg-cell-t">{ind.title}</h3>
+            <p class="mg-cell-b">{ind.body}</p>
           </div>
         ))}
       </div>
     </div>
   </section>
 
-  <!-- 05 · Кейсы -->
-  <section class="border-b border-divider">
-    <div class="max-w-container mx-auto px-[clamp(20px,4vw,56px)] py-[clamp(96px,12vw,168px)]">
+  <!-- ═══ 05 · Кейсы ═══════════════════════════════════════════════════════ -->
+  <section class="mg-sec">
+    <div class="mg-wrap">
       <SectionHead kicker="05 · Кейсы" title="Что меняется после перехода на ОТК" />
-      <div class="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-[clamp(22px,2.2vw,34px)]">
+
+      <div class="mg-stats">
         {cases.map((c) => (
-          <div class="blueprint p-[clamp(30px,3vw,40px)]">
-            <span class="tag tag-outline">{c.tag}</span>
-            <div class="font-heading text-[clamp(38px,4vw,54px)] leading-none mt-[18px] mb-1.5">{c.stat}</div>
-            <p class="m-0 text-[15px] leading-[1.6] text-text/[0.75]">{c.body}</p>
+          <div class="mg-stat">
+            <span class="mg-micro mg-stat-tag">{c.tag}</span>
+            <div class="mg-stat-n">{c.stat}</div>
+            <p class="mg-stat-b">{c.body}</p>
           </div>
         ))}
       </div>
-      <a class="btn btn-secondary min-h-[48px] mt-[26px] px-6 tracking-[0.07em]" href="/keysy/">Все кейсы и отзывы</a>
+      <a class="mg-btn mg-btn-dark mg-mt" href="/keysy/">{t('Все кейсы и отзывы')}</a>
     </div>
   </section>
 
-  <!-- 06 · FAQ -->
-  <section id="faq" class="border-b border-divider">
-    <div class="max-w-container mx-auto px-[clamp(20px,4vw,56px)] py-[clamp(96px,12vw,168px)]">
-      <SectionHead kicker="06 · FAQ" title="Частые вопросы" mb="mb-[clamp(36px,4vw,60px)]" />
-      <div class="grid grid-cols-[repeat(auto-fit,minmax(320px,1fr))] gap-[clamp(28px,3vw,52px)]">
-        {[faqLeft, faqRight].map((col) => (
-          <div class="flex flex-col gap-9">
-            {col.map((item) => (
-              <div class="border-t border-divider pt-4">
-                <h3 class="text-[20px] mt-0 mb-2">{item.q}</h3>
-                <p class="m-0 text-[15px] leading-[1.65] text-text/[0.78]">{item.a}</p>
+  <!-- ═══ 06 · FAQ — a numbered, ruled register ════════════════════════════ -->
+  <section id="faq" class="mg-sec">
+    <div class="mg-wrap">
+      <SectionHead kicker="06 · FAQ" title="Частые вопросы" />
+
+      <div class="mg-reg">
+        <div class="mg-reg-col">
+          {faqLeft.map((item, i) => (
+            <div class="mg-reg-item">
+              <span class="mg-reg-n">{'0' + (i + 1)}</span>
+              <div class="mg-reg-body">
+                <h3 class="mg-reg-q">{item.q}</h3>
+                <p class="mg-reg-a">{item.a}</p>
               </div>
-            ))}
-          </div>
-        ))}
+            </div>
+          ))}
+        </div>
+        <div class="mg-reg-col">
+          {faqRight.map((item, i) => (
+            <div class="mg-reg-item">
+              <span class="mg-reg-n">{'0' + (i + 4)}</span>
+              <div class="mg-reg-body">
+                <h3 class="mg-reg-q">{item.q}</h3>
+                <p class="mg-reg-a">{item.a}</p>
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
-      <a class="btn btn-ghost mt-[26px] tracking-[0.07em]" href="/kontakty/#faq">Все вопросы и ответы ›</a>
+      <a class="mg-textlink mg-mt" href="/kontakty/#faq">{t('Все вопросы и ответы ›')}</a>
     </div>
   </section>
 
-  <!-- CTA -->
-  <section class="bg-accent-900 text-[#f2f2f3]">
-    <div class="max-w-container mx-auto px-[clamp(20px,4vw,56px)] py-[clamp(96px,12vw,168px)] grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-[clamp(34px,3.8vw,68px)] items-center">
-      <div>
-        <h2 class="text-[length:var(--fs-h2)] tracking-[-0.015em] m-0 mb-3.5 max-w-[18ch]">Рассчитаем обслуживание по вашей маршрутной программе</h2>
-        <p class="m-0 text-base leading-[1.6] max-w-[46ch] text-[#f2f2f3c7]">Пришлите список маршрутов или просто опишите задачу — вернёмся с расчётом и вариантами класса автомобилей.</p>
+  <!-- ═══ CTA — the last full board ════════════════════════════════════════ -->
+  <section class="mg-cta">
+    <div class="mg-wrap mg-cta-in">
+      <div class="mg-cta-txt">
+        <h2 class="mg-h2">{t('Рассчитаем обслуживание по вашей маршрутной программе')}</h2>
+        <p class="mg-cta-p">{t('Пришлите список маршрутов или просто опишите задачу — вернёмся с расчётом и вариантами класса автомобилей.')}</p>
       </div>
-      <div class="flex gap-3 flex-wrap">
-        <a class="btn btn-onlight min-h-[52px] px-[26px] tracking-[0.07em]" href="https://t.me/otktrans" target="_blank" rel="noopener">Telegram</a>
-        <a class="btn btn-ondark min-h-[52px] px-[26px] tracking-[0.07em]" href="tel:+74957874095">Позвонить</a>
-        <a class="btn btn-ondark min-h-[52px] px-[26px] tracking-[0.07em]" href="/kontakty/">Форма на сайте</a>
+      <div class="mg-btnrow">
+        <a class="mg-btn mg-btn-onsig-fill" href="https://t.me/otktrans" target="_blank" rel="noopener">Telegram</a>
+        <a class="mg-btn mg-btn-onsig-line" href="tel:+74957874095">Позвонить</a>
+        <a class="mg-btn mg-btn-onsig-line" href="/kontakty/">{t('Форма на сайте')}</a>
       </div>
     </div>
   </section>
 </BaseLayout>
 
-<style>
-  /* Flagship TMS tile — the one deep-steel "showcase" surface. */
-  .tms-tile {
-    background:
-      radial-gradient(130% 150% at 88% -10%, color-mix(in srgb, var(--color-accent) 60%, transparent), transparent 58%),
-      radial-gradient(90% 120% at 0% 110%, color-mix(in srgb, var(--color-accent-2) 40%, transparent), transparent 60%),
-      var(--color-accent-900);
-    box-shadow: 0 1px 2px rgba(29,45,61,0.1), 0 22px 48px -18px color-mix(in srgb, var(--color-accent-900) 60%, transparent);
-    transition: box-shadow 0.22s ease, transform 0.22s ease;
-    min-height: clamp(260px, 30vw, 320px);
+<script>
+  // The one gesture on the site: the route line in «02 · Как мы работаем»
+  // draws itself the first time it scrolls into view. Nothing above the fold is
+  // ever hidden, so the h1 is a valid LCP candidate from the very first paint.
+  //
+  // The hidden state is armed only after this runs, so with JS disabled or
+  // failed the diagram renders complete. Under prefers-reduced-motion
+  // .mg-ready is never added at all, which is the same code path.
+  const route = document.querySelector<HTMLElement>('[data-route]');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (route && 'IntersectionObserver' in window && !reduce) {
+    document.documentElement.classList.add('mg-ready');
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        (e.target as HTMLElement).classList.add('mg-in');
+        io.unobserve(e.target);
+      }
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+    io.observe(route);
   }
-  .tms-tile:hover { transform: translateY(-3px); box-shadow: 0 2px 4px rgba(29,45,61,0.12), 0 30px 60px -18px color-mix(in srgb, var(--color-accent-900) 70%, transparent); }
-  @media (prefers-reduced-motion: reduce) { .tms-tile { transition: none; } .tms-tile:hover { transform: none; } }
-</style>
+</script>

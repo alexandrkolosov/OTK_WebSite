@@ -1,0 +1,151 @@
+---
+/* Образец гарнитур — сравнение Golos Text / PT Sans / Inter на реальном
+   тексте сайта. Служебная страница, noindex, на прод не идёт. */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const faces = [
+  {
+    id: 'golos',
+    name: 'Golos Text',
+    stack: '"Golos Text", sans-serif',
+    note: 'Сейчас на сайте. Паратайп, 2020-е. Вариативный, кириллица родная. Нейтральный, техничный.',
+    weightDisp: 600,
+  },
+  {
+    id: 'ptsans',
+    name: 'PT Sans',
+    stack: '"PT Sans", sans-serif',
+    note: 'Паратайп, 2009. Гуманистический гротеск, рисовался как госшрифт России. Теплее и «человечнее», чуть более традиционный.',
+    weightDisp: 700,
+  },
+  {
+    id: 'inter',
+    name: 'Inter',
+    stack: '"Inter", sans-serif',
+    note: 'Сейчас в тексте и таблицах. Нейтральный интерфейсный гротеск, кириллица — адаптация.',
+    weightDisp: 600,
+  },
+];
+
+const rows = [
+  ['А-114', 'Офис → Сити', 'Иванов А.', 'на линии'],
+  ['А-207', 'Корреспонденция, круг 2', 'Петров С.', 'на линии'],
+  ['А-032', 'Шереметьево, встреча', 'Сафин Р.', 'подача'],
+];
+---
+<BaseLayout
+  title="Образец гарнитур — ОТК"
+  description="Служебная страница сравнения шрифтов."
+  path="/lab/type/"
+  noindex
+>
+  <div class="ts-page">
+    <header class="ts-head">
+      <div class="ts-kicker">Служебная страница · сравнение гарнитур</div>
+      <h1 class="ts-title">Как выглядит текст сайта в трёх шрифтах</h1>
+      <p class="ts-lead">Один и тот же реальный текст ОТК, набранный тремя гарнитурами в тех же кеглях, что стоят на сайте. Смотрите на кириллицу: выносные, «ж», «я», «щ», цифры в таблице.</p>
+    </header>
+
+    {faces.map((f) => (
+      <section class="ts-block" style={`--ts-stack:${f.stack};--ts-disp:${f.weightDisp}`}>
+        <div class="ts-label">
+          <span class="ts-name">{f.name}</span>
+          <span class="ts-note">{f.note}</span>
+        </div>
+
+        <div class="ts-display">Транспортное обслуживание бизнеса под ключ</div>
+
+        <div class="ts-h2">Пять форматов транспортного обслуживания</div>
+
+        <div class="ts-stats">
+          <div><b>500+</b><span>автомобилей в управлении</span></div>
+          <div><b>150+</b><span>сотрудников в штате</span></div>
+          <div><b>99,4%</b><span>поездок вовремя</span></div>
+        </div>
+
+        <p class="ts-body">Автомобили с водителями, поездки сотрудников по заявке, доставка корреспонденции и собственная TMS-платформа для контроля поездок и расходов. Договор, закрывающие документы и безналичный расчёт.</p>
+
+        <div class="ts-micro">Корпоративный транспорт · Москва и регионы России</div>
+
+        <table class="ts-table">
+          <thead><tr><th>Борт</th><th>Маршрут</th><th>Водитель</th><th>Статус</th></tr></thead>
+          <tbody>
+            {rows.map((r) => (<tr><td>{r[0]}</td><td>{r[1]}</td><td>{r[2]}</td><td>{r[3]}</td></tr>))}
+          </tbody>
+        </table>
+      </section>
+    ))}
+  </div>
+</BaseLayout>
+
+<style is:global>
+  .ts-page {
+    --ts-ink: #14161A;
+    --ts-ink-70: #4A4F58;
+    --ts-hair: rgba(20,22,26,0.14);
+    --ts-sig: #0A4FA6;
+    max-width: 1100px;
+    margin-inline: auto;
+    padding: clamp(40px,6vw,88px) clamp(20px,4vw,56px) clamp(80px,10vw,140px);
+    color: var(--ts-ink);
+  }
+  .ts-head { margin-bottom: clamp(40px,5vw,72px); }
+  .ts-kicker {
+    font-size: 12px; letter-spacing: .16em; text-transform: uppercase;
+    color: var(--ts-sig); font-weight: 700; margin-bottom: 14px;
+  }
+  .ts-title { font-size: clamp(28px,3.4vw,42px); line-height: 1.15; margin: 0 0 14px; letter-spacing: -.015em; }
+  .ts-lead { font-size: 17px; line-height: 1.6; color: var(--ts-ink-70); max-width: 62ch; margin: 0; }
+
+  .ts-block {
+    font-family: var(--ts-stack);
+    border-top: 2px solid var(--ts-ink);
+    padding-top: 22px;
+    margin-top: clamp(48px,6vw,84px);
+  }
+  .ts-label { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: baseline; margin-bottom: 26px; }
+  .ts-name {
+    font-family: var(--ts-stack); font-weight: 700; font-size: 15px;
+    letter-spacing: .1em; text-transform: uppercase;
+  }
+  .ts-note { font-family: "Inter", sans-serif; font-size: 13px; line-height: 1.5; color: var(--ts-ink-70); max-width: 62ch; }
+
+  .ts-display {
+    font-weight: var(--ts-disp);
+    font-size: clamp(38px,6.4vw,84px);
+    line-height: 1.02;
+    letter-spacing: -.022em;
+    margin-bottom: 28px;
+    text-wrap: balance;
+  }
+  .ts-h2 {
+    font-weight: var(--ts-disp);
+    font-size: clamp(24px,2.8vw,36px);
+    line-height: 1.14;
+    letter-spacing: -.014em;
+    margin-bottom: 26px;
+  }
+  .ts-stats {
+    display: grid; grid-template-columns: repeat(auto-fit,minmax(180px,1fr));
+    gap: 18px; margin-bottom: 26px;
+    border-top: 1px solid var(--ts-hair); border-bottom: 1px solid var(--ts-hair);
+    padding-block: 20px;
+  }
+  .ts-stats b {
+    display: block; font-weight: var(--ts-disp); font-size: 40px; line-height: 1;
+    font-variant-numeric: tabular-nums; letter-spacing: -.02em;
+  }
+  .ts-stats span { display: block; font-size: 13px; color: var(--ts-ink-70); margin-top: 6px; }
+  .ts-body { font-size: 17px; line-height: 1.6; max-width: 62ch; margin: 0 0 22px; }
+  .ts-micro {
+    font-size: 12px; letter-spacing: .14em; text-transform: uppercase;
+    font-weight: 700; color: var(--ts-sig); margin-bottom: 22px;
+  }
+  .ts-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .ts-table th {
+    text-align: left; font-size: 11px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--ts-ink-70); font-weight: 700; padding: 8px 12px 8px 0;
+    border-bottom: 1px solid var(--ts-ink);
+  }
+  .ts-table td { font-size: 15px; padding: 11px 12px 11px 0; border-bottom: 1px solid var(--ts-hair); }
+</style>

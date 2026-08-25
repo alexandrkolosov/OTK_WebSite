@@ -1,6 +1,20 @@
 ---
+/* /uslugi/ — «Магистраль».
+   The services index reads as a departures board: a strong left numeral
+   column, 1px rules between rows, 3px caps, and the TMS row as the flagship
+   plate — the same treatment the homepage gives the same five rows.
+
+   Copy is verbatim. t()/tt() insert U+00A0 and nothing else, and they are run
+   on a COPY of the data: the JSON-LD graph below is built from the raw
+   `services` export, so no non-breaking space can leak into structured data.
+
+   Two typographic liberties, both reversible and both reusing the site's own
+   words: the section index plates ([01], [02]) carry the section's real index,
+   and the TMS row keeps the «Флагман» label it already carries on the
+   homepage. */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { services } from '../lib/services';
+import { t, tt } from '../lib/typo';
 
 const origin = 'https://otktrans.ru';
 
@@ -11,6 +25,11 @@ const priceRows = [
   ['Срок договора', '12, 24, 36 месяцев и более', 'фиксация ставки'],
   ['География', 'Москва, область, другие регионы', 'надбавка за межгород'],
 ];
+
+/* display copies — the raw exports above stay untouched for the JSON-LD */
+const rows = tt(services.map((s) => ({ slug: s.slug, name: s.name, short: s.short })));
+const price = tt(priceRows);
+const nn = (i: number) => String(i + 1).padStart(2, '0');
 
 const jsonLd = JSON.stringify({
   '@context': 'https://schema.org',
@@ -34,58 +53,175 @@ const jsonLd = JSON.stringify({
   active="services"
   jsonLd={jsonLd}
 >
-  <!-- Hero -->
-  <section class="border-b border-divider" style="background:radial-gradient(1100px 520px at 88% -12%, color-mix(in srgb, var(--color-accent) 16%, transparent), transparent 68%), radial-gradient(760px 420px at 4% 8%, color-mix(in srgb, var(--color-accent-2) 10%, transparent), transparent 66%), var(--color-bg)">
-    <div class="max-w-container mx-auto py-[clamp(88px,10vw,148px)] px-[clamp(20px,4vw,56px)]">
-      <div class="font-heading text-[12px] tracking-[0.14em] uppercase text-accent-700 mb-4">Услуги</div>
-      <h1 class="text-[length:var(--fs-h1)] leading-[1.02] tracking-[-0.02em] m-0 mb-5 max-w-[18ch]">Транспортные услуги для юридических лиц</h1>
-      <p class="text-[length:var(--fs-lead)] leading-[1.6] max-w-[62ch] text-text/[0.78] m-0">Пять форматов обслуживания, которые собираются в одну маршрутную программу и один договор. Выберите услугу — на странице описано, что входит, как считается стоимость и какие документы вы получаете.</p>
+  <!-- ═══ hero — a route sign, never animated ══════════════════════════════ -->
+  <section class="mg-hero">
+    <div class="mg-wrap mg-hero-in">
+      <p class="mg-tab">Услуги</p>
+      <h1 class="mg-display">{t('Транспортные услуги для юридических лиц')}</h1>
+      <div class="mg-rule4" aria-hidden="true"></div>
+      <p class="mg-lead sv-lead">{t('Пять форматов обслуживания, которые собираются в одну маршрутную программу и один договор. Выберите услугу — на странице описано, что входит, как считается стоимость и какие документы вы получаете.')}</p>
     </div>
   </section>
 
-  <!-- Карточки услуг -->
-  <section class="border-b border-divider">
-    <div class="max-w-container mx-auto py-[clamp(72px,9vw,140px)] px-[clamp(20px,4vw,56px)]">
-      <div class="grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-[clamp(18px,2vw,28px)]">
-        {services.map((s, i) => (
-          <a href={`/uslugi/${s.slug}/`} class="blueprint p-[clamp(28px,3vw,40px)] flex flex-col no-underline text-text hover:border-accent transition-colors">
-            <span class="font-heading text-[12px] tracking-[0.14em] uppercase text-accent-700">{String(i + 1).padStart(2, '0')}</span>
-            <h2 class="text-[clamp(21px,2.2vw,27px)] leading-[1.15] tracking-[-0.01em] mt-3 mb-2.5">{s.name}</h2>
-            <p class="text-[14px] leading-[1.6] text-text/[0.72] m-0 flex-1">{s.short}</p>
-            <span class="font-heading text-[14px] text-accent mt-5 inline-flex items-center gap-1.5">Подробнее <span aria-hidden="true">→</span></span>
-          </a>
-        ))}
+  <!-- ═══ 01 — the departures board ════════════════════════════════════════ -->
+  <section class="mg-sec">
+    <div class="mg-wrap">
+      <div class="mg-head">
+        <div class="mg-strip">
+          <span class="mg-strip-n">01</span>
+          <span class="mg-strip-line" aria-hidden="true"></span>
+          <span class="mg-micro mg-strip-l">Услуги</span>
+        </div>
+      </div>
+
+      <div class="mg-board">
+        {rows.map((s, i) => {
+          const flag = s.slug === 'tms';
+          return (
+            <a class:list={['mg-row', flag && 'mg-row-flag']} href={`/uslugi/${s.slug}/`}>
+              <span class="mg-row-n">{nn(i)}</span>
+              <span class="mg-row-main">
+                {flag && <span class="mg-micro mg-flag-k">Флагман</span>}
+                <span class="mg-row-t">{s.name}</span>
+                <span class="mg-row-b">{s.short}</span>
+              </span>
+              <span class="mg-row-go">{t('Подробнее ›')}</span>
+            </a>
+          );
+        })}
       </div>
     </div>
   </section>
 
-  <!-- Как формируется стоимость -->
-  <section class="border-b border-divider">
-    <div class="max-w-container mx-auto py-[clamp(80px,10vw,150px)] px-[clamp(20px,4vw,56px)]">
-      <h2 class="text-[length:var(--fs-h2)] tracking-[-0.015em] m-0 mb-5">Как формируется стоимость</h2>
-      <div class="blueprint p-[clamp(24px,2.6vw,34px)]">
-        <div class="overflow-x-auto"><table class="table min-w-[440px]">
-          <thead><tr><th>Параметр</th><th>Что учитывается</th><th>Влияние на цену</th></tr></thead>
+  <!-- ═══ 02 — the price specification sheet ═══════════════════════════════ -->
+  <section class="mg-sec">
+    <div class="mg-wrap">
+      <div class="mg-head">
+        <div class="mg-strip">
+          <span class="mg-strip-n">02</span>
+          <span class="mg-strip-line" aria-hidden="true"></span>
+          <span class="mg-micro mg-strip-l">{t('Стоимость')}</span>
+        </div>
+        <h2 class="mg-h2">{t('Как формируется стоимость')}</h2>
+      </div>
+
+      <div class="sv-block">
+        <table class="sv-spec">
+          <thead>
+            <tr>
+              <th aria-hidden="true"></th>
+              <th scope="col">Параметр</th>
+              <th scope="col">{t('Что учитывается')}</th>
+              <th scope="col">{t('Влияние на цену')}</th>
+            </tr>
+          </thead>
           <tbody>
-            {priceRows.map(([param, what, impact]) => (
-              <tr><td>{param}</td><td>{what}</td><td>{impact}</td></tr>
+            {price.map(([param, what, impact], i) => (
+              <tr>
+                <td class="sv-spec-n" aria-hidden="true">{nn(i)}</td>
+                <th scope="row">{param}</th>
+                <td data-l="Что учитывается">{what}</td>
+                <td data-l="Влияние на цену">{impact}</td>
+              </tr>
             ))}
           </tbody>
-        </table></div>
+        </table>
       </div>
-      <p class="mt-[18px] mb-0 text-[14px] text-text/[0.72]">Точную ставку считаем по вашей маршрутной программе. Пришлите список маршрутов — вернёмся с расчётом за один рабочий день.</p>
+
+      <p class="mg-note sv-after">{t('Точную ставку считаем по вашей маршрутной программе. Пришлите список маршрутов — вернёмся с расчётом за один рабочий день.')}</p>
     </div>
   </section>
 
-  <!-- CTA -->
-  <section class="bg-accent-900 text-[#f2f2f3]">
-    <div class="max-w-container mx-auto py-[clamp(92px,11vw,160px)] px-[clamp(20px,4vw,56px)] grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-[clamp(34px,3.8vw,68px)] items-center">
-      <h2 class="text-[length:var(--fs-h2)] tracking-[-0.015em] m-0 max-w-[18ch]">Соберём обслуживание под вашу задачу</h2>
-      <div class="flex gap-3 flex-wrap">
-        <a class="btn btn-onlight min-h-[52px] px-[26px] tracking-[0.07em]" href="https://t.me/otktrans" target="_blank" rel="noopener">Telegram</a>
-        <a class="btn btn-ondark min-h-[52px] px-[26px] tracking-[0.07em]" href="tel:+74957874095">Позвонить</a>
-        <a class="btn btn-ondark min-h-[52px] px-[26px] tracking-[0.07em]" href="/kontakty/">Форма на сайте</a>
+  <!-- ═══ CTA — the last full board ════════════════════════════════════════ -->
+  <section class="mg-cta">
+    <div class="mg-wrap mg-cta-in">
+      <div class="mg-cta-txt">
+        <h2 class="mg-h2">{t('Соберём обслуживание под вашу задачу')}</h2>
+      </div>
+      <div class="mg-btnrow">
+        <a class="mg-btn mg-btn-onsig-fill" href="https://t.me/otktrans" target="_blank" rel="noopener">Telegram</a>
+        <a class="mg-btn mg-btn-onsig-line" href="tel:+74957874095">Позвонить</a>
+        <a class="mg-btn mg-btn-onsig-line" href="/kontakty/">{t('Форма на сайте')}</a>
       </div>
     </div>
   </section>
 </BaseLayout>
+
+<style>
+  /* ────────────────────────────────────────────────────────────────────────
+     PAGE-LOCAL until a second page needs them. Every value below is a token
+     from src/styles/global.css — nothing new is invented here.
+
+     TO PROMOTE to global.css (shared with /uslugi/[slug].astro, which carries
+     an identical copy of the spec-table block):
+       .sv-spec*  → .mg-spec-table, the ruled specification sheet
+       .sv-block  → a generic "content block under a section head" top margin
+     ──────────────────────────────────────────────────────────────────────── */
+
+  .sv-lead { max-width: 62ch; }
+  .sv-block { margin-top: var(--mg-gap-block); }
+  .sv-after { margin-top: var(--mg-gap-after); max-width: 62ch; }
+
+  /* ── SPECIFICATION TABLE ───────────────────────────────────────────────────
+     A spec sheet in the «Магистраль» language: a 3px ink cap over a micro
+     header row, 1px hair rules between rows, a 2px ink foot, a left index
+     column and tabular numerals throughout. Below 760px every row becomes a
+     stacked block — the header row is carried into each cell through data-l —
+     so a phone never has to scroll a table sideways. */
+  .sv-spec {
+    width: 100%; border-collapse: collapse; text-align: left;
+    font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1;
+  }
+  .sv-spec thead th {
+    font-family: var(--mg-f-text); font-weight: 600;
+    font-size: 11px; line-height: 1.4; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--mg-ink-70); vertical-align: bottom;
+    padding: 0 clamp(14px, 1.6vw, 26px) 12px 0;
+    border-bottom: var(--mg-rule-3) solid var(--mg-ink);
+  }
+  .sv-spec tbody th, .sv-spec tbody td {
+    vertical-align: top; overflow-wrap: break-word;
+    padding: clamp(15px, 1.5vw, 19px) clamp(14px, 1.6vw, 26px) clamp(15px, 1.5vw, 19px) 0;
+    border-bottom: var(--mg-rule-1) solid var(--mg-hair);
+  }
+  .sv-spec tr > :last-child { padding-right: 0; }
+  .sv-spec tbody tr:last-child > * { border-bottom: var(--mg-rule-2) solid var(--mg-ink); }
+  .sv-spec tbody th {
+    font-family: var(--mg-f-disp); font-weight: 700;
+    font-size: 15px; line-height: 1.5; color: var(--mg-ink);
+  }
+  .sv-spec tbody td { font-size: 15px; line-height: 1.55; color: var(--mg-ink-70); }
+  /* two classes, so it beats `.sv-spec tbody td` on class count */
+  .sv-spec .sv-spec-n {
+    width: 40px; white-space: nowrap;
+    font-family: var(--mg-f-disp); font-weight: 700; font-size: 14px;
+    letter-spacing: 0.02em; color: var(--mg-sig);
+  }
+
+  @media (max-width: 760px) {
+    .sv-spec, .sv-spec tbody, .sv-spec tr,
+    .sv-spec tbody th, .sv-spec tbody td { display: block; width: auto; }
+    .sv-spec thead {
+      position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+      overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%);
+      white-space: nowrap; border: 0;
+    }
+    .sv-spec tbody tr {
+      border-top: var(--mg-rule-2) solid var(--mg-ink);
+      padding: 14px 0 20px;
+    }
+    .sv-spec tbody tr:first-child { border-top-width: var(--mg-rule-3); }
+    .sv-spec tbody tr:last-child { border-bottom: var(--mg-rule-2) solid var(--mg-ink); }
+    .sv-spec tbody th, .sv-spec tbody td,
+    .sv-spec tbody tr:last-child > * { border-bottom: 0; padding: 0; }
+    .sv-spec tbody th { margin-top: 4px; }
+    .sv-spec tbody th + td, .sv-spec tbody td + td { margin-top: 9px; }
+    .sv-spec .sv-spec-n { width: auto; }
+    .sv-spec tbody td[data-l]::before {
+      content: attr(data-l); display: block; margin-bottom: 4px;
+      font-family: var(--mg-f-text); font-weight: 600;
+      font-size: 11px; line-height: 1.4; letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--mg-ink-70);
+    }
+  }
+</style>

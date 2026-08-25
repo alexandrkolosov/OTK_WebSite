@@ -1,0 +1,582 @@
+---
+// ═══════════════════════════════════════════════════════════════════════════
+// LAB VARIANT A — «Доделать своё»
+//
+// Same copy, same sections, same order as src/pages/index.astro. Nothing about
+// the design language changes: the tokens that global.css already defines are
+// simply spent. Surfaces get --color-surface, elevation gets --shadow-sm,
+// rules get their real weight, link colour moves to the accent-700 that was
+// already declared for exactly this reason, and section rhythm finally has a
+// token instead of a per-section clamp.
+//
+// Everything is self-contained: markup below + one <style is:global> block +
+// one <script>. No shared file is touched. Astro bundles a page's CSS per
+// route (and astro.config inlines it into that page's <head>), so the global
+// block ships on /lab/a/ only.
+//
+// jsonLd from the production homepage is intentionally NOT re-emitted here —
+// this is a noindex lab route and duplicating Organization/FAQPage schema
+// would be the one thing on the page that isn't purely visual.
+// ═══════════════════════════════════════════════════════════════════════════
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Hero from '../../components/Hero.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import { Image } from 'astro:assets';
+import { img } from '../../lib/img';
+
+const services = [
+  { n: '01', href: '/uslugi/arenda-avto-s-voditelem/', title: 'Автомобиль с водителем', body: 'Закреплённая машина и проверенный водитель под маршрутную программу компании: подача к офису, разъезды, встречи, аэропорты.', accent: false },
+  { n: '02', href: '/uslugi/arenda-avto-s-ekipazhem/', title: 'Аренда авто с экипажем по заявке', body: 'Поездки сотрудников по заявке или по правилам компании: лимиты, центры затрат, безналичный расчёт и единый отчёт в конце месяца.', accent: false },
+  { n: '03', href: '/uslugi/pervye-lica/', title: 'Обслуживание первых лиц', body: 'Представительский класс, персональный водитель с опытом работы с руководителями, конфиденциальность и точность до минуты.', accent: false },
+  { n: '04', href: '/uslugi/perevozka-korrespondencii/', title: 'Перевозка корреспонденции', body: 'Ежедневные маршруты между офисами, отделениями и контрагентами: документы, ценные пакеты, курьерская логистика по расписанию.', accent: false },
+  { n: '05', href: '/uslugi/tms/', title: 'TMS-платформа ОТК', body: 'Собственная система управления автопарком: заявки, маршруты, ГЛОНАСС-трекинг, лимиты и выгрузка отчётов в один клик.', accent: true },
+];
+
+const steps = [
+  { n: '01', title: 'Бриф и расчёт', body: 'Собираем маршрутную программу, класс автомобилей и график. Готовим коммерческое предложение за 1 рабочий день.' },
+  { n: '02', title: 'Договор', body: 'Собственная юридическая служба готовит договор в кратчайшие сроки — по итогам переговоров, конкурса или аукциона.' },
+  { n: '03', title: 'Запуск', body: 'За клиентом закрепляются автомобили и водители, подключается TMS, назначается персональный менеджер по транспорту.' },
+  { n: '04', title: 'Контроль', body: 'Ежедневный контроль выхода на линию, диспетчеризация, оптимизация маршрутов и прозрачная отчётность по каждой поездке.' },
+];
+
+const safety = [
+  { title: 'ГЛОНАСС-мониторинг', body: 'Все автомобили на линии видны в системе: положение, маршрут, скорость, простои. Клиент получает доступ к трекингу своих машин.' },
+  { title: 'Медконтроль водителей', body: 'Предрейсовые и послерейсовые осмотры, регулярное медицинское освидетельствование, контроль режима труда и отдыха.' },
+  { title: 'Техобслуживание и выпуск на линию', body: 'Плановое ТО у официальных сервисов, штатные механики, ежедневный контроль технического состояния и отметка о выпуске.' },
+  { title: 'Подмена без простоя', body: 'Резерв автомобилей и водителей: при поломке, ДТП или болезни замена выходит на маршрут в тот же день.' },
+  { title: 'Конфиденциальность', body: 'NDA с клиентом и с каждым водителем, проверка службой безопасности, работа с закрытыми маршрутами и первыми лицами.' },
+  { title: 'Страхование и чистота', body: 'ОСАГО и КАСКО на весь парк, страхование ответственности перед пассажирами, ежедневная уборка и санобработка салона.' },
+];
+
+const industries = [
+  { n: '01', title: 'Банки и финсектор', body: 'Обслуживание отделений, инкассационные и курьерские маршруты документов' },
+  { n: '02', title: 'Госкорпорации', body: 'Закрытые маршруты, допуски, работа по 223-ФЗ и 44-ФЗ' },
+  { n: '03', title: 'Промышленные холдинги', body: 'Развоз смен, обслуживание филиалов в регионах' },
+  { n: '04', title: 'ИТ и услуги', body: 'Поездки по заявке, трансферы, поездки к клиентам' },
+];
+
+const cases = [
+  { tag: 'Банк · 40 автомобилей', stat: '−23%', body: 'транспортных расходов за первый год за счёт объединения маршрутов и отказа от собственного парка.' },
+  { tag: 'Госкорпорация · 200+ поездок в день', stat: '99,4%', body: 'поездок подано вовремя за год обслуживания, включая закрытые маршруты и работу в выходные.' },
+  { tag: 'Производственный холдинг · 12 филиалов', stat: '1 отчёт', body: 'вместо 12 разрозненных: единый договор и сводная отчётность по всем городам присутствия.' },
+];
+
+const faqLeft = [
+  { q: 'Чем занимается ОТК?', a: 'ОТК оказывает корпоративные транспортные услуги: аренда автомобилей с водителем, аренда авто с экипажем по заявке, перевозка корреспонденции, обслуживание первых лиц компании и TMS-платформа для управления поездками и расходами.' },
+  { q: 'Где вы работаете?', a: 'Основная зона обслуживания — Москва и Московская область. Мы также обслуживаем корпоративных клиентов в крупнейших городах России и организуем единый договор на все филиалы.' },
+  { q: 'Как происходит оплата?', a: 'Все расчёты — безналичные, по договору с юридическим лицом. Ежемесячно вы получаете акт, счёт-фактуру и детализированный отчёт по каждой поездке.' },
+];
+const faqRight = [
+  { q: 'Работаете ли вы по 44-ФЗ и 223-ФЗ?', a: 'Да. Мы участвуем в конкурсах и аукционах по 44-ФЗ и 223-ФЗ, готовим полный пакет закупочной документации и заключаем договоры на 12, 24, 36 месяцев и более.' },
+  { q: 'Что выгоднее: ваши услуги или свой водитель в штате?', a: 'Аутсорсинг снимает постоянные затраты: покупку и амортизацию автомобилей, ТО и страхование, зарплату и отпуска водителей, медконтроль и кадровый учёт. Вы платите за фактическое обслуживание, а замена водителя или машины — наша ответственность.' },
+  { q: 'Как быстро можно начать?', a: 'Расчёт — за один рабочий день, договор — в течение нескольких дней силами собственной юридической службы. Стандартный запуск обслуживания занимает от 3 до 10 рабочих дней в зависимости от объёма парка.' },
+];
+
+const tmsRows = [
+  { board: 'А-114', route: 'Офис → Сити', driver: 'Иванов А.', status: 'на линии', tag: 'tag-success' },
+  { board: 'А-207', route: 'Корреспонденция, круг 2', driver: 'Петров С.', status: 'на линии', tag: 'tag-success' },
+  { board: 'А-032', route: 'Шереметьево, встреча', driver: 'Сафин Р.', status: 'подача', tag: 'tag-accent' },
+  { board: 'А-158', route: 'Резерв', driver: '—', status: 'свободен', tag: 'tag-neutral' },
+  { board: 'А-090', route: 'Плановое ТО', driver: '—', status: 'сервис', tag: 'tag-warning' },
+];
+
+const headMb = 'mb-[clamp(28px,3vw,44px)]';
+---
+<BaseLayout
+  title="ОТК — корпоративный транспорт: авто с водителем, аренда авто с экипажем в Москве"
+  description="ОТК — транспортное обслуживание для бизнеса: аренда автомобилей с водителем, поездки сотрудников по заявке, доставка корреспонденции, обслуживание первых лиц и TMS-платформа. Москва, область и города России. Безналичный расчёт, работа по 44-ФЗ и 223-ФЗ."
+  keywords="корпоративный транспорт, аренда автомобиля с водителем, аренда авто с экипажем для юридических лиц, транспортное обслуживание компаний, перевозка сотрудников, доставка корреспонденции, TMS система, транспорт по 44-ФЗ, Москва"
+  path="/lab/a/"
+  ogTitle="ОТК — корпоративное транспортное обслуживание для бизнеса"
+  ogDescription="Автомобили с водителями, поездки сотрудников по заявке, доставка корреспонденции и TMS-платформа. Более 10 лет на рынке, 500+ автомобилей в управлении, 150+ сотрудников в штате."
+  active="home"
+  noindex
+>
+  <Hero />
+
+  <!-- Photo banner -->
+  <section class="photo-band relative border-b border-divider overflow-hidden">
+    <Image src={img('1728469876516-17a32611eb24.jpg')} alt="Современный электромобиль китайского бренда на площадке автопарка" class="absolute inset-0 w-full h-full object-cover block" widths={[640, 960, 1440, 1920]} sizes="100vw" loading="eager" fetchpriority="high" />
+    <div class="absolute inset-0" style="background:linear-gradient(120deg, rgba(12,18,26,0.92) 0%, rgba(12,18,26,0.75) 45%, rgba(12,18,26,0.5) 100%)"></div>
+    <div class="photo-band relative max-w-container mx-auto px-[clamp(20px,4vw,56px)] py-[clamp(40px,3.6vw,60px)] flex flex-col justify-end gap-[clamp(22px,2vw,28px)]">
+      <h2 class="m-0 max-w-[22ch] text-[#f2f2f3] text-[length:var(--fs-h2)] tracking-[-0.015em]">Более 10 лет на рынке — и только лучшие водители за рулём</h2>
+      <div class="grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-[clamp(16px,2vw,32px)] max-w-[900px]">
+        {[['500+', 'автомобилей в управлении'], ['24/7', 'диспетчерская служба'], ['15 мин', 'среднее время подачи в центре']].map(([big, small]) => (
+          <div class="border-t border-[#f2f2f36b] pt-3 num">
+            <div class="font-heading text-[clamp(26px,2.6vw,38px)] text-[#f2f2f3] leading-none">{big}</div>
+            <div class="text-[13px] text-[#f2f2f3c4] mt-1">{small}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 01 · Услуги -->
+  <section id="services" class="border-b border-divider">
+    <div class="max-w-container mx-auto px-[clamp(20px,4vw,56px)] sec sec-pause">
+      <SectionHead kicker="01 · Услуги" title="Пять форматов транспортного обслуживания" mb={headMb} />
+      <div class="grid gap-[clamp(16px,1.8vw,24px)] sm:grid-cols-2 lg:grid-cols-3">
+        {services.filter((s) => !s.accent).map((s) => (
+          <a class="card no-underline text-inherit p-[clamp(24px,2.4vw,32px)] gap-3" href={s.href}>
+            <span class="card-kicker">{s.n}</span>
+            <span class="font-heading text-[22px] leading-[1.25]">{s.title}</span>
+            <p class="card-body">{s.body}</p>
+            <span class="card-more mt-auto pt-1">Подробнее ›</span>
+          </a>
+        ))}
+        <a
+          href="/uslugi/tms/"
+          class="tms-tile group relative overflow-hidden no-underline sm:col-span-2 lg:col-span-2 rounded-[var(--radius-lg)] p-[clamp(28px,3vw,44px)] flex flex-col justify-between gap-[clamp(20px,2.4vw,30px)] text-[#f2f2f3]"
+        >
+          <div class="relative">
+            <span class="font-heading text-[11px] tracking-[0.14em] uppercase text-accent-300">05 · Флагман</span>
+            <div class="font-heading text-[length:var(--fs-h2)] leading-[1.1] tracking-[-0.02em] mt-3 max-w-[16ch]">TMS-платформа ОТК</div>
+            <p class="mt-4 text-[15px] leading-[1.6] max-w-[46ch] text-[#f2f2f3d9]">Собственная система управления автопарком: заявки, маршруты, ГЛОНАСС-трекинг, лимиты и выгрузка отчётов в один клик.</p>
+          </div>
+          <div class="relative flex items-center justify-between gap-4 flex-wrap">
+            <div class="flex gap-2 flex-wrap">
+              {['Заявки', 'Маршруты', 'ГЛОНАСС', 'Отчёты'].map((t) => (
+                <span class="text-[12px] tracking-[0.02em] px-3 py-1 rounded-full border border-[#f2f2f340] text-[#f2f2f3cc]">{t}</span>
+              ))}
+            </div>
+            <span class="font-heading text-sm tracking-[0.06em] text-[#f2f2f3] whitespace-nowrap">Открыть платформу ›</span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 · Как мы работаем -->
+  <section class="border-b border-divider">
+    <div class="max-w-container mx-auto px-[clamp(20px,4vw,56px)] sec">
+      <SectionHead kicker="02 · Как мы работаем" title="От заявки до маршрута — четыре шага" mb={headMb} />
+      <div class="grid grid-cols-[repeat(auto-fit,minmax(230px,1fr))] border-t border-divider-strong">
+        {steps.map((st, i) => (
+          <div class={`py-[clamp(26px,2.4vw,34px)] ${i === 0 ? 'pr-[clamp(18px,2vw,28px)] pl-0' : i === steps.length - 1 ? 'px-0 pl-[clamp(18px,2vw,28px)]' : 'px-[clamp(18px,2vw,28px)]'} ${i < steps.length - 1 ? 'border-r border-divider-strong' : ''}`}>
+            <div class="step-num">{st.n}</div>
+            <h3 class="text-[length:var(--fs-h3)] mt-3 mb-2">{st.title}</h3>
+            <p class="card-copy">{st.body}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 · Безопасность -->
+  <section id="safety" class="border-b border-divider" style="background:color-mix(in srgb, var(--color-accent) 6%, var(--color-bg))">
+    <div class="max-w-container mx-auto px-[clamp(20px,4vw,56px)] sec">
+      <SectionHead kicker="03 · Безопасность" title="Контроль на каждом уровне" mb={headMb} />
+      <div class="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-[clamp(18px,1.8vw,26px)]">
+        {safety.map((c) => (
+          <div class="blueprint p-[clamp(24px,2.3vw,30px)]">
+            <h3 class="text-[20px] mt-0 mb-2.5">{c.title}</h3>
+            <p class="card-copy">{c.body}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 · Технологии / TMS -->
+  <section id="tms" class="border-b border-divider">
+    <div class="max-w-container mx-auto px-[clamp(20px,4vw,56px)] sec grid grid-cols-[repeat(auto-fit,minmax(320px,1fr))] gap-[clamp(36px,4vw,72px)] items-start">
+      <div>
+        <span class="font-heading text-[12px] tracking-[0.14em] uppercase text-accent-700">04 · Технологии</span>
+        <h2 class="text-[length:var(--fs-h2)] tracking-[-0.015em] mt-3.5 mb-[18px]">TMS-платформа для управления автопарком</h2>
+        <p class="text-base leading-[1.65] max-w-[48ch] text-text/[0.78]">Собственная система ОТК заменяет переписку и таблицы: заявки на поездку, маршруты, лимиты по подразделениям, статус машин на линии и закрывающие документы — в одном интерфейсе.</p>
+        <ul class="list-none p-0 mt-[20px] mb-[24px] flex flex-col gap-3">
+          {['Заявка на автомобиль за 30 секунд: сотрудник из веб-формы, координатор — списком', 'Онлайн-карта с положением автомобилей и фактическим временем подачи', 'Лимиты и правила: центры затрат, согласование, контроль перерасхода', 'Отчёты за период в Excel: по сотруднику, подразделению, маршруту и стоимости'].map((li) => (
+            <li class="grid grid-cols-[22px_1fr] gap-3 text-[15px]"><span class="text-accent-700">—</span><span>{li}</span></li>
+          ))}
+        </ul>
+        <a class="btn btn-primary min-h-[48px] px-6 tracking-[0.07em]" href="/uslugi/tms/">Как устроена платформа</a>
+      </div>
+      <div class="blueprint tms-panel p-[clamp(22px,2.2vw,30px)]">
+        <div class="flex justify-between items-baseline pb-3 border-b border-divider mb-3">
+          <span class="font-heading text-[13px] tracking-[0.12em] uppercase">Автомобили на линии</span>
+          <span class="text-xs text-text/[0.72] num">сегодня, 09:42</span>
+        </div>
+        <div class="overflow-x-auto"><table class="table min-w-[440px]">
+          <thead><tr><th>Борт</th><th>Маршрут</th><th>Водитель</th><th>Статус</th></tr></thead>
+          <tbody>
+            {tmsRows.map((r) => (
+              <tr><td>{r.board}</td><td>{r.route}</td><td>{r.driver}</td><td><span class={`tag ${r.tag}`}>{r.status}</span></td></tr>
+            ))}
+          </tbody>
+        </table></div>
+        <div class="mt-3.5 text-xs text-text/[0.72]">Схематичное представление интерфейса TMS ОТК</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Отрасли -->
+  <section class="border-b border-divider">
+    <div class="max-w-container mx-auto px-[clamp(20px,4vw,56px)] sec">
+      <h2 class="font-heading text-[12px] tracking-[0.14em] uppercase text-text/[0.72] mb-5">Отрасли, которые обслуживает ОТК</h2>
+      <div class="grid grid-cols-[repeat(auto-fit,minmax(230px,1fr))] gap-px bg-bg border border-divider-strong">
+        {industries.map((ind) => (
+          <div class="bg-surface outline outline-1 outline-divider-strong p-[clamp(22px,2.2vw,30px)] flex flex-col gap-2">
+            <span class="font-heading text-[13px] text-accent-700 num">{ind.n}</span>
+            <h3 class="font-heading text-[length:var(--fs-h3)] m-0 [overflow-wrap:anywhere] hyphens-auto">{ind.title}</h3>
+            <span class="card-copy">{ind.body}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 · Кейсы -->
+  <section class="border-b border-divider">
+    <div class="max-w-container mx-auto px-[clamp(20px,4vw,56px)] sec">
+      <SectionHead kicker="05 · Кейсы" title="Что меняется после перехода на ОТК" mb={headMb} />
+      <div class="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-[clamp(18px,1.8vw,26px)]">
+        {cases.map((c) => (
+          <div class="blueprint p-[clamp(26px,2.6vw,34px)]">
+            <span class="tag tag-outline">{c.tag}</span>
+            <div class="font-heading text-[clamp(36px,3.6vw,48px)] leading-none mt-[16px] mb-1.5 num">{c.stat}</div>
+            <p class="card-copy">{c.body}</p>
+          </div>
+        ))}
+      </div>
+      <a class="btn btn-secondary min-h-[48px] mt-6 px-6 tracking-[0.07em]" href="/keysy/">Все кейсы и отзывы</a>
+    </div>
+  </section>
+
+  <!-- 06 · FAQ -->
+  <section id="faq" class="border-b border-divider">
+    <div class="max-w-container mx-auto px-[clamp(20px,4vw,56px)] sec">
+      <SectionHead kicker="06 · FAQ" title="Частые вопросы" mb={headMb} />
+      <div class="grid grid-cols-[repeat(auto-fit,minmax(320px,1fr))] gap-[clamp(28px,3vw,52px)]">
+        {[faqLeft, faqRight].map((col) => (
+          <div class="flex flex-col gap-7">
+            {col.map((item) => (
+              <div class="border-t border-divider-strong pt-4">
+                <h3 class="text-[length:var(--fs-h3)] mt-0 mb-2">{item.q}</h3>
+                <p class="m-0 text-[15px] leading-[1.65] text-text/[0.78]">{item.a}</p>
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+      <a class="btn btn-ghost mt-6 tracking-[0.07em]" href="/kontakty/#faq">Все вопросы и ответы ›</a>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-dark bg-accent-900 text-[#f2f2f3]">
+    <div class="max-w-container mx-auto px-[clamp(20px,4vw,56px)] sec sec-pause grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-[clamp(30px,3.4vw,60px)] items-center">
+      <div>
+        <h2 class="text-[length:var(--fs-h2)] tracking-[-0.015em] m-0 mb-3.5 max-w-[18ch]">Рассчитаем обслуживание по вашей маршрутной программе</h2>
+        <p class="m-0 text-base leading-[1.6] max-w-[46ch] text-[#f2f2f3c7]">Пришлите список маршрутов или просто опишите задачу — вернёмся с расчётом и вариантами класса автомобилей.</p>
+      </div>
+      <div class="flex gap-3 flex-wrap">
+        <a class="btn btn-onlight min-h-[52px] px-[26px] tracking-[0.07em]" href="https://t.me/otktrans" target="_blank" rel="noopener">Telegram</a>
+        <a class="btn btn-ondark min-h-[52px] px-[26px] tracking-[0.07em]" href="tel:+74957874095">Позвонить</a>
+        <a class="btn btn-ondark min-h-[52px] px-[26px] tracking-[0.07em]" href="/kontakty/">Форма на сайте</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style is:global>
+  /* ═══════════════════════════════════════════════════════════════════════
+     VARIANT A — spend the tokens that already exist.
+     Page-scoped by construction (Astro emits this into the /lab/a/ bundle).
+     Selectors are written to win on SPECIFICITY, never on source order,
+     because the bundler's ordering of the two inlined <style> blocks is not
+     guaranteed. Hence `html:root` (0,1,1) and `body .foo` (0,1,1) below.
+     ═══════════════════════════════════════════════════════════════════════ */
+
+  html:root {
+    color-scheme: light;
+
+    /* Rules were too faint to read as structure. 9% → 12%, 15% → 20%. */
+    --color-divider: color-mix(in srgb, #1d2d3d 12%, transparent);
+    --color-divider-strong: color-mix(in srgb, #1d2d3d 20%, transparent);
+
+    /* --shadow-sm was defined and (outside .card) unused, and at 6%/5% it was
+       invisible on the #f5f7fa ground. Same hairline geometry, alpha 9% / 6%,
+       second layer given enough blur to actually resolve an edge. */
+    --shadow-sm: 0 1px 2px color-mix(in srgb, #1d2d3d 9%, transparent),
+                 0 2px 6px color-mix(in srgb, #1d2d3d 6%, transparent);
+
+    /* Cyrillic runs 10–15% wider than Latin and collides at -0.03em / 1.08.
+       Cap the display step and pull h2 back into a readable band. */
+    --fs-display: clamp(40px, 5.2vw, 68px);
+    --fs-h2: clamp(28px, 3.2vw, 42px);
+
+    /* Section rhythm as a token instead of a per-section clamp. The large step
+       is a semantic pause (first content section, and the dark CTA), not the
+       default. 168/168 → 108/108 with two 144px pauses at 1440px. */
+    --section-y-lg: clamp(88px, 10vw, 148px);
+    --section-y: clamp(64px, 7.5vw, 120px);
+  }
+
+  /* Tailwind bakes divider colours in as literals (tailwind.config.mjs), so the
+     utilities have to be re-pointed at the tokens for Header/Hero/Footer,
+     which are shared components this variant must not edit. */
+  body .border-divider { border-color: var(--color-divider); }
+  body .border-divider-strong { border-color: var(--color-divider-strong); }
+  /* attribute form rather than an escaped `.lg\:border-divider` selector */
+  body [class~="lg:border-divider"] { border-color: var(--color-divider); }
+  body .outline-divider-strong { outline-color: var(--color-divider-strong); }
+
+  /* ── 1 · .blueprint gets the surface it was always missing ─────────────
+     It was a 1px border with no background and no shadow — 1.18:1 against the
+     page. --color-surface and --shadow-sm were both defined and unused. */
+  body .blueprint {
+    background: var(--color-surface);
+    border-color: var(--color-divider-strong);
+    box-shadow: var(--shadow-sm);
+  }
+  /* --shadow-md stays reserved for hover on clickable cards (global.css
+     already does this for a.card); --shadow-lg is spent on exactly one
+     element — the simulated TMS interface, the only "product" surface. */
+  body .tms-panel { box-shadow: var(--shadow-lg); }
+
+  /* ── 2 · Contrast ──────────────────────────────────────────────────────
+     a { color: --color-accent } is #5980a6 on #f5f7fa = 3.86:1 → fails AA.
+     --color-accent-700 (#416180) = 6.03:1. Specificity here is (0,0,2): it
+     beats the bare `a` rule and loses to every explicit colour class, so
+     buttons and links on the dark bands are untouched by construction. */
+  main a { color: var(--color-accent-700); }
+  body .tag-outline { border-color: var(--color-accent-700); color: var(--color-accent-700); }
+  body :focus-visible { outline-color: var(--color-accent-700); }
+  .card-more {
+    font-size: 14px;
+    letter-spacing: 0.06em;
+    color: var(--color-accent-700);
+  }
+
+  /* ── 3 · The ghost ordinals ────────────────────────────────────────────
+     44–64px numerals in accent-300 (#b5d9fd) computed to 1.37:1. An outlined
+     numeral is the blueprint idiom: it reads as drawing, not as failed text. */
+  .step-num {
+    font-family: var(--font-heading);
+    font-weight: var(--font-heading-weight);
+    font-size: clamp(42px, 4.4vw, 60px);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: transparent;
+    -webkit-text-stroke: 1px var(--color-accent-400);
+  }
+  @supports not (-webkit-text-stroke: 1px currentColor) {
+    .step-num { color: color-mix(in srgb, var(--color-accent) 38%, transparent); }
+  }
+
+  /* ── 4 · Typography ────────────────────────────────────────────────────
+     Headings under ~30px need 1.25: Cyrillic ascenders/descenders touch at the
+     global 1.08. h2 sits at 1.14 and opens up on narrow screens where the
+     clamp bottoms out at 28px. */
+  body h2 { line-height: 1.14; }
+  body h3, body h4, body h5 { line-height: 1.25; }
+  @media (max-width: 760px) { body h2 { line-height: 1.22; } }
+
+  body .hero h1 { letter-spacing: -0.02em; line-height: 1.06; }
+
+  /* Small text was muted twice — .card-body's opacity .8 compounding with the
+     markup's text-text/[0.72]. One colour, one size, 15px. */
+  body .card-body,
+  .card-copy {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.6;
+    opacity: 1;
+    color: color-mix(in srgb, var(--color-text) 74%, transparent);
+  }
+  body .card-body { flex: 1; }
+  body .tag { font-size: 12px; }
+
+  /* ── 5 · Rhythm ────────────────────────────────────────────────────────
+     Not one word is removed; the page just stops holding its breath. */
+  .sec { padding-top: var(--section-y); padding-bottom: var(--section-y); }
+  .sec-pause { padding-top: var(--section-y-lg); }
+  /* The photo band was min-height clamp(320px, 46vw, 620px) — 0.7 of a desktop
+     viewport for one heading and three figures. */
+  .photo-band { min-height: clamp(300px, 32vw, 440px); }
+
+  /* ── 6 · Header ────────────────────────────────────────────────────────
+     The hamburger was a bare stroke icon in a header whose entire vocabulary is
+     999px pills and 20px cards. Give it the container that already exists.
+     (#menu-btn is an id — 1,0,0 — so it beats the utility classes on it.) */
+  #menu-btn {
+    border: 1px solid var(--color-divider-strong);
+    border-radius: 999px;
+    background: var(--color-surface);
+    box-shadow: var(--shadow-sm);
+    margin-left: 0;
+    margin-right: 0;
+    transition: border-color 0.18s ease, background 0.18s ease;
+  }
+  #menu-btn:hover { border-color: color-mix(in srgb, var(--color-accent) 45%, transparent); }
+  /* The close glyph draws 5→19 in a 24 viewBox while the three lines draw
+     3→21: it renders ~22% smaller. Scale it back up and thin the stroke by the
+     same factor so the two icons weigh the same. */
+  #menu-btn [data-icon="close"] { transform: scale(1.285); stroke-width: 1.17; }
+
+  /* 44×44 tel: affordance next to the hamburger. Outline, not filled, so the
+     menu button stays its visual equal. Injected by the script below because
+     Header.astro is a shared component this variant must not edit — in the real
+     fix this markup belongs in Header.astro (and would then work without JS). */
+  #hdr-tel { display: none; }
+  @media (max-width: 1023.98px) {
+    #hdr-tel {
+      display: grid;
+      place-items: center;
+      width: var(--touch-min);
+      height: var(--touch-min);
+      margin-left: auto;
+      border: 1px solid var(--color-divider-strong);
+      border-radius: 999px;
+      background: var(--color-surface);
+      box-shadow: var(--shadow-sm);
+      color: var(--color-accent-700);
+      text-decoration: none;
+      transition: border-color 0.18s ease;
+    }
+    #hdr-tel:hover { border-color: color-mix(in srgb, var(--color-accent) 45%, transparent); }
+  }
+
+  /* Scroll state: the sticky header had box-shadow: none and no state at all,
+     so it dissolved into the page the moment you scrolled. */
+  #hdr-sentinel { position: absolute; top: 0; left: 0; width: 1px; height: 1px; pointer-events: none; }
+  body header[data-scrolled] {
+    background: color-mix(in srgb, var(--color-bg) 94%, transparent);
+    border-bottom-color: var(--color-divider-strong);
+    box-shadow: var(--shadow-sm);
+  }
+  body header { transition: box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease; }
+
+  /* ── 7 · Mobile menu ───────────────────────────────────────────────────
+     Was an instant `hidden` toggle: no transition, no scroll lock, no focus
+     move. The id (1,0,0) neutralises the .hidden utility; the class keeps
+     toggling and is mirrored onto data-open by the observer below, so the
+     existing aria-expanded / label logic in Header.astro stays authoritative. */
+  #mobile-menu {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    border-top-width: 0;
+    background: var(--color-bg);
+    backdrop-filter: none;
+    transition: grid-template-rows 220ms ease, visibility 0s linear 220ms;
+  }
+  #mobile-menu > nav { min-height: 0; overflow-y: auto; max-height: calc(100dvh - 60px); }
+  #mobile-menu[data-open="true"] {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    box-shadow: var(--shadow-sm);
+    transition: grid-template-rows 220ms ease, visibility 0s;
+  }
+  @media (min-width: 1024px) { #mobile-menu { display: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    #mobile-menu, #mobile-menu[data-open="true"] { transition: none; }
+  }
+  html.menu-open { overflow: hidden; }
+
+  /* ── 8 · Hero: same composition, no motion ─────────────────────────────
+     Four 60vw blobs on infinite 24–32s loops plus a hue-rotate on the whole
+     container, inside the LCP area. The picture is kept; the animation, the
+     will-change and the 2px backdrop-blur are not. Two of the four colours were
+     off-palette (turquoise, periwinkle) — brought back to accent-2 / accent-400.
+     (Selectors are ≥ (0,3,0) to clear Astro's attribute-scoped component CSS.) */
+  body .hero .hero-aurora { animation: none; }
+  body .hero .hero-aurora .blob { animation: none; will-change: auto; }
+  body .hero .hero-aurora .b3 {
+    background: radial-gradient(circle at 50% 50%,
+      color-mix(in srgb, var(--color-accent-2) 72%, transparent),
+      color-mix(in srgb, var(--color-accent-2) 0%, transparent) 66%);
+  }
+  body .hero .hero-aurora .b4 {
+    background: radial-gradient(circle at 50% 50%,
+      color-mix(in srgb, var(--color-accent-400) 68%, transparent),
+      color-mix(in srgb, var(--color-accent-400) 0%, transparent) 66%);
+  }
+  body .hero > div:nth-child(2) {
+    padding-top: clamp(56px, 7vw, 100px);
+    padding-bottom: clamp(44px, 5vw, 76px);
+  }
+  body .hero > div:last-child {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ── 9 · Figures line up ───────────────────────────────────────────────── */
+  body .table, .num { font-variant-numeric: tabular-nums; }
+
+  /* ── Flagship TMS tile — carried over unchanged from index.astro, moved
+     into this block only because this page has no scoped <style>. ────────── */
+  .tms-tile {
+    background:
+      radial-gradient(130% 150% at 88% -10%, color-mix(in srgb, var(--color-accent) 60%, transparent), transparent 58%),
+      radial-gradient(90% 120% at 0% 110%, color-mix(in srgb, var(--color-accent-2) 40%, transparent), transparent 60%),
+      var(--color-accent-900);
+    box-shadow: 0 1px 2px rgba(29,45,61,0.1), 0 22px 48px -18px color-mix(in srgb, var(--color-accent-900) 60%, transparent);
+    transition: box-shadow 0.22s ease, transform 0.22s ease;
+    min-height: clamp(250px, 27vw, 300px);
+  }
+  .tms-tile:hover { transform: translateY(-3px); box-shadow: 0 2px 4px rgba(29,45,61,0.12), 0 30px 60px -18px color-mix(in srgb, var(--color-accent-900) 70%, transparent); }
+  @media (prefers-reduced-motion: reduce) { .tms-tile { transition: none; } .tms-tile:hover { transform: none; } }
+</style>
+
+<script>
+  // Behaviour for the shared Header, driven entirely from this page. Header.astro
+  // is off-limits, so everything below queries the elements it already renders
+  // and never fights its aria-expanded / aria-label logic.
+
+  // — 6 · sticky header scroll state, off a 1px sentinel at document top.
+  const header = document.querySelector('header');
+  if (header) {
+    const sentinel = document.createElement('div');
+    sentinel.id = 'hdr-sentinel';
+    sentinel.setAttribute('aria-hidden', 'true');
+    document.body.prepend(sentinel);
+    new IntersectionObserver(
+      ([entry]) => header.toggleAttribute('data-scrolled', !entry.isIntersecting),
+      { threshold: 0 },
+    ).observe(sentinel);
+  }
+
+  const menuBtn = document.getElementById('menu-btn');
+
+  // — 6 · 44×44 outline tel: button beside the hamburger (<1024px). The site
+  // promises a 15-minute response but hid the phone behind `hidden lg:flex`,
+  // so on a phone calling took two taps.
+  const menuBar = menuBtn?.parentElement;
+  if (menuBtn && menuBar) {
+    const tel = document.createElement('a');
+    tel.id = 'hdr-tel';
+    tel.href = 'tel:+74957874095';
+    tel.setAttribute('aria-label', 'Позвонить: +7 (495) 787-40-95');
+    tel.innerHTML =
+      '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+      'stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
+      '<path d="M6.3 3.5h3l1.4 3.6-2 1.4a12.5 12.5 0 0 0 6.8 6.8l1.4-2 3.6 1.4v3a2 2 0 0 1-2.2 2A17.5 17.5 0 0 1 4.3 5.7a2 2 0 0 1 2-2.2Z"/>' +
+      '</svg>';
+    menuBar.insertBefore(tel, menuBtn);
+  }
+
+  // — 7 · mobile menu: transition + scroll lock + focus management.
+  // The panel's `hidden` class is left as the source of truth (Header.astro
+  // still owns it); it is mirrored onto data-open, which drives the CSS.
+  const menu = document.getElementById('mobile-menu');
+  if (menuBtn && menu) {
+    let isOpen = false;
+    const sync = () => {
+      const next = !menu.classList.contains('hidden');
+      menu.setAttribute('data-open', String(next));
+      if (next === isOpen) return;
+      isOpen = next;
+      document.documentElement.classList.toggle('menu-open', next);
+      if (next) {
+        menu.querySelector<HTMLAnchorElement>('a')?.focus({ preventScroll: true });
+      } else if (menuBtn.offsetParent !== null && menu.contains(document.activeElement)) {
+        // Escape / close: focus goes back to the control that opened the menu.
+        menuBtn.focus({ preventScroll: true });
+      }
+    };
+    new MutationObserver(sync).observe(menu, { attributes: true, attributeFilter: ['class'] });
+    sync();
+  }
+</script>

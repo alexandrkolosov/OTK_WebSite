@@ -1,0 +1,1481 @@
+---
+/* ════════════════════════════════════════════════════════════════════════════
+   LAB VARIANT C3 — «МАГИСТРАЛЬ»
+   A transport-signage / Swiss-poster reading of the same homepage.
+
+   SELF-CONTAINED. Nothing outside this file is touched:
+     · all CSS lives in the single <style is:global> block at the bottom, which
+       Astro bundles onto /lab/c3/ only;
+     · all JS lives in the single <script> block below it;
+     · every override of a shared component (header, footer, body, skip-link)
+       wins on SPECIFICITY, never on source order — astro.config sets
+       inlineStylesheets:'always', so order is not guaranteed. The pattern is
+       `html:root body <el>` = (0,1,3), which beats any single Tailwind utility
+       class (0,1,0); link/state overrides add `:any-link` to reach (0,2,4)+ so
+       they also beat Tailwind's `hover:`/`aria-[current=page]:` variants (0,2,0).
+
+   COPY: every Russian string is verbatim from src/pages/index.astro and
+   src/components/Hero.astro. Nothing is rewritten, shortened or invented.
+   Three purely typographic liberties, all reversible:
+     · the source kickers "01 · Услуги" … "06 · FAQ" are SPLIT into their numeral
+       and their word so the numeral can run in the index column of the section
+       strip and the word can be set as an uppercase signage label. Same for
+       "05 · Флагман" on the TMS row.
+     · FAQ items carry an index 01–06. That numbering is my own structural
+       device (a real index into a real list), not copy.
+     · every Russian string is passed through t() in the frontmatter, which
+       inserts U+00A0 and NOTHING else — see the note above the helper. No
+       character is added, removed or changed; only some spaces stop breaking.
+   No JSON-LD is re-emitted: a noindex twin must not duplicate the production
+   Organization / LocalBusiness / FAQPage graph.
+
+   ── PALETTE + CONTRAST ARITHMETIC ──────────────────────────────────────────
+   Departure from the house steel blue (#5980a6) is deliberate. Steel blue is a
+   desaturated grey-blue: it can tint a surface but it cannot carry a 4px route
+   line or a filled platform board — at poster scale it turns to mush. Signage
+   needs a blue that survives being used as a solid. #0A4FA6 is the saturated
+   direction-sign blue used on Russian urban guide signs and transit diagrams:
+   same hue family as the brand (continuity), roughly twice the chroma
+   (structure). It is corporate, not fluorescent, and it is the ONLY accent —
+   spent on four things: the hero tab, the spec board, the route line, and the
+   flagship/CTA fills.
+
+   ── LESS BLACK (client note 1: «чуть более прозрачности в чёрный цвет») ────
+   Two moves, and neither of them is a gradient.
+
+   1 · VOLUME, which is what «тяжёлый» actually means. «03 · Безопасность» has
+       been moved OFF ink and onto paper, with the pictograms in --mg-sig
+       instead of --mg-sig-lift. That is ~1030px of full-bleed near-black gone
+       in one edit, and the safety copy goes from a composited 4.4:1 to 7.23:1,
+       its sub-heads to 14.65:1 and its pictograms from under 3:1 to 6.87:1. Three full-bleed dark boards are left — the hero spec band, the
+       photo band, and the CTA/footer pair — and they now punctuate the page
+       instead of setting its ground. Dark runs ≈20% of the page column, down
+       from ≈30%.
+
+   2 · LIGHTNESS. The ink base moved #1A1D23 → #20242B, FLAT: no gradient at
+       all, on any surface. The previous pass pooled a radial
+       rgba(74,144,226,.11) into a corner of every dark board — six different
+       light directions on one page, the signature device of 2021-24 crypto /
+       AI-SaaS landing pages, and, on near-black across half-screen areas, a
+       real banding artefact. For an administrative director or a procurement
+       lead that glow reads as marketing gloss, i.e. as risk. Removing it fixes
+       the read, the light logic and the banding together.
+       The air on the dark boards now comes from the things that were already
+       doing the work honestly: translucent elements rather than opaque ones
+       (--mg-fill-ink panels, --mg-hair-ink seams), and generous padding
+       (--mg-sec-ink). The one depth gesture kept is signage-native — a 3px
+       --mg-sig route line capping the TMS panel, the only dark surface that is
+       fully surrounded by paper and can therefore carry it.
+
+   Where two dark boards abut (spec band → photo band, CTA → footer) the ink
+   board takes a 1px --mg-edge-ink seam along its top edge, at 3.61:1 over its
+   own surface, so the pair reads as two boards and not as one mass. The blue↔
+   ink adjacency itself is 1.99:1, up from 1.46:1, purely from the lighter ink.
+
+   Because every surface is flat again, every ratio below is a single number
+   measured against the COMPOSITED pixel — no more worst-case/best-case ranges.
+
+   Relative luminances (WCAG 2.1, sRGB) — recomputed, not inherited:
+     paper     #F2F0EA  L = 0.8714
+     paper-2   #E9E6DE  L = 0.7909   row hover ground
+     ink       #1B1E24  L = 0.0129   type + structural rules on paper
+     ink-deep  #20242B  L = 0.0175   every dark surface, flat
+     ink-70    #4A4F58  L = 0.0775
+     sig       #0A4FA6  L = 0.0841
+     sig-hi    #0C59BA  L = 0.1077
+     sig-lift  #4A90E2  L = 0.2689   the band-stat rules
+     sig-tint  #78AEEA  L = 0.4021
+     on-ink-70 #A2A8B0  L = 0.3882
+     on-sig-70 #CFE0F5  L = 0.7317
+     hair      #8C8677  L = 0.2396
+   Composited surfaces — a translucent fill is only as good as what shows
+   through it, so the pairs below are measured against THESE, not the base:
+     panel-on-ink  rgba(242,240,234,.045) over ink-deep → rgb(41,45,52)
+                                                            L = 0.0260
+     header        rgba(32,36,43,.90) over paper (worst case) → rgb(53,56,62)
+                                                            L = 0.0393
+     hatched chip  the «сервис» state's 45° hatch: its LIGHTEST stripe,
+                   rgba(242,240,234,.16) over ink → rgb(66,69,74)  L = 0.0591
+                   — the worst case for the label is that stripe, not the mean
+
+   ── THE ONE CONTRAST TABLE ─────────────────────────────────────────────────
+   This is the single source of truth. Tokens carry no numbers of their own, so
+   nothing can drift out of sync with this block.
+   Text, floor 4.5:1 (3:1 for ≥24px / ≥18.66px bold — none of these rely on it):
+     ink on paper ..................... 14.65:1  body + display
+     ink on paper-2 (row hover) ....... 13.39:1
+     ink-70 on paper ..................  7.23:1  secondary body
+     sig on paper .....................  6.87:1  links, numerals, pictograms
+     paper on ink surface ............. 13.66:1  dark-board body
+     on-ink-70 on ink surface .........  6.50:1  dark-board secondary
+     sig-tint on ink surface ..........  6.70:1  micro-labels on ink
+     paper on panel-on-ink ............ 12.13:1  TMS panel head
+     on-ink-70 on panel-on-ink ........  5.77:1
+     sig-tint on panel-on-ink .........  5.95:1  TMS board label
+     paper on hatched chip ............  8.45:1  «сервис» status, worst
+                                               case = its lightest stripe
+     white on sig .....................  7.83:1  chips, buttons, tab, flagship
+     white on sig-hi ..................  6.66:1  hover fill
+     on-sig-70 on sig .................  5.83:1
+     on-sig-70 on sig-hi ..............  4.96:1
+     white on tag fill (10% white/sig)   6.18:1
+     white on onsig-line fill (8%) ....  6.51:1
+     paper on header (translucent) .... 10.31:1  nav + phone
+     sig-tint on header (translucent) .  5.06:1  nav hover / current
+     paper on header (opaque fallback)  13.66:1
+     sig-tint on header (opaque) ......  6.70:1
+   Non-text, floor 3:1 — boundaries that IDENTIFY a control or a state, and
+   graphics that carry meaning:
+     sig pictograms on paper ..........  6.87:1  the safety + industry matrices
+     sig-lift 2px rule on ink .........  4.73:1  band-stat rules
+     hair on paper ....................  3.18:1  paper hairlines, matrix grid
+     edge-ink .42 on ink surface ......  3.61:1  outline status chips, footer
+     edge-ink .42 on panel-on-ink .....  3.44:1  buttons, dark-board top seams
+     onsig-line border .65 on sig .....  4.25:1  CTA outline buttons
+     tag border .50 on sig ............  3.16:1  flagship tags
+     focus ring paper on header ....... 10.31:1  skip link (fixed, z-index 200,
+     focus ring paper on ink surface .. 13.66:1  so it is ALWAYS over the bar)
+       — edge-ink is the token for anything whose outline is the only thing
+         saying "this is a control / this is a state". --mg-hair-ink is never
+         used for that. The distinction is the whole reason both tokens exist.
+   Deliberately below 3:1, and correctly so — pure decorative SEPARATORS:
+     hair-ink rgba(242,240,234,.14) over ink ......... 1.51:1
+     hair-sig rgba(255,255,255,.24) over sig ......... 1.75:1
+     hair #8C8677 over sig (flagship's board rule) ... 2.16:1
+       — grid gaps, table row rules, the section hairline, the spec-board
+         dividers, the board rule above the flagship row. They identify no
+         component and carry no state, and every one is duplicated by
+         whitespace or by a change of fill, so nothing is lost if a user cannot
+         see them. 1.4.11 does not apply to them. Softening them is exactly
+         what the client asked for — a 0.38 hairline on black is a fence; a
+         0.14 one is a seam.
+   No body copy anywhere sits below 4.5:1; no large text below 3:1; no
+   control- or state-bearing boundary below 3:1.
+
+   ── LAYOUT / A11Y FLOOR ────────────────────────────────────────────────────
+   · No horizontal overflow at 360 / 768 / 1440: the only viewport-relative
+     widths are `clamp()` font sizes and one `max(gutter, (100vw-wrap)/2+gutter)`
+     PADDING (padding cannot create overflow); every grid child gets min-width:0;
+     the one wide table scrolls inside its own overflow-x container.
+   · Every interactive target is ≥44px tall (board rows are ~90px+).
+   · The TMS table's horizontal scroll container is keyboard reachable —
+     tabindex="0" role="region" aria-label — with an INSET focus ring, because
+     its rounded, overflow:hidden parent would clip a positive outline-offset.
+   · Motion: exactly ONE gesture on the whole page, and it is not a fade-in.
+     The route line in «02 · Как мы работаем» draws itself with scaleX() from
+     transform-origin:left (scaleY() from the top on the <940px rail), staggered
+     four ways. Nothing above the fold animates at all: the h1 is opaque at
+     first paint, so it stays a valid LCP candidate — an element at opacity 0 is
+     not counted by Chrome, which is exactly what the old hero reveal cost.
+     The hidden state is armed only once JS has added .mg-ready to <html>, and
+     .mg-ready is never added under prefers-reduced-motion — so with JS off, or
+     with motion reduced, the diagram simply renders complete.
+   · The route diagram is CSS-only (no SVG viewBox scaling) and flips from a
+     horizontal line to a vertical rail below 940px.
+
+   ── SURFACE LANGUAGE (client note 2: «более современным») ──────────────────
+   A radius scale exists, and it is a rule, not a mood:
+     0                    STRUCTURE, and now also the three most CONCEPTUAL
+                          elements. Section rules, the board's 3px caps, the
+                          route line and arrowhead, the 1px-gap matrices, the
+                          case/FAQ rules, the section-index plate, the bullet,
+                          the flagship row — plus the hero tab, the TMS status
+                          chips and the flagship tags, which used to be 999px
+                          pills. A rectangular blue plate reads as a route
+                          sign; a pill reads as a 2022 landing page. The pill
+                          also fought the departures board's 1px rule rhythm
+                          and cropped the hatched «сервис» state into a boat.
+                          There is no --mg-r-pill token any more.
+     --mg-r-ctl   10px    CONTROLS. Every button, the skip link.
+     --mg-r-panel 14px    PANELS. The TMS schematic. That is the whole list.
+   Exactly two elevation levels, both low-alpha, both only on things that
+   genuinely float, and this inventory is exhaustive:
+     --mg-lift-1  the sticky header, and nothing else.
+     --mg-lift-2  the TMS panel and the skip link — the two things that sit
+                  above the page rather than in it.
+   The flagship row used to carry lift-1 and a 14px radius; it is a row in a
+   departures board, it does not float, and a heading that promises «Пять
+   форматов» has to deliver five aligned rows. It is now distinguished by its
+   --mg-sig fill alone, at the same padding and the same rule rhythm as 01–04.
+   Every hover/focus transition is --mg-t = 170ms ease-out-cubic; the route
+   draw runs 420ms per segment because it is a gesture, not a state change.
+   ONE hard paper↔ink cut is preserved on purpose at every band edge.
+   ══════════════════════════════════════════════════════════════════════════ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { Image } from 'astro:assets';
+import { img } from '../../lib/img';
+
+/* ── RUSSIAN MICRO-TYPOGRAPHY ─────────────────────────────────────────────────
+   `text-wrap: balance` optimises for even line LENGTH and knows nothing about
+   Russian orthography, so it was happily producing «…на рынке — и / только
+   лучшие…» (a one-letter conjunction stranded at the end of a line) and
+   «От заявки до маршрута / — четыре шага» (an em-dash opening one). Both are
+   plain errors in Russian setting, not preferences.
+
+   t() fixes the class of problem rather than the four strings that happened to
+   show it, and it does so by inserting U+00A0 and NOTHING else — no wording
+   change, no character added, removed or replaced. Two rules:
+     · one- and two-letter prepositions, conjunctions and particles bind to the
+       FOLLOWING word, so they can never hang at a line end;
+     · an em-dash binds to the PRECEDING word, so it can never open a line.
+   The lookbehind is load-bearing: JS \b is ASCII-only, so «задачу —» would
+   otherwise match its own trailing «у» as a preposition. Requiring that no
+   letter or digit precedes is what makes this a real word boundary in
+   Cyrillic. The longest token it can create is ~15 characters
+   («в<nbsp>управлении»), comfortably inside the narrowest column at 360px, so
+   it cannot introduce overflow. */
+const MG_SHORT = 'и|в|с|к|у|о|по|на|за|до|от|не';
+const MG_LETTER = 'A-Za-z0-9\\u0400-\\u04FF';
+const MG_RE_SHORT = new RegExp(`(?<![${MG_LETTER}])(${MG_SHORT}) `, 'gi');
+const t = (s: string): string =>
+  s.replace(MG_RE_SHORT, '$1\u00A0').replace(/ —/g, '\u00A0—');
+
+/* Applies t() through a copy structure. It only ever touches strings, so href
+   values and status keys (which contain no spaces) pass through byte-identical.
+   The pictogram table below is deliberately NOT run through it. */
+function tt<T>(v: T): T {
+  if (typeof v === 'string') return t(v) as unknown as T;
+  if (Array.isArray(v)) return v.map((x) => tt(x)) as unknown as T;
+  if (v && typeof v === 'object') {
+    return Object.fromEntries(
+      Object.entries(v as Record<string, unknown>).map(([k, x]) => [k, tt(x)]),
+    ) as unknown as T;
+  }
+  return v;
+}
+
+// ── copy, verbatim from src/components/Hero.astro ───────────────────────────
+const heroSpecs = tt([
+  { title: 'Более 10 лет', sub: 'на рынке корпоративных перевозок' },
+  { title: '150+ сотрудников', sub: 'водители, логисты, диспетчеры, механики в штате' },
+  { title: '500+ автомобилей', sub: 'в управлении по договорам с клиентами' },
+  { title: 'Вся Россия', sub: 'Москва, область и крупнейшие города страны' },
+]);
+
+// ── copy, verbatim from src/pages/index.astro ───────────────────────────────
+const services = tt([
+  { n: '01', href: '/uslugi/arenda-avto-s-voditelem/', title: 'Автомобиль с водителем', body: 'Закреплённая машина и проверенный водитель под маршрутную программу компании: подача к офису, разъезды, встречи, аэропорты.' },
+  { n: '02', href: '/uslugi/arenda-avto-s-ekipazhem/', title: 'Аренда авто с экипажем по заявке', body: 'Поездки сотрудников по заявке или по правилам компании: лимиты, центры затрат, безналичный расчёт и единый отчёт в конце месяца.' },
+  { n: '03', href: '/uslugi/pervye-lica/', title: 'Обслуживание первых лиц', body: 'Представительский класс, персональный водитель с опытом работы с руководителями, конфиденциальность и точность до минуты.' },
+  { n: '04', href: '/uslugi/perevozka-korrespondencii/', title: 'Перевозка корреспонденции', body: 'Ежедневные маршруты между офисами, отделениями и контрагентами: документы, ценные пакеты, курьерская логистика по расписанию.' },
+]);
+
+const tms = tt({ n: '05', href: '/uslugi/tms/', flag: 'Флагман', title: 'TMS-платформа ОТК', body: 'Собственная система управления автопарком: заявки, маршруты, ГЛОНАСС-трекинг, лимиты и выгрузка отчётов в один клик.', tags: ['Заявки', 'Маршруты', 'ГЛОНАСС', 'Отчёты'] });
+
+const steps = tt([
+  { n: '01', title: 'Бриф и расчёт', body: 'Собираем маршрутную программу, класс автомобилей и график. Готовим коммерческое предложение за 1 рабочий день.' },
+  { n: '02', title: 'Договор', body: 'Собственная юридическая служба готовит договор в кратчайшие сроки — по итогам переговоров, конкурса или аукциона.' },
+  { n: '03', title: 'Запуск', body: 'За клиентом закрепляются автомобили и водители, подключается TMS, назначается персональный менеджер по транспорту.' },
+  { n: '04', title: 'Контроль', body: 'Ежедневный контроль выхода на линию, диспетчеризация, оптимизация маршрутов и прозрачная отчётность по каждой поездке.' },
+]);
+
+const safety = tt([
+  { ic: 'gps', title: 'ГЛОНАСС-мониторинг', body: 'Все автомобили на линии видны в системе: положение, маршрут, скорость, простои. Клиент получает доступ к трекингу своих машин.' },
+  { ic: 'med', title: 'Медконтроль водителей', body: 'Предрейсовые и послерейсовые осмотры, регулярное медицинское освидетельствование, контроль режима труда и отдыха.' },
+  { ic: 'tech', title: 'Техобслуживание и выпуск на линию', body: 'Плановое ТО у официальных сервисов, штатные механики, ежедневный контроль технического состояния и отметка о выпуске.' },
+  { ic: 'swap', title: 'Подмена без простоя', body: 'Резерв автомобилей и водителей: при поломке, ДТП или болезни замена выходит на маршрут в тот же день.' },
+  { ic: 'shield', title: 'Конфиденциальность', body: 'NDA с клиентом и с каждым водителем, проверка службой безопасности, работа с закрытыми маршрутами и первыми лицами.' },
+  { ic: 'umbrella', title: 'Страхование и чистота', body: 'ОСАГО и КАСКО на весь парк, страхование ответственности перед пассажирами, ежедневная уборка и санобработка салона.' },
+]);
+
+const industries = tt([
+  { n: '01', ic: 'bank', title: 'Банки и финсектор', body: 'Обслуживание отделений, инкассационные и курьерские маршруты документов' },
+  { n: '02', ic: 'gov', title: 'Госкорпорации', body: 'Закрытые маршруты, допуски, работа по 223-ФЗ и 44-ФЗ' },
+  { n: '03', ic: 'plant', title: 'Промышленные холдинги', body: 'Развоз смен, обслуживание филиалов в регионах' },
+  { n: '04', ic: 'it', title: 'ИТ и услуги', body: 'Поездки по заявке, трансферы, поездки к клиентам' },
+]);
+
+const cases = tt([
+  { tag: 'Банк · 40 автомобилей', stat: '−23%', body: 'транспортных расходов за первый год за счёт объединения маршрутов и отказа от собственного парка.' },
+  { tag: 'Госкорпорация · 200+ поездок в день', stat: '99,4%', body: 'поездок подано вовремя за год обслуживания, включая закрытые маршруты и работу в выходные.' },
+  { tag: 'Производственный холдинг · 12 филиалов', stat: '1 отчёт', body: 'вместо 12 разрозненных: единый договор и сводная отчётность по всем городам присутствия.' },
+]);
+
+const faqLeft = tt([
+  { q: 'Чем занимается ОТК?', a: 'ОТК оказывает корпоративные транспортные услуги: аренда автомобилей с водителем, аренда авто с экипажем по заявке, перевозка корреспонденции, обслуживание первых лиц компании и TMS-платформа для управления поездками и расходами.' },
+  { q: 'Где вы работаете?', a: 'Основная зона обслуживания — Москва и Московская область. Мы также обслуживаем корпоративных клиентов в крупнейших городах России и организуем единый договор на все филиалы.' },
+  { q: 'Как происходит оплата?', a: 'Все расчёты — безналичные, по договору с юридическим лицом. Ежемесячно вы получаете акт, счёт-фактуру и детализированный отчёт по каждой поездке.' },
+]);
+const faqRight = tt([
+  { q: 'Работаете ли вы по 44-ФЗ и 223-ФЗ?', a: 'Да. Мы участвуем в конкурсах и аукционах по 44-ФЗ и 223-ФЗ, готовим полный пакет закупочной документации и заключаем договоры на 12, 24, 36 месяцев и более.' },
+  { q: 'Что выгоднее: ваши услуги или свой водитель в штате?', a: 'Аутсорсинг снимает постоянные затраты: покупку и амортизацию автомобилей, ТО и страхование, зарплату и отпуска водителей, медконтроль и кадровый учёт. Вы платите за фактическое обслуживание, а замена водителя или машины — наша ответственность.' },
+  { q: 'Как быстро можно начать?', a: 'Расчёт — за один рабочий день, договор — в течение нескольких дней силами собственной юридической службы. Стандартный запуск обслуживания занимает от 3 до 10 рабочих дней в зависимости от объёма парка.' },
+]);
+
+const tmsRows = tt([
+  { board: 'А-114', route: 'Офис → Сити', driver: 'Иванов А.', status: 'на линии', st: 'on' },
+  { board: 'А-207', route: 'Корреспонденция, круг 2', driver: 'Петров С.', status: 'на линии', st: 'on' },
+  { board: 'А-032', route: 'Шереметьево, встреча', driver: 'Сафин Р.', status: 'подача', st: 'go' },
+  { board: 'А-158', route: 'Резерв', driver: '—', status: 'свободен', st: 'free' },
+  { board: 'А-090', route: 'Плановое ТО', driver: '—', status: 'сервис', st: 'svc' },
+]);
+
+const tmsBullets = tt([
+  'Заявка на автомобиль за 30 секунд: сотрудник из веб-формы, координатор — списком',
+  'Онлайн-карта с положением автомобилей и фактическим временем подачи',
+  'Лимиты и правила: центры затрат, согласование, контроль перерасхода',
+  'Отчёты за период в Excel: по сотруднику, подразделению, маршруту и стоимости',
+]);
+
+const bandStats: [string, string][] = tt([
+  ['500+', 'автомобилей в управлении'],
+  ['24/7', 'диспетчерская служба'],
+  ['15 мин', 'среднее время подачи в центре'],
+]);
+
+// ── pictograms, drawn here on a 24×24 grid, uniform 1.7 stroke, miter joins ──
+const ico: Record<string, string> = {
+  gps: '<path d="M12 21.4S5.2 14.9 5.2 10.6a6.8 6.8 0 1 1 13.6 0c0 4.3-6.8 10.8-6.8 10.8Z"/><circle cx="12" cy="10.4" r="2.6"/>',
+  med: '<path d="M3.4 5.4h17.2v13.2H3.4z"/><path d="M12 8.6v6.8M8.6 12h6.8"/>',
+  tech: '<circle cx="12" cy="12" r="7.2"/><circle cx="12" cy="12" r="2.6"/><path d="M12 2.4v2.4M12 19.2v2.4M21.6 12h-2.4M4.8 12H2.4M18.8 5.2 17 7M7 17l-1.8 1.8M18.8 18.8 17 17M7 7 5.2 5.2"/>',
+  swap: '<path d="M3.2 9.2h15.6"/><path d="m14.8 5.2 4 4-4 4"/><path d="M20.8 15.4H5.2"/><path d="m9.2 11.4-4 4 4 4"/>',
+  shield: '<path d="M12 2.8 4.6 5.6v6.1c0 4.4 3.1 8.1 7.4 9.5 4.3-1.4 7.4-5.1 7.4-9.5V5.6L12 2.8Z"/><path d="M9.6 11.6h4.8v3.9H9.6z"/><path d="M10.7 11.6v-1.2a1.3 1.3 0 0 1 2.6 0v1.2"/>',
+  umbrella: '<path d="M2.8 12.4a9.2 9.2 0 0 1 18.4 0Z"/><path d="M12 12.4v5.9a2.4 2.4 0 0 0 4.8 0"/>',
+  bank: '<path d="M2.6 9.8 12 4.2l9.4 5.6"/><path d="M5.4 10.6v8M9.8 10.6v8M14.2 10.6v8M18.6 10.6v8"/><path d="M3 19.4h18"/>',
+  gov: '<path d="M6.2 20.6V8.8h11.6v11.8"/><path d="M3.4 20.6h17.2"/><path d="M12 8.8V3.2"/><path d="M12 3.6h5.4l-1.7 1.8 1.7 1.8H12"/><path d="M9.6 12.4h1.4M13 12.4h1.4M9.6 15.8h1.4M13 15.8h1.4"/>',
+  plant: '<path d="M2.8 20.4V11l5 3.2V11l5 3.2V11l5 3.2v6.2z"/><path d="M17.8 14.2V6.6h3.4v13.8"/>',
+  it: '<path d="M2.8 4.8h18.4v11.4H2.8z"/><path d="M8.4 20.4h7.2M12 16.2v4.2"/><path d="m7 8.6 2.4 2.4L7 13.4"/><path d="M12.4 13.4h4.2"/>',
+};
+---
+<BaseLayout
+  title="C3 «Магистраль» — ОТК, корпоративный транспорт"
+  description="ОТК — транспортное обслуживание для бизнеса: аренда автомобилей с водителем, поездки сотрудников по заявке, доставка корреспонденции, обслуживание первых лиц и TMS-платформа. Москва, область и города России. Безналичный расчёт, работа по 44-ФЗ и 223-ФЗ."
+  path="/lab/c3/"
+  active="home"
+  noindex={true}
+>
+  <!-- ═══ ОТПРАВЛЕНИЕ — hero ═══════════════════════════════════════════════ -->
+  <section class="mg-hero">
+    <div class="mg-wrap mg-hero-in">
+      <p class="mg-tab">{t('Корпоративный транспорт · Москва и регионы России')}</p>
+      <h1 class="mg-display">{t('Транспортное обслуживание бизнеса под ключ')}</h1>
+      <div class="mg-rule4" aria-hidden="true"></div>
+      <div class="mg-hero-grid">
+        <p class="mg-lead">{t('Автомобили с водителями, поездки сотрудников по заявке, доставка корреспонденции и собственная TMS-платформа для контроля поездок и расходов. Договор, закрывающие документы и безналичный расчёт.')}</p>
+        <div class="mg-hero-act">
+          <div class="mg-btnrow">
+            <a class="mg-btn mg-btn-fill" href="https://t.me/otktrans" target="_blank" rel="noopener">{t('Написать в Telegram')}</a>
+            <a class="mg-btn mg-btn-line" href="tel:+74957874095">Позвонить</a>
+          </div>
+          <p class="mg-note">{t('Отвечаем в течение 15 минут в рабочее время. Расчёт по вашей маршрутной программе — за один день.')}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- platform board: the four company specs -->
+    <div class="mg-specs">
+      <div class="mg-wrap">
+        <div class="mg-specs-grid">
+          {heroSpecs.map((s) => (
+            <div class="mg-spec">
+              <div class="mg-spec-t">{s.title}</div>
+              <div class="mg-spec-s">{s.sub}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ photo band ═══════════════════════════════════════════════════════ -->
+  <section class="mg-band">
+    <div class="mg-band-grid">
+      <div class="mg-band-txt">
+        <h2 class="mg-h2">{t('Более 10 лет на рынке — и только лучшие водители за рулём')}</h2>
+        <div class="mg-band-stats">
+          {bandStats.map(([big, small]) => (
+            <div class="mg-bs">
+              <div class="mg-bs-n">{big}</div>
+              <div class="mg-bs-s">{small}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div class="mg-band-img">
+        <Image
+          src={img('1728469876516-17a32611eb24.jpg')}
+          alt="Современный электромобиль китайского бренда на площадке автопарка"
+          widths={[640, 960, 1440, 1920]}
+          sizes="(min-width: 1000px) 56vw, 100vw"
+          loading="eager"
+          fetchpriority="high"
+        />
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 01 · Услуги — departures board ═══════════════════════════════════ -->
+  <section id="services" class="mg-sec">
+    <div class="mg-wrap">
+      <div class="mg-strip">
+        <span class="mg-strip-n">01</span>
+        <span class="mg-strip-line" aria-hidden="true"></span>
+        <span class="mg-strip-l">{t('Услуги')}</span>
+      </div>
+      <h2 class="mg-h2">{t('Пять форматов транспортного обслуживания')}</h2>
+
+      <div class="mg-board">
+        {services.map((s) => (
+          <a class="mg-row" href={s.href}>
+            <span class="mg-row-n">{s.n}</span>
+            <span class="mg-row-main">
+              <span class="mg-row-t">{s.title}</span>
+              <span class="mg-row-b">{s.body}</span>
+            </span>
+            <span class="mg-row-go">{t('Подробнее ›')}</span>
+          </a>
+        ))}
+        <a class="mg-row mg-row-flag" href={tms.href}>
+          <span class="mg-row-n">{tms.n}</span>
+          <span class="mg-row-main">
+            <span class="mg-flag-k">{tms.flag}</span>
+            <span class="mg-row-t">{tms.title}</span>
+            <span class="mg-row-b">{tms.body}</span>
+            <span class="mg-tags">
+              {tms.tags.map((t) => <span class="mg-tag">{t}</span>)}
+            </span>
+          </span>
+          <span class="mg-row-go">{t('Открыть платформу ›')}</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 02 · Как мы работаем — the route diagram ═════════════════════════ -->
+  <section class="mg-sec mg-sec-route">
+    <div class="mg-wrap">
+      <div class="mg-strip">
+        <span class="mg-strip-n">02</span>
+        <span class="mg-strip-line" aria-hidden="true"></span>
+        <span class="mg-strip-l">{t('Как мы работаем')}</span>
+      </div>
+      <h2 class="mg-h2">{t('От заявки до маршрута — четыре шага')}</h2>
+
+      <div class="mg-route" data-route>
+        <ol class="mg-stops">
+          {steps.map((st, i) => (
+            <li class="mg-stop">
+              <span class="mg-stop-n">{st.n}</span>
+              <span class="mg-stop-track" aria-hidden="true">
+                {i === steps.length - 1 && <span class="mg-stop-arrow"></span>}
+              </span>
+              <h3 class="mg-stop-t">{st.title}</h3>
+              <p class="mg-stop-b">{st.body}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 03 · Безопасность — pictogram system on ink ══════════════════════ -->
+  <section id="safety" class="mg-sec">
+    <div class="mg-wrap">
+      <div class="mg-strip">
+        <span class="mg-strip-n">03</span>
+        <span class="mg-strip-line" aria-hidden="true"></span>
+        <span class="mg-strip-l">{t('Безопасность')}</span>
+      </div>
+      <h2 class="mg-h2">{t('Контроль на каждом уровне')}</h2>
+
+      <div class="mg-matrix mg-matrix-3">
+        {safety.map((c) => (
+          <div class="mg-cell">
+            <svg class="mg-ic" viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="miter" aria-hidden="true" focusable="false">
+              <Fragment set:html={ico[c.ic]} />
+            </svg>
+            <h3 class="mg-cell-t">{c.title}</h3>
+            <p class="mg-cell-b">{c.body}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 04 · Технологии — TMS + schematic board ══════════════════════════ -->
+  <section id="tms" class="mg-sec">
+    <div class="mg-wrap">
+      <div class="mg-strip">
+        <span class="mg-strip-n">04</span>
+        <span class="mg-strip-line" aria-hidden="true"></span>
+        <span class="mg-strip-l">{t('Технологии')}</span>
+      </div>
+
+      <div class="mg-tms-grid">
+        <div class="mg-tms-txt">
+          <h2 class="mg-h2">{t('TMS-платформа для управления автопарком')}</h2>
+          <p class="mg-body">{t('Собственная система ОТК заменяет переписку и таблицы: заявки на поездку, маршруты, лимиты по подразделениям, статус машин на линии и закрывающие документы — в одном интерфейсе.')}</p>
+          <ul class="mg-list">
+            {tmsBullets.map((li) => (
+              <li><span class="mg-bullet" aria-hidden="true"></span><span>{li}</span></li>
+            ))}
+          </ul>
+          <a class="mg-btn mg-btn-dark" href="/uslugi/tms/">{t('Как устроена платформа')}</a>
+        </div>
+
+        <figure class="mg-fig">
+          <div class="mg-tmsboard">
+            <div class="mg-tmsboard-h">
+              <span class="mg-micro">{t('Автомобили на линии')}</span>
+              <span class="mg-tmsboard-time">{t('сегодня, 09:42')}</span>
+            </div>
+            <div class="mg-tmsboard-scroll" tabindex="0" role="region" aria-label="Автомобили на линии">
+              <table class="mg-tmstable">
+                <thead>
+                  <tr><th>{t('Борт')}</th><th>{t('Маршрут')}</th><th>{t('Водитель')}</th><th>{t('Статус')}</th></tr>
+                </thead>
+                <tbody>
+                  {tmsRows.map((r) => (
+                    <tr>
+                      <td class="mg-num">{r.board}</td>
+                      <td>{r.route}</td>
+                      <td>{r.driver}</td>
+                      <td><span class={`mg-st mg-st-${r.st}`}>{r.status}</span></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <figcaption class="mg-figcap">{t('Схематичное представление интерфейса TMS ОТК')}</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ Отрасли — pictogram-and-label matrix ═════════════════════════════ -->
+  <section class="mg-sec">
+    <div class="mg-wrap">
+      <div class="mg-strip">
+        <span class="mg-strip-line" aria-hidden="true"></span>
+        <span class="mg-strip-l">{t('Отрасли')}</span>
+      </div>
+      <h2 class="mg-h2">{t('Отрасли, которые обслуживает ОТК')}</h2>
+
+      <div class="mg-matrix mg-matrix-4">
+        {industries.map((ind) => (
+          <div class="mg-cell">
+            <div class="mg-cell-head">
+              <span class="mg-cell-n">{ind.n}</span>
+              <svg class="mg-ic" viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="miter" aria-hidden="true" focusable="false">
+                <Fragment set:html={ico[ind.ic]} />
+              </svg>
+            </div>
+            <h3 class="mg-cell-t">{ind.title}</h3>
+            <p class="mg-cell-b">{ind.body}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 05 · Кейсы ═══════════════════════════════════════════════════════ -->
+  <section class="mg-sec">
+    <div class="mg-wrap">
+      <div class="mg-strip">
+        <span class="mg-strip-n">05</span>
+        <span class="mg-strip-line" aria-hidden="true"></span>
+        <span class="mg-strip-l">{t('Кейсы')}</span>
+      </div>
+      <h2 class="mg-h2">{t('Что меняется после перехода на ОТК')}</h2>
+
+      <div class="mg-cases">
+        {cases.map((c) => (
+          <div class="mg-case">
+            <span class="mg-case-tag">{c.tag}</span>
+            <div class="mg-case-n">{c.stat}</div>
+            <p class="mg-case-b">{c.body}</p>
+          </div>
+        ))}
+      </div>
+      <a class="mg-btn mg-btn-dark mg-mt" href="/keysy/">{t('Все кейсы и отзывы')}</a>
+    </div>
+  </section>
+
+  <!-- ═══ 06 · FAQ ═════════════════════════════════════════════════════════ -->
+  <section id="faq" class="mg-sec">
+    <div class="mg-wrap">
+      <div class="mg-strip">
+        <span class="mg-strip-n">06</span>
+        <span class="mg-strip-line" aria-hidden="true"></span>
+        <span class="mg-strip-l">{t('FAQ')}</span>
+      </div>
+      <h2 class="mg-h2">{t('Частые вопросы')}</h2>
+
+      <div class="mg-faq">
+        <div class="mg-faq-col">
+          {faqLeft.map((item, i) => (
+            <div class="mg-qa">
+              <span class="mg-qa-n">{'0' + (i + 1)}</span>
+              <div class="mg-qa-body">
+                <h3 class="mg-qa-q">{item.q}</h3>
+                <p class="mg-qa-a">{item.a}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+        <div class="mg-faq-col">
+          {faqRight.map((item, i) => (
+            <div class="mg-qa">
+              <span class="mg-qa-n">{'0' + (i + 4)}</span>
+              <div class="mg-qa-body">
+                <h3 class="mg-qa-q">{item.q}</h3>
+                <p class="mg-qa-a">{item.a}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <a class="mg-textlink mg-mt" href="/kontakty/#faq">{t('Все вопросы и ответы ›')}</a>
+    </div>
+  </section>
+
+  <!-- ═══ CTA — full signal-blue board ═════════════════════════════════════ -->
+  <section class="mg-cta">
+    <div class="mg-wrap mg-cta-in">
+      <div class="mg-cta-txt">
+        <h2 class="mg-h2">{t('Рассчитаем обслуживание по вашей маршрутной программе')}</h2>
+        <p class="mg-cta-p">{t('Пришлите список маршрутов или просто опишите задачу — вернёмся с расчётом и вариантами класса автомобилей.')}</p>
+      </div>
+      <div class="mg-btnrow">
+        <a class="mg-btn mg-btn-onsig-fill" href="https://t.me/otktrans" target="_blank" rel="noopener">Telegram</a>
+        <a class="mg-btn mg-btn-onsig-line" href="tel:+74957874095">Позвонить</a>
+        <a class="mg-btn mg-btn-onsig-line" href="/kontakty/">{t('Форма на сайте')}</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style is:global>
+/* ═══════════════════════════════════════════════════════════════════════════
+   C3 «МАГИСТРАЛЬ» — page-scoped global sheet. Ships on /lab/c3/ only.
+   All shared-component overrides win on SPECIFICITY (see the frontmatter note).
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── tokens ──────────────────────────────────────────────────────────────── */
+html:root {
+  /* NO ratios live here. Every number is in THE ONE CONTRAST TABLE in the
+     frontmatter — one source of truth, so nothing can drift out of sync. */
+  --mg-paper:      #F2F0EA;
+  --mg-paper-2:    #E9E6DE;   /* row hover ground */
+  --mg-ink:        #1B1E24;   /* type + structural rules on paper */
+  --mg-ink-deep:   #20242B;   /* every dark surface, flat — no gradient */
+  --mg-ink-70:     #4A4F58;
+  --mg-hair:       #8C8677;
+  --mg-sig:        #0A4FA6;
+  --mg-sig-hi:     #0C59BA;   /* hover fill */
+  --mg-sig-lift:   #4A90E2;   /* non-text: the band-stat rules */
+  --mg-sig-tint:   #78AEEA;
+  --mg-on-ink:     #F2F0EA;
+  --mg-on-ink-70:  #A2A8B0;
+  --mg-on-sig:     #FFFFFF;
+  --mg-on-sig-70:  #CFE0F5;
+
+  /* two distinct ink edges, and the distinction is the whole point:
+     hair-ink = decorative separator only (exempt from 1.4.11);
+     edge-ink = anything whose outline IDENTIFIES a control, a state, or the
+                top edge of a dark board. Never swap them. */
+  --mg-hair-ink:   rgba(242,240,234,0.14);
+  --mg-edge-ink:   rgba(242,240,234,0.42);
+  --mg-fill-ink:   rgba(242,240,234,0.045);  /* translucent panel on ink */
+  --mg-hair-sig:   rgba(255,255,255,0.24);
+  --mg-fill-sig:   rgba(255,255,255,0.10);
+
+  /* PT Sans (Paratype) ships 400 and 700 ONLY — no 500, no 600, no variable
+     axis — so any `font-weight: 600` on this face would silently resolve UP to
+     700. Every display weight below is therefore written as the 700 it really
+     renders as, and the display block is lightened OPTICALLY instead. */
+  --mg-f-disp: "PT Sans", "Inter", system-ui, -apple-system, sans-serif;
+  --mg-f-text: "Inter", system-ui, -apple-system, sans-serif;
+
+  --mg-wrap: 1360px;
+  --mg-gut:  clamp(20px, 4vw, 56px);
+  --mg-sec:  clamp(76px, 9vw, 152px);
+  /* dark boards get MORE air than paper blocks — half of "heavy" is padding.
+     Only the CTA board uses it now that «03 · Безопасность» is on paper. */
+  --mg-sec-ink: clamp(92px, 10.4vw, 176px);
+
+  /* radius scale — structure AND the conceptual elements stay 0. There is no
+     pill token: see the SURFACE LANGUAGE note in the frontmatter. */
+  --mg-r-ctl:   10px;
+  --mg-r-panel: 14px;
+
+  /* exactly two elevation levels: lift-1 = the sticky header and nothing
+     else; lift-2 = the TMS panel and the skip link. That is the whole list. */
+  --mg-lift-1: 0 1px 2px rgba(15,17,21,0.05), 0 8px 20px rgba(15,17,21,0.07);
+  --mg-lift-2: 0 2px 4px rgba(15,17,21,0.07), 0 16px 38px rgba(15,17,21,0.12);
+
+  /* one interaction curve, one duration */
+  --mg-t: 170ms cubic-bezier(0.33, 1, 0.68, 1);
+
+  /* header height ≈ 64/78 — keep anchor jumps clear of the sticky bar */
+  scroll-padding-top: 92px;
+}
+
+/* ── DARK SURFACES — FLAT ────────────────────────────────────────────────────
+   There is no gradient on any surface on this page. The previous pass pooled a
+   radial rgba(74,144,226,.11) into a corner of every dark board: six different
+   light directions on one page, the house style of 2021-24 SaaS marketing, and
+   visible banding on near-black across half-screen areas. See the LESS BLACK
+   note in the frontmatter. Depth now comes from a lighter flat ink, from
+   translucent elements sitting ON that ink, and from padding. */
+.mg-band,
+.mg-tmsboard,
+html:root body footer { background: var(--mg-ink-deep); }
+
+/* Where two dark boards abut — the blue spec band above the photo band, the
+   blue CTA above the footer — the ink board caps itself with one light seam,
+   so the pair reads as two boards rather than one continuous mass. edge-ink,
+   not hair-ink: this line is the boundary of a surface, so it clears 3:1. */
+.mg-band,
+html:root body footer { border-top: 1px solid var(--mg-edge-ink); }
+
+.mg-specs,
+.mg-cta { background: var(--mg-sig); }
+
+html:root body {
+  background: var(--mg-paper);
+  color: var(--mg-ink);
+  font-family: var(--mg-f-text);
+  font-size: 16px;
+  line-height: 1.62;
+  -webkit-font-smoothing: antialiased;
+}
+html:root body ::selection { background: var(--mg-sig); color: #fff; }
+html:root body :focus-visible { outline: 3px solid var(--mg-sig); outline-offset: 2px; }
+html:root body .mg-cta :focus-visible,
+html:root body .mg-band :focus-visible,
+html:root body .mg-tmsboard :focus-visible,
+html:root body header :focus-visible,
+html:root body footer :focus-visible { outline-color: var(--mg-paper); }
+
+html:root body a.skip-link {
+  background: var(--mg-ink-deep); color: var(--mg-paper);
+  border-radius: var(--mg-r-ctl); box-shadow: var(--mg-lift-2);
+  font-family: var(--mg-f-disp); font-weight: 700;
+  letter-spacing: 0.02em; padding: 12px 20px;
+}
+/* The skip link is position:fixed at z-index 200, so when it is focused it is
+   ALWAYS drawn over the dark sticky bar — never over the paper it happens to
+   be scrolled past. The dark-context override above cannot reach it, because
+   the skip link is a SIBLING of <header>, not a descendant, which is exactly
+   how it ended up wearing a --mg-sig ring on a near-black bar at 1.54:1. The
+   ring is paper, and this is the one focus ring on the page that has to be
+   stated on the element itself. */
+html:root body a.skip-link:focus-visible {
+  transform: translateY(0);
+  outline: 3px solid var(--mg-paper); outline-offset: 2px;
+}
+
+/* shared shells */
+.mg-wrap { max-width: var(--mg-wrap); margin-inline: auto; padding-inline: var(--mg-gut); }
+.mg-sec  { padding-block: var(--mg-sec); }
+.mg-sec > .mg-wrap > * { min-width: 0; }
+
+/* ── HEADER — signage bar, now a translucent one ─────────────────────────────
+   The single most literal reading of «прозрачности в чёрный»: the sticky bar
+   lets the page move under it. The alpha is set by the contrast floor, not by
+   taste — over paper (the worst case, and the case at the top of every page)
+   0.90 composites to L .0393, which holds the 13px uppercase nav at 10.31:1
+   and its sig-tint hover/current state at 5.06:1. Any lighter and that hover
+   state drops under 4.5. Without backdrop-filter support the bar goes fully
+   opaque instead, on the same --mg-ink-deep as every other dark surface. */
+html:root body header {
+  background: var(--mg-ink-deep);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  border-bottom: 0;
+  box-shadow: inset 0 -3px 0 0 var(--mg-sig);
+}
+@supports ((backdrop-filter: blur(16px)) or (-webkit-backdrop-filter: blur(16px))) {
+  html:root body header {
+    background: rgba(32, 36, 43, 0.90);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    backdrop-filter: blur(18px) saturate(140%);
+    box-shadow: inset 0 -3px 0 0 var(--mg-sig), var(--mg-lift-1);
+  }
+}
+html:root body header > div {
+  max-width: var(--mg-wrap);
+  padding-inline: var(--mg-gut);
+  padding-block: 10px;
+  min-height: 64px;
+  gap: clamp(14px, 2.2vw, 30px);
+}
+@media (min-width: 1024px) {
+  html:root body header > div { min-height: 78px; padding-block: 12px; }
+}
+html:root body header > div > div { gap: clamp(14px, 2vw, 28px); }
+html:root body header nav { gap: clamp(12px, 1.6vw, 26px); }
+
+/* nav + all header links (:any-link → (0,2,4), beats Tailwind hover/aria variants) */
+/* min-height here (not only on nav) so the logo link and the phone number
+   clear 44px too — they were 28px in the shared bar */
+html:root body header a:any-link {
+  color: var(--mg-on-ink);
+  font-family: var(--mg-f-text);
+  display: inline-flex; align-items: center; min-height: 44px;
+  transition: color var(--mg-t), border-color var(--mg-t);
+}
+html:root body header nav a:any-link {
+  font-size: 13px; font-weight: 600;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  display: inline-flex; align-items: center; min-height: 44px;
+  border-bottom: 2px solid transparent;
+}
+html:root body header nav a:any-link:hover { color: var(--mg-sig-tint); }
+html:root body header nav a:any-link[aria-current="page"] {
+  color: var(--mg-sig-tint); border-bottom-color: var(--mg-sig-tint);
+}
+html:root body header a:any-link[href^="tel:"] {
+  font-family: var(--mg-f-disp); font-weight: 700; font-size: 17px;
+  letter-spacing: 0.01em; font-variant-numeric: tabular-nums;
+}
+/* Telegram button — (0,3,4) beats .btn-primary and .btn-primary:hover */
+html:root body header a.btn:any-link {
+  background: var(--mg-sig); border: 0; border-radius: var(--mg-r-ctl); box-shadow: none;
+  color: #fff; font-family: var(--mg-f-disp); font-weight: 700;
+  font-size: 14px; letter-spacing: 0.01em;
+  min-height: 44px; padding-inline: 20px; transform: none;
+  transition: background var(--mg-t);
+}
+html:root body header a.btn:any-link:hover { background: var(--mg-sig-hi); transform: none; box-shadow: none; }
+html:root body header button { color: var(--mg-on-ink); }
+
+/* logo — flattened to a two-colour signage mark */
+html:root body header svg[role="img"] path { fill: var(--mg-paper); }
+html:root body header svg[role="img"] path:nth-of-type(5) { fill: var(--mg-sig-tint); }
+html:root body header svg[role="img"] path:nth-of-type(7) { opacity: 0; }
+html:root body footer svg[role="img"] path:nth-of-type(5) { fill: var(--mg-sig-tint); }
+
+/* mobile menu panel */
+html:root body header > div[id="mobile-menu"] {
+  background: rgba(32, 36, 43, 0.97);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  border-top: 1px solid var(--mg-hair-ink);
+}
+html:root body header #mobile-menu nav { padding-inline: var(--mg-gut); }
+html:root body header #mobile-menu a:any-link {
+  min-height: 52px; border-bottom: 1px solid var(--mg-hair-ink); font-size: 14px;
+}
+html:root body header #mobile-menu a.btn:any-link { border-bottom: 0; min-height: 52px; }
+
+/* ── FOOTER — signage plate ──────────────────────────────────────────────── */
+/* background comes from the shared ink-atmosphere rule near the tokens */
+html:root body footer { color: var(--mg-on-ink); }
+html:root body footer > div {
+  max-width: var(--mg-wrap); padding-inline: var(--mg-gut);
+  column-gap: clamp(24px, 3.4vw, 64px); row-gap: clamp(28px, 3vw, 44px);
+}
+html:root body footer p { color: var(--mg-on-ink-70); }
+html:root body footer div[class*="uppercase"] {
+  color: var(--mg-sig-tint); font-family: var(--mg-f-text);
+  font-size: 12px; letter-spacing: 0.16em; font-weight: 600;
+}
+html:root body footer a:any-link { color: var(--mg-on-ink); text-decoration: none; transition: color var(--mg-t); }
+html:root body footer a:any-link:hover { color: var(--mg-sig-tint); }
+/* the shared footer's column links are 32px tall — lift every standalone one
+   to 44px. The bottom bar's two legal links are INLINE inside a sentence, so
+   they are reset back: an inline target must not be boxed out. */
+html:root body footer a:any-link:not(.btn) {
+  display: inline-flex; align-items: center; min-height: 44px;
+}
+html:root body footer > div:last-child a:any-link:not(.btn) {
+  display: inline; min-height: 0;
+}
+html:root body footer a:any-link[href^="tel:"] {
+  font-family: var(--mg-f-disp); font-weight: 700; font-variant-numeric: tabular-nums;
+}
+/* edge-ink, not hair-ink: this outline is the only thing that says "button" */
+html:root body footer a.btn:any-link {
+  border-radius: var(--mg-r-ctl); border: 1px solid var(--mg-edge-ink);
+  background: var(--mg-fill-ink);
+  color: var(--mg-on-ink); font-family: var(--mg-f-disp); font-weight: 700;
+  font-size: 14px; letter-spacing: 0.01em; min-height: 46px; padding-inline: 20px; transform: none;
+  transition: background var(--mg-t), border-color var(--mg-t), color var(--mg-t);
+}
+html:root body footer a.btn:any-link:hover {
+  background: var(--mg-sig); border-color: var(--mg-sig); color: #fff; transform: none;
+}
+html:root body footer > div:last-child {
+  border-top: 1px solid var(--mg-hair-ink); color: var(--mg-on-ink-70);
+}
+
+/* ── TYPE SYSTEM ─────────────────────────────────────────────────────────────
+   Deliberate scale gap: display 36→78px, micro-labels 12px, almost nothing in
+   between except the 15–21px reading sizes the copy genuinely needs.
+
+   The heading face is now PT Sans (Paratype), the client's choice for the
+   whole site, self-hosted alongside --font-heading in global.css.
+
+   PT Sans ships 400 and 700 ONLY. There is no 500, no 600 and no variable
+   axis, so `font-weight: 600` on this face resolves UP to 700 — the usual
+   "drop the display to 560–600" move is simply not available here, and
+   writing 600 anyway would only be a lie in the source. Every display weight
+   is therefore written as the 700 it renders as, and no intermediate weight is
+   synthesised (no -webkit-text-stroke, no second webfont). The display block —
+   the heaviest single mass on the page, three lines with barely 11px of
+   interline clearance at the old settings — is lightened OPTICALLY instead, on
+   the three axes that are still free:
+   · line-height 1.04 → 1.12 on the display, 1.10 → 1.16 on h2. This is the big
+     one: it turns a solid black rectangle back into three separate lines.
+   · the size caps come down, 96 → 78px display and 52 → 46px h2. PT Sans has a
+     large x-height and short extenders, so it keeps poster presence at a
+     smaller cap than Golos did, and the mass falls with the square of it.
+   · tracking loosens further: −0.02 → −0.005em display, −0.018 → −0.008em h2,
+     −0.012 → −0.005em sub-heads. Negative tracking at 700 is exactly what
+     closes the counters of «б в о е» and turns a Cyrillic line into a bar.
+   · Micro-labels stay on Inter at 12px / 0.13em — 0.16em was over-tracked at
+     that optical size, and 0.13em holds the signage read without gapping. */
+.mg-display {
+  font-family: var(--mg-f-disp); font-weight: 700;
+  font-size: clamp(36px, 5.6vw, 78px);
+  line-height: 1.12; letter-spacing: -0.005em;
+  margin: 0; max-width: 18ch; text-wrap: balance;
+}
+.mg-h2 {
+  font-family: var(--mg-f-disp); font-weight: 700;
+  font-size: clamp(26px, 3.2vw, 46px);
+  line-height: 1.16; letter-spacing: -0.008em;
+  margin: 0; max-width: 22ch; text-wrap: balance;
+}
+.mg-micro, .mg-strip-l, .mg-case-tag, .mg-flag-k, .mg-tmstable th {
+  font-family: var(--mg-f-text); font-weight: 600;
+  font-size: 12px; letter-spacing: 0.13em; text-transform: uppercase;
+  line-height: 1.4;
+}
+.mg-num, .mg-strip-n, .mg-row-n, .mg-stop-n, .mg-case-n, .mg-qa-n, .mg-cell-n, .mg-spec-t {
+  font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1;
+}
+.mg-sec p, .mg-hero p, .mg-band p, .mg-cta p, .mg-sec h3 { margin: 0; }
+
+/* ── HERO ────────────────────────────────────────────────────────────────── */
+.mg-hero-in { padding-top: clamp(52px, 7vw, 108px); padding-bottom: clamp(40px, 5vw, 76px); }
+.mg-tab {
+  /* radius 0, not 999px: a rectangular blue plate is a route sign, which is
+     the entire point of this design. A pill eyebrow above an h1 is the single
+     most common landing-page cliché there is. */
+  display: inline-block; background: var(--mg-sig); color: var(--mg-on-sig);
+  border-radius: 0;
+  font-family: var(--mg-f-text); font-weight: 600; font-size: 12px;
+  letter-spacing: 0.12em; text-transform: uppercase; line-height: 1.3;
+  padding: 10px 20px; margin-bottom: clamp(22px, 2.6vw, 38px) !important;
+}
+.mg-rule4 { height: 4px; background: var(--mg-ink); margin: clamp(30px, 3.6vw, 56px) 0 clamp(24px, 2.6vw, 40px); }
+.mg-hero-grid { display: grid; gap: clamp(24px, 3vw, 56px); align-items: start; }
+@media (min-width: 900px) {
+  .mg-hero-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+}
+.mg-lead { font-size: clamp(17px, 1.35vw, 20px); line-height: 1.6; max-width: 56ch; }
+.mg-hero-act { display: flex; flex-direction: column; gap: 20px; }
+.mg-note { font-size: 14px; line-height: 1.6; color: var(--mg-ink-70); max-width: 46ch; }
+
+/* buttons — signage weight, one radius, no float */
+.mg-btnrow { display: flex; flex-wrap: wrap; gap: 12px; }
+.mg-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 54px; padding: 0 28px; border-radius: var(--mg-r-ctl);
+  font-family: var(--mg-f-disp); font-weight: 700; font-size: 15px;
+  letter-spacing: 0.01em; line-height: 1.2; text-decoration: none;
+  border: 2px solid transparent;
+  transition: background var(--mg-t), color var(--mg-t), border-color var(--mg-t);
+}
+.mg-btn-fill { background: var(--mg-sig); color: var(--mg-on-sig); border-color: var(--mg-sig); }
+.mg-btn-fill:hover { background: var(--mg-sig-hi); border-color: var(--mg-sig-hi); }
+.mg-btn-line { background: transparent; color: var(--mg-ink); border-color: var(--mg-ink); }
+.mg-btn-line:hover { background: var(--mg-ink); color: var(--mg-paper); }
+.mg-btn-dark { background: var(--mg-ink-deep); color: var(--mg-paper); border-color: var(--mg-ink-deep); }
+.mg-btn-dark:hover { background: var(--mg-sig); border-color: var(--mg-sig); color: #fff; }
+.mg-btn-onsig-fill { background: #fff; color: var(--mg-sig); border-color: #fff; }
+.mg-btn-onsig-fill:hover { background: var(--mg-on-sig-70); border-color: var(--mg-on-sig-70); }
+/* .65 white, not the soft separator alpha: this outline IS the button — 3.94:1
+   against the lightest point of the sig band */
+.mg-btn-onsig-line { background: rgba(255,255,255,0.08); color: #fff; border-color: rgba(255,255,255,0.65); }
+.mg-btn-onsig-line:hover { background: rgba(255,255,255,0.18); border-color: #fff; }
+.mg-mt { margin-top: clamp(28px, 3vw, 44px); }
+
+/* ── SPEC BOARD (the four Hero specs, as a platform board) ───────────────────
+   The old 1px-gap trick needed opaque cells, which would have punched four
+   flat rectangles through the band's atmosphere. Same rules, drawn as cell
+   borders instead, so the cells are genuinely transparent. */
+.mg-specs-grid { display: grid; grid-template-columns: 1fr; }
+.mg-spec {
+  background: transparent; min-width: 0;
+  border-top: 1px solid var(--mg-hair-sig);
+  padding: clamp(26px, 2.8vw, 40px) clamp(20px, 2.2vw, 32px);
+}
+.mg-spec:first-child { border-top: 0; }
+@media (min-width: 560px) {
+  .mg-specs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mg-spec:nth-child(2) { border-top: 0; }
+  .mg-spec:nth-child(2n) { border-left: 1px solid var(--mg-hair-sig); }
+}
+@media (min-width: 1000px) {
+  .mg-specs-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .mg-spec { border-top: 0; }
+  .mg-spec + .mg-spec { border-left: 1px solid var(--mg-hair-sig); }
+}
+.mg-spec-t {
+  font-family: var(--mg-f-disp); font-weight: 700; color: var(--mg-on-sig);
+  font-size: clamp(23px, 2.3vw, 34px); line-height: 1.14; letter-spacing: -0.005em;
+  overflow-wrap: break-word;
+}
+.mg-spec-s { margin-top: 10px; font-size: 13.5px; line-height: 1.55; color: var(--mg-on-sig-70); }
+
+/* ── PHOTO BAND — background from the shared ink-atmosphere rule ─────────── */
+.mg-band-grid { display: grid; grid-template-columns: 1fr; }
+@media (min-width: 1000px) {
+  .mg-band-grid { grid-template-columns: minmax(0, 44fr) minmax(0, 56fr); }
+}
+.mg-band-txt {
+  min-width: 0; position: relative;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  gap: clamp(30px, 3.4vw, 52px);
+  padding: clamp(56px, 7vw, 112px) clamp(28px, 3.6vw, 60px) clamp(52px, 6vw, 96px)
+           max(var(--mg-gut), calc((100vw - var(--mg-wrap)) / 2 + var(--mg-gut)));
+}
+.mg-band-txt .mg-h2 { color: var(--mg-on-ink); max-width: 18ch; }
+.mg-band-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 26px); }
+@media (max-width: 479px) { .mg-band-stats { grid-template-columns: 1fr; } }
+.mg-bs { border-top: 2px solid var(--mg-sig-lift); padding-top: 14px; min-width: 0; }
+.mg-bs-n {
+  font-family: var(--mg-f-disp); font-weight: 700; color: var(--mg-on-ink);
+  font-size: clamp(24px, 2.4vw, 36px); line-height: 1.1; letter-spacing: -0.005em;
+  font-variant-numeric: tabular-nums;
+}
+.mg-bs-s { margin-top: 9px; font-size: 13px; line-height: 1.5; color: var(--mg-on-ink-70); }
+.mg-band-img { position: relative; min-width: 0; min-height: clamp(240px, 40vw, 560px); }
+.mg-band-img img {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; display: block; filter: grayscale(0.18) contrast(1.04);
+}
+/* the photo does not butt hard into the type: a short ink veil on its inner
+   edge lets the band's atmosphere carry across the seam */
+.mg-band-img::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, rgba(26,29,35,0.55) 0%, rgba(26,29,35,0) 22%);
+}
+@media (max-width: 999px) {
+  .mg-band-img::after {
+    background: linear-gradient(180deg, rgba(26,29,35,0) 62%, rgba(26,29,35,0.5) 100%);
+  }
+}
+@media (max-width: 999px) {
+  .mg-band-grid { grid-template-areas: "img" "txt"; }
+  .mg-band-img { grid-area: img; min-height: clamp(210px, 52vw, 340px); }
+  .mg-band-txt { grid-area: txt; padding-inline: var(--mg-gut); }
+}
+
+/* ── SECTION STRIP — [NN] ────────── LABEL ───────────────────────────────────
+   Every part of this carries information: the numeral is the section's real
+   index (from the source kicker), the rule is the section boundary, the label
+   is the source kicker's word. Nothing here is decoration. */
+.mg-strip {
+  display: flex; align-items: center; gap: 16px;
+  border-top: 3px solid var(--mg-ink);
+  padding-top: 14px; margin-bottom: clamp(26px, 3vw, 46px);
+}
+.mg-strip-n {
+  flex: none; display: inline-grid; place-items: center;
+  min-width: 34px; height: 26px; padding: 0 7px;
+  background: var(--mg-ink-deep); color: var(--mg-paper);
+  font-family: var(--mg-f-disp); font-weight: 700; font-size: 14px; letter-spacing: 0.02em;
+}
+.mg-strip-line { flex: 1 1 auto; height: 1px; background: var(--mg-hair); }
+.mg-strip-l { flex: none; color: var(--mg-ink); }
+
+/* ── DEPARTURES BOARD — 01 · Услуги ──────────────────────────────────────── */
+.mg-board {
+  margin-top: clamp(34px, 4vw, 62px);
+  border-top: 3px solid var(--mg-ink);
+  border-bottom: 3px solid var(--mg-ink);
+}
+.mg-row {
+  display: grid; align-items: start;
+  grid-template-columns: clamp(52px, 6vw, 108px) minmax(0, 1fr);
+  column-gap: clamp(14px, 2vw, 32px); row-gap: 14px;
+  padding: clamp(24px, 2.6vw, 38px) 0;
+  text-decoration: none; color: var(--mg-ink);
+  transition: background-color var(--mg-t), color var(--mg-t);
+}
+.mg-row + .mg-row { border-top: 1px solid var(--mg-hair); }
+@media (min-width: 900px) {
+  .mg-row { grid-template-columns: clamp(72px, 7vw, 116px) minmax(0, 1fr) auto; column-gap: clamp(20px, 2.4vw, 40px); }
+}
+.mg-row-n {
+  font-family: var(--mg-f-disp); font-weight: 700;
+  font-size: clamp(28px, 3.4vw, 50px); line-height: 0.94;
+  letter-spacing: -0.02em; color: var(--mg-ink);
+  transition: color var(--mg-t);
+}
+.mg-row-main { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.mg-row-t {
+  font-family: var(--mg-f-disp); font-weight: 700;
+  font-size: clamp(20px, 2.1vw, 30px); line-height: 1.2; letter-spacing: -0.005em;
+  max-width: 32ch;
+}
+.mg-row-b { font-size: 15px; line-height: 1.6; color: var(--mg-ink-70); max-width: 62ch; }
+.mg-row-go {
+  grid-column: 1 / -1; align-self: end; white-space: nowrap;
+  font-family: var(--mg-f-disp); font-weight: 700; font-size: 14px;
+  letter-spacing: 0.03em; color: var(--mg-sig);
+}
+@media (min-width: 900px) {
+  .mg-row-go { grid-column: 3; align-self: center; }
+}
+.mg-row:hover { background-color: var(--mg-paper-2); }
+.mg-row:hover .mg-row-n { color: var(--mg-sig); }
+.mg-row:hover .mg-row-go { text-decoration: underline; text-underline-offset: 4px; }
+
+/* flagship row — the accent as a filled platform tab, and NOTHING else. The
+   previous pass gave it a 14px radius, its own inline padding, a 12–18px
+   margin and an elevation, which pushed its numeral 28px right of rows 01–04
+   and pulled its right edge 28px in: five rows that no longer lined up, under a
+   heading that promises «Пять форматов». Radius, shadow, margin and inline
+   padding are all back to zero, the vertical padding matches .mg-row exactly,
+   and the board's separating rule above it is restored — no border-top:0
+   override, so `.mg-row + .mg-row` applies to all five. (That rule crosses onto
+   blue at 2.16:1; decorative, see the frontmatter table.) The only thing
+   distinguishing this row is a full-bleed --mg-sig fill across the board. */
+.mg-row-flag {
+  color: var(--mg-on-sig);
+  background: var(--mg-sig);
+  border-radius: 0;
+  box-shadow: none;
+  margin: 0;
+  padding: clamp(24px, 2.6vw, 38px) 0;
+}
+.mg-row-flag .mg-row-n,
+.mg-row-flag .mg-row-t { color: var(--mg-on-sig); }
+.mg-row-flag .mg-row-b { color: var(--mg-on-sig-70); }
+.mg-row-flag .mg-row-go { color: var(--mg-on-sig); }
+.mg-row-flag:hover { background-color: var(--mg-sig-hi); }
+.mg-row-flag:hover .mg-row-n { color: var(--mg-on-sig); }
+.mg-flag-k { color: var(--mg-on-sig); }
+.mg-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.mg-tag {
+  border: 1px solid rgba(255,255,255,0.5); background: var(--mg-fill-sig);
+  color: var(--mg-on-sig); border-radius: 0;
+  font-size: 12.5px; letter-spacing: 0.02em; padding: 6px 14px; line-height: 1.3;
+}
+
+/* ── ROUTE DIAGRAM — 02 · Как мы работаем ────────────────────────────────────
+   CSS-only, so it scales without an SVG viewBox. Each stop owns its own
+   segment of the line; the segments butt together because every stop's numeral
+   block is a single line of identical size, so every track starts at the same y.
+   Stop 01's marker sits on the line's left end and reads as the origin
+   terminus; the arrowhead on stop 04 says the process keeps running. */
+.mg-route { margin-top: clamp(40px, 5vw, 76px); }
+.mg-stops { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.mg-stop { min-width: 0; position: relative; }
+.mg-stop-n {
+  display: block; font-family: var(--mg-f-disp); font-weight: 700;
+  font-size: clamp(38px, 4.6vw, 68px); line-height: 1;
+  letter-spacing: -0.02em; color: var(--mg-ink);
+}
+.mg-stop-track { position: relative; display: block; }
+.mg-stop-track::before,
+.mg-stop-track::after { content: ""; position: absolute; }
+/* the line */
+.mg-stop-track::before { background: var(--mg-sig); }
+/* the station marker */
+.mg-stop-track::after {
+  width: 26px; height: 26px; border-radius: 50%;
+  background: var(--mg-paper); border: 4px solid var(--mg-ink); box-sizing: border-box;
+}
+.mg-stop-arrow { position: absolute; width: 0; height: 0; }
+.mg-stop-t {
+  font-family: var(--mg-f-disp); font-weight: 700;
+  font-size: clamp(19px, 1.7vw, 23px); line-height: 1.22; letter-spacing: -0.005em;
+  color: var(--mg-ink);
+}
+.mg-stop-b { font-size: 14.5px; line-height: 1.62; color: var(--mg-ink-70); max-width: 34ch; }
+
+/* horizontal line ≥940px */
+@media (min-width: 940px) {
+  .mg-stops { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .mg-stop { display: flex; flex-direction: column; padding-right: 26px; }
+  .mg-stop-track { height: 40px; margin: 14px 0 20px; }
+  .mg-stop-track::before { left: 0; right: -26px; top: 16px; height: 4px; }
+  /* stop short by exactly the arrowhead's length so line and head meet flush */
+  .mg-stop:last-child .mg-stop-track::before { right: 18px; }
+  .mg-stop-track::after { left: 0; top: 5px; }
+  .mg-stop-arrow {
+    right: 0; top: 18px; transform: translateY(-50%);
+    border-top: 12px solid transparent; border-bottom: 12px solid transparent;
+    border-left: 18px solid var(--mg-sig);
+  }
+  .mg-stop-t { margin-bottom: 9px !important; }
+}
+
+/* vertical rail <940px */
+@media (max-width: 939px) {
+  .mg-stops { grid-template-columns: 1fr; }
+  /* grid-template-rows is load-bearing, not cosmetic: `grid-row: 1 / -1` on the
+     track resolves -1 against the EXPLICIT grid, and with implicit rows only,
+     -1 collapses back to line 1 — the rail then renders as four 68px stubs
+     instead of one continuous line. Three named rows (numeral / title / body)
+     give -1 something real to point at. */
+  .mg-stop {
+    display: grid; grid-template-columns: 46px minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    column-gap: clamp(14px, 3vw, 22px); padding-bottom: 36px;
+  }
+  .mg-stop-track { grid-column: 1; grid-row: 1 / -1; width: 46px; height: auto; }
+  .mg-stop-track::before { left: 11px; width: 4px; top: 0; bottom: -36px; }
+  .mg-stop-track::after { left: 0; top: 6px; }
+  .mg-stop-n, .mg-stop-t, .mg-stop-b { grid-column: 2; }
+  .mg-stop-n { font-size: clamp(32px, 9vw, 44px); }
+  .mg-stop-t { margin: 10px 0 8px !important; }
+  .mg-stop-b { max-width: 46ch; }
+  .mg-stop:last-child { padding-bottom: 46px; }
+  .mg-stop:last-child .mg-stop-track::before { bottom: 18px; }
+  .mg-stop-arrow {
+    left: 0; bottom: 0;
+    border-left: 13px solid transparent; border-right: 13px solid transparent;
+    border-top: 18px solid var(--mg-sig);
+  }
+}
+
+/* ── PICTOGRAM MATRIX — 1px-gap grid, so the rules are the grid itself ───────
+   Both matrices («03 · Безопасность» and «Отрасли») are on paper: opaque cells
+   over a --mg-hair ground, so the 1px gaps ARE the grid rules, at 3.18:1.
+
+   «03 · Безопасность» used to be a full-bleed ink board, and it was the worst
+   thing on the page. Two translucent paper layers composited there — the matrix
+   ground at .14 UNDER the cell fill at .045, for an effective .1787 rather than
+   the .045 the cell rule appeared to promise. Measured in-browser the cell
+   resolved to rgb(64,67,70): body copy under 4.5:1, pictograms under 3:1.
+   Moving the section onto paper deletes the whole stacking problem instead of
+   tuning it, takes ~1030px of near-black off the page, and puts the body copy
+   at 7.23:1, the sub-heads at 14.65:1 and the pictograms at 6.87:1. There is no dark variant of this grid
+   left to get wrong. */
+.mg-matrix {
+  margin-top: clamp(34px, 4vw, 62px);
+  display: grid; gap: 1px; grid-template-columns: 1fr;
+  background: var(--mg-hair);
+}
+.mg-cell {
+  min-width: 0; background: var(--mg-paper);
+  padding: clamp(26px, 2.8vw, 40px) clamp(22px, 2.4vw, 34px);
+  display: flex; flex-direction: column; gap: 12px;
+}
+@media (min-width: 620px) { .mg-matrix { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1000px) {
+  .mg-matrix-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mg-matrix-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.mg-ic { color: var(--mg-sig); display: block; flex: none; }
+.mg-cell-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.mg-cell-n {
+  font-family: var(--mg-f-disp); font-weight: 700; font-size: 15px;
+  letter-spacing: 0.02em; color: var(--mg-ink);
+  border-bottom: 3px solid var(--mg-sig); padding-bottom: 3px;
+}
+.mg-cell-t {
+  font-family: var(--mg-f-disp); font-weight: 700;
+  font-size: clamp(17px, 1.5vw, 20px); line-height: 1.28; letter-spacing: -0.005em;
+  margin: 4px 0 0 !important; overflow-wrap: anywhere; hyphens: auto;
+}
+.mg-cell-b { font-size: 14.5px; line-height: 1.62; color: var(--mg-ink-70); }
+
+/* ── 04 · Технологии + TMS schematic ─────────────────────────────────────── */
+.mg-tms-grid { display: grid; gap: clamp(38px, 4.4vw, 76px); align-items: start; }
+@media (min-width: 1000px) {
+  .mg-tms-grid { grid-template-columns: minmax(0, 47fr) minmax(0, 53fr); }
+}
+.mg-tms-txt { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: clamp(18px, 2vw, 26px); }
+.mg-body { font-size: 16px; line-height: 1.65; color: var(--mg-ink-70); max-width: 50ch; }
+.mg-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.mg-list li { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 14px; align-items: start; font-size: 15px; line-height: 1.55; }
+.mg-bullet { width: 10px; height: 10px; background: var(--mg-sig); margin-top: 7px; }
+
+.mg-fig { margin: 0; min-width: 0; }
+/* The one element on the page that genuinely floats: panel radius + lift-2. It
+   is also the only dark surface entirely surrounded by paper, which makes it
+   the one place a route line can actually be seen — so this is where the
+   deleted radial glow's job goes, as 3px of --mg-sig capping the board. Flat
+   ink underneath, like every other dark surface. */
+.mg-tmsboard {
+  color: var(--mg-on-ink);
+  border-radius: var(--mg-r-panel); overflow: hidden;
+  border-top: 3px solid var(--mg-sig);
+  box-shadow: var(--mg-lift-2);
+}
+.mg-tmsboard-h {
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: 14px; flex-wrap: wrap;
+  padding: 18px clamp(20px, 2.2vw, 28px);
+  background: var(--mg-fill-ink);
+  border-bottom: 1px solid var(--mg-hair-ink);
+}
+.mg-tmsboard-h .mg-micro { color: var(--mg-sig-tint); }
+.mg-tmsboard-time { font-size: 13px; color: var(--mg-on-ink-70); font-variant-numeric: tabular-nums; }
+/* Keyboard reachable: a scroll container that only answers to a wheel or a drag
+   is unusable without a pointer (2.1.1). tabindex/role/aria-label are on the
+   element. The ring has to be INSET — .mg-tmsboard is overflow:hidden, so a
+   positive outline-offset would simply be clipped away. */
+.mg-tmsboard-scroll { overflow-x: auto; }
+html:root body .mg-tmsboard-scroll:focus-visible {
+  outline: 3px solid var(--mg-paper); outline-offset: -3px;
+}
+.mg-tmstable { width: 100%; min-width: 470px; border-collapse: collapse; font-size: 14px; }
+.mg-tmstable th {
+  text-align: left; color: var(--mg-on-ink-70);
+  padding: 13px clamp(14px, 1.4vw, 20px); font-size: 11px; letter-spacing: 0.12em;
+  border-bottom: 1px solid var(--mg-hair-ink); white-space: nowrap;
+}
+.mg-tmstable td {
+  padding: 15px clamp(14px, 1.4vw, 20px); color: var(--mg-on-ink);
+  border-bottom: 1px solid var(--mg-hair-ink);
+}
+.mg-tmstable tbody tr:last-child td { border-bottom: 0; }
+.mg-tmstable td.mg-num { font-family: var(--mg-f-disp); font-weight: 700; letter-spacing: 0.02em; white-space: nowrap; }
+/* four states, no extra hues: solid paper / solid signal / outline / hatched.
+   The two outlined states use --mg-edge-ink, not the soft separator alpha —
+   here the outline IS the state, so it has to clear 3:1 (it lands at 3.34+). */
+.mg-st {
+  /* radius 0: these chips sit inside a board built entirely from 1px rules, and
+     the pill both fought that rhythm and cropped the hatched «сервис»
+     treatment into a boat shape. */
+  display: inline-block; padding: 5px 12px; border-radius: 0;
+  font-size: 12px; line-height: 1.35; white-space: nowrap;
+}
+.mg-st-on   { background: var(--mg-paper); color: var(--mg-ink); font-weight: 600; }
+.mg-st-go   { background: var(--mg-sig); color: #fff; font-weight: 600; }
+.mg-st-free { border: 1px solid var(--mg-edge-ink); color: var(--mg-on-ink-70); }
+.mg-st-svc  {
+  border: 1px solid var(--mg-edge-ink); color: var(--mg-on-ink);
+  background: repeating-linear-gradient(45deg, transparent 0 5px, rgba(242,240,234,0.16) 5px 10px);
+}
+.mg-figcap {
+  margin-top: 14px; font-size: 12.5px; line-height: 1.55; color: var(--mg-ink-70);
+  border-left: 3px solid var(--mg-sig); padding-left: 12px;
+}
+
+/* ── 05 · Кейсы — three numerals at poster scale ─────────────────────────── */
+.mg-cases {
+  margin-top: clamp(34px, 4vw, 62px);
+  display: grid; grid-template-columns: 1fr; gap: clamp(28px, 3vw, 52px);
+}
+@media (min-width: 760px) { .mg-cases { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.mg-case { min-width: 0; border-top: 4px solid var(--mg-ink); padding-top: 18px; }
+.mg-case-tag { display: block; color: var(--mg-ink-70); }
+/* The page's second poster-scale mass, and one of the three stats is a Cyrillic
+   word («1 отчёт»), not a numeral — so it gets the same optical treatment as
+   the display. PT Sans has no weight below 700 to drop to, so the cap comes
+   down 92 → 78px, the line-height comes off 1, and the tracking loosens hard:
+   negative tracking is what closes «о ё» at this size. */
+.mg-case-n {
+  font-family: var(--mg-f-disp); font-weight: 700;
+  font-size: clamp(42px, 5.2vw, 78px); line-height: 1.04; letter-spacing: -0.012em;
+  margin: 18px 0 14px; overflow-wrap: break-word;
+}
+.mg-case-b { font-size: 15px; line-height: 1.62; color: var(--mg-ink-70); max-width: 40ch; }
+
+/* ── 06 · FAQ — a numbered, ruled register ───────────────────────────────── */
+.mg-faq {
+  margin-top: clamp(30px, 3.4vw, 54px);
+  display: grid; grid-template-columns: 1fr; gap: 0 clamp(30px, 3.6vw, 64px);
+}
+@media (min-width: 900px) { .mg-faq { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.mg-faq-col { min-width: 0; display: flex; flex-direction: column; }
+.mg-qa {
+  display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 0 12px;
+  border-top: 2px solid var(--mg-ink); padding: 16px 0 clamp(24px, 2.6vw, 36px);
+}
+.mg-qa-n {
+  font-family: var(--mg-f-disp); font-weight: 700; font-size: 14px;
+  letter-spacing: 0.02em; color: var(--mg-sig); padding-top: 2px;
+}
+.mg-qa-body { min-width: 0; }
+.mg-qa-q {
+  font-family: var(--mg-f-disp); font-weight: 700;
+  font-size: clamp(18px, 1.6vw, 21px); line-height: 1.3; letter-spacing: -0.005em;
+  margin: 0 0 9px !important;
+}
+.mg-qa-a { font-size: 15px; line-height: 1.65; color: var(--mg-ink-70); }
+.mg-textlink {
+  display: inline-flex; align-items: center; min-height: 44px;
+  font-family: var(--mg-f-disp); font-weight: 700; font-size: 15px;
+  color: var(--mg-sig); text-decoration: none;
+  border-bottom: 2px solid var(--mg-sig);
+  transition: color var(--mg-t), border-color var(--mg-t);
+}
+.mg-textlink:hover { color: var(--mg-ink); border-bottom-color: var(--mg-ink); }
+
+/* ── CTA — the last full board (background from the sig-atmosphere rule) ─── */
+.mg-cta { color: var(--mg-on-sig); }
+.mg-cta-in {
+  padding-block: var(--mg-sec-ink);
+  display: grid; gap: clamp(30px, 3.4vw, 60px); align-items: center;
+}
+@media (min-width: 900px) { .mg-cta-in { grid-template-columns: minmax(0, 1fr) auto; } }
+.mg-cta-txt { min-width: 0; display: flex; flex-direction: column; gap: 18px; }
+.mg-cta .mg-h2 { color: var(--mg-on-sig); max-width: 19ch; }
+.mg-cta-p { font-size: clamp(16px, 1.2vw, 18px); line-height: 1.62; color: var(--mg-on-sig-70); max-width: 46ch; }
+
+/* ── THE ONE GESTURE — the route line draws itself ───────────────────────────
+   What used to be here was a generic opacity+rise reveal on eleven blocks,
+   including .mg-hero-in — which contains the h1. The deferred module added
+   .mg-ready, the h1 flashed to opacity 0 and faded back over 500ms, and Chrome
+   does not count an element at opacity 0 as an LCP candidate: the page was
+   spending its own largest paint on animating it. The first screen now never
+   animates at all.
+
+   What is left is one gesture that means something. In «02 · Как мы работаем»
+   the route line draws from the origin terminus toward the arrowhead, segment
+   by segment — scaleX() from transform-origin:left on the horizontal layout,
+   scaleY() from the top on the <940px rail. It animates the diagram's own
+   logic instead of announcing that content has arrived, it is composited
+   (transform only: no layout, no paint), and it sits far below the fold, so it
+   costs LCP nothing.
+
+   The hidden state is armed only after JS adds .mg-ready, and .mg-ready is
+   never added under prefers-reduced-motion — so with JS off, or with motion
+   reduced, the diagram simply renders complete. */
+html.mg-ready .mg-route .mg-stop-track::before {
+  transform: scaleX(0); transform-origin: left center;
+  transition: transform 420ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+html.mg-ready .mg-route .mg-stop:nth-child(2) .mg-stop-track::before { transition-delay: 150ms; }
+html.mg-ready .mg-route .mg-stop:nth-child(3) .mg-stop-track::before { transition-delay: 300ms; }
+html.mg-ready .mg-route .mg-stop:nth-child(4) .mg-stop-track::before { transition-delay: 450ms; }
+html.mg-ready .mg-route .mg-stop-arrow { opacity: 0; transition: opacity 180ms linear 900ms; }
+html.mg-ready .mg-route.mg-in .mg-stop-track::before { transform: scaleX(1); }
+html.mg-ready .mg-route.mg-in .mg-stop-arrow { opacity: 1; }
+@media (max-width: 939px) {
+  html.mg-ready .mg-route .mg-stop-track::before { transform: scaleY(0); transform-origin: center top; }
+  html.mg-ready .mg-route.mg-in .mg-stop-track::before { transform: scaleY(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.mg-ready .mg-route .mg-stop-track::before,
+  html.mg-ready .mg-route.mg-in .mg-stop-track::before { transform: none; transition: none; }
+  html.mg-ready .mg-route .mg-stop-arrow,
+  html.mg-ready .mg-route.mg-in .mg-stop-arrow { opacity: 1; transition: none; }
+  html:root body * { transition: none !important; }
+}
+</style>
+
+<script>
+  // One gesture, nothing else: the route line in «02 · Как мы работаем» draws
+  // itself the first time it scrolls into view. Nothing above the fold is ever
+  // hidden, so the h1 is a valid LCP candidate from the very first paint.
+  //
+  // The hidden state is armed only after this runs, so with JS disabled or
+  // failed the diagram renders complete. Under prefers-reduced-motion
+  // .mg-ready is never added at all, which is the same code path.
+  const route = document.querySelector<HTMLElement>('[data-route]');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (route && 'IntersectionObserver' in window && !reduce) {
+    document.documentElement.classList.add('mg-ready');
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        (e.target as HTMLElement).classList.add('mg-in');
+        io.unobserve(e.target);
+      }
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+    io.observe(route);
+  }
+</script>

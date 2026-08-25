@@ -1,7 +1,50 @@
 ---
+/* ════════════════════════════════════════════════════════════════════════════
+   «МАГИСТРАЛЬ» ARTICLE SHELL — the reading page behind all seven /blog/* pieces.
+
+   This layout styles the articles; the article pages themselves are untouched,
+   so everything below has to work against the markup they already emit:
+     <h2> / <p> / <ul> / <ol>, one `.blueprint > .overflow-x-auto > table.table`
+     comparison board per piece, and one closing `.blueprint` call-out holding
+     two `.btn`s. The two call-outs are told apart by :has(), not by the utility
+     classes that happen to sit on them, so neither page nor layout has to know
+     about the other.
+
+   WHAT THE LANGUAGE MEANS FOR LONG-FORM READING
+   1 · MEASURE. Body copy is capped at 68ch (~640px at 17px Inter) inside a
+       768px column, so the prose reads at the 62–70ch optimum while the
+       structural blocks — hero photo, comparison board, call-out — run the full
+       column. That difference IS the asymmetric grid, at the scale of a page.
+   2 · HIERARCHY. Every <h2> opens a section, so it is set exactly like a
+       section head elsewhere on the site: the section strip's own 3px ink rule,
+       then the heading, with the section gap above it.
+       It carries NO generated index plate, and that is a content decision, not
+       an oversight: four of the seven articles already number their headings in
+       the copy («1. Класс автомобилей…», «Шаг 1. Собрать точки и объёмы»), and
+       in two of those the last heading is deliberately outside the sequence. A
+       CSS counter would double-number four articles and run off by one in two.
+       The copy's own numerals are the numerals.
+   3 · RULES, NOT BOXES. The comparison table loses its border box and becomes a
+       board capped 3px top and bottom, its header row on a 2px ink rule and its
+       label column in PT Sans — the departures board, at table scale.
+   4 · THE HERO PHOTO IS NOT CROPPED TO A FIXED HEIGHT. The old shell forced
+       every photo into a clamp(200px,26vw,320px) letterbox and threw away ~40%
+       of a 3:2 frame. Here the ratio comes from the file: a landscape source
+       keeps its own aspect-ratio exactly (zero crop), and only a portrait
+       source is bounded — at 3:2 — so a 1600×2844 phone shot cannot open an
+       article with a 1100px-tall wall.
+   5 · MOTION: none. The hero photo is the LCP candidate and is eager +
+       fetchpriority=high; nothing on the page fades, slides or reveals.
+
+   Russian copy is verbatim: t() inserts U+00A0 and nothing else, and it is
+   applied only to the four VISIBLE strings (category, heading, lead, meta).
+   pageTitle / description / og* / jsonLd are passed through byte-identical —
+   this is a visual migration, not an SEO change.
+   ════════════════════════════════════════════════════════════════════════════ */
 import type { ImageMetadata } from 'astro';
 import { Image } from 'astro:assets';
 import BaseLayout from './BaseLayout.astro';
+import { t } from '../lib/typo';
 
 interface Props {
   /** SEO <title> (from the source <helmet>). */
@@ -40,6 +83,9 @@ const {
   heroImg,
   heroAlt,
 } = Astro.props;
+
+/* See note 4 above: the frame follows the file, never the other way round. */
+const heroRatio = Math.max(heroImg.width / heroImg.height, 1.5).toFixed(4);
 ---
 <BaseLayout
   title={pageTitle}
@@ -52,19 +98,328 @@ const {
   jsonLd={jsonLd}
   active="blog"
 >
-  <article class="border-b border-divider">
-    <div class="max-w-[820px] mx-auto px-[clamp(20px,4vw,56px)] py-[clamp(88px,10vw,148px)]">
-      <a href="/blog/" class="text-[13px] tracking-[0.06em] no-underline text-accent-700">← Блог</a>
-      <div class="font-heading text-[12px] tracking-[0.14em] uppercase text-accent-700 mt-5 mb-2.5">{category}</div>
-      <h1 class="text-[length:var(--fs-h1)] leading-[1.05] tracking-[-0.02em] m-0 mb-[18px]">{heading}</h1>
-      <p class="text-[19px] leading-[1.6] text-text/[0.78] m-0 mb-2.5">{lead}</p>
-      <div class="text-[13px] text-text/[0.72] border-t border-divider pt-3.5 mb-7">{meta}</div>
-      <div class="blueprint h-[clamp(200px,26vw,320px)] mb-8">
-        <Image src={heroImg} alt={heroAlt} widths={[520, 820, 1200]} sizes="(min-width: 820px) 820px, 100vw" loading="eager" fetchpriority="high" class="w-full h-full object-cover block" />
-      </div>
-      <div class="article-body">
+  <article class="ar">
+    <div class="ar-in">
+      <a class="mg-micro ar-back" href="/blog/">← Блог</a>
+
+      <p class="mg-tab ar-cat">{t(category)}</p>
+      <h1 class="ar-title">{t(heading)}</h1>
+      <div class="mg-rule4 ar-rule" aria-hidden="true"></div>
+      <p class="ar-lead">{t(lead)}</p>
+      <p class="mg-micro ar-meta">{t(meta)}</p>
+
+      <figure class="ar-hero" style={`--ar-ratio:${heroRatio}`}>
+        <Image
+          src={heroImg}
+          alt={heroAlt}
+          widths={[420, 640, 900, 1280, 1600]}
+          sizes="(min-width: 1000px) 768px, 100vw"
+          loading="eager"
+          fetchpriority="high"
+        />
+      </figure>
+
+      <div class="ar-body">
         <slot />
       </div>
     </div>
   </article>
 </BaseLayout>
+
+<style is:global>
+  /* ══════════════════════════════════════════════════════════════════════════
+     Scoped to .ar, so this sheet lands only on the seven article pages and
+     every selector is at least (0,2,x) — it can never be beaten by a single
+     Tailwind utility (0,1,0) or by a bare component class, whatever order the
+     inlined stylesheets happen to end up in.
+
+     TO PROMOTE LATER: the whole `.ar-body` block below is the design system's
+     missing long-form prose sheet — measure, ruled headings, ::marker lists and
+     the ruled table board. It belongs in global.css as `.mg-prose`. It is kept
+     local here because global.css is owned by another phase; nothing in it
+     introduces a token, a colour or a rule thickness global.css does not
+     already define.
+     NOTE for whoever does that promotion: this layout no longer carries the
+     `.article-body` class, and the privacy-policy page has been migrated off it
+     too — so the transitional `.article-body` block in global.css is now dead
+     and can be deleted outright rather than ported.
+     ══════════════════════════════════════════════════════════════════════════ */
+
+  /* ── SHELL ─────────────────────────────────────────────────────────────────
+     880px outer − 2 × --mg-gut = a 768px column at desktop. Prose is capped at
+     68ch inside it; structural blocks take the full 768. */
+  .ar .ar-in {
+    max-width: 880px;
+    margin-inline: auto;
+    padding-inline: var(--mg-gut);
+    padding-top: clamp(32px, 4.2vw, 64px);
+    padding-bottom: clamp(76px, 9vw, 140px);
+  }
+
+  .ar .ar-back {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--mg-sig);
+    text-decoration: none;
+    margin-bottom: clamp(14px, 1.8vw, 24px);
+    transition: color var(--mg-t);
+  }
+  .ar .ar-back:hover {
+    color: var(--mg-ink);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  /* the article's one blue plate: the category, set as a route sign */
+  .ar .ar-cat { margin: 0 0 clamp(18px, 2.2vw, 30px); }
+
+  .ar .ar-title {
+    font-family: var(--mg-f-disp);
+    font-weight: 700;                 /* PT Sans ships 400/700 only */
+    font-size: clamp(30px, 4vw, 50px);
+    line-height: 1.12;
+    letter-spacing: -0.008em;
+    margin: 0;
+    text-wrap: balance;
+  }
+
+  /* 4px = the page's own hero rule; 2px above the byline = a register rule.
+     The grade is the meaning — see the rule-thickness scale in global.css. */
+  .ar .ar-rule { margin: clamp(24px, 2.8vw, 40px) 0 clamp(20px, 2.2vw, 30px); }
+
+  .ar .ar-lead {
+    font-size: var(--mg-fs-lead);
+    line-height: 1.58;
+    color: var(--mg-ink);
+    margin: 0;
+    max-width: 60ch;
+  }
+
+  .ar .ar-meta {
+    color: var(--mg-ink-70);
+    border-top: var(--mg-rule-2) solid var(--mg-ink);
+    padding-top: 13px;
+    margin: clamp(22px, 2.4vw, 32px) 0 0;
+  }
+
+  /* ── HERO PHOTO ────────────────────────────────────────────────────────────
+     --ar-ratio is written per article from the file's own dimensions; a
+     landscape source therefore renders at its native ratio and object-fit has
+     nothing to crop. radius 0: this is a structural plate, not a floating one. */
+  .ar .ar-hero { margin: clamp(30px, 3.4vw, 48px) 0 clamp(34px, 4vw, 58px); }
+  .ar .ar-hero img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: var(--ar-ratio, 1.5);
+    object-fit: cover;
+    display: block;
+    border-radius: 0;
+    /* the site-wide photographic grade (global.css .mg-band-img img) — every
+       other photograph on the site carries it; article heroes were the one
+       place it was missed, which left them conspicuously full-colour. */
+    filter: grayscale(0.18) contrast(1.04);
+  }
+
+  /* ══ PROSE ════════════════════════════════════════════════════════════════ */
+  .ar .ar-body {
+    font-size: 17px;
+    line-height: 1.72;
+    color: var(--mg-ink);
+  }
+
+  .ar .ar-body > p {
+    font-size: 17px;
+    line-height: 1.72;
+    margin: 0 0 22px;
+    max-width: 68ch;          /* the measure */
+  }
+  .ar .ar-body > p:last-child { margin-bottom: 0; }
+
+  /* Each h2 opens a section, so it is set as one: the section strip's 3px ink
+     rule and the section gap above it. No generated index — see note 2 in the
+     frontmatter: four of the seven articles number their headings in the copy
+     themselves, and those numerals are the article's own. tabular-nums is on so
+     «1.» … «5.» line up down the page where the copy does number them. */
+  .ar .ar-body > h2 {
+    border-top: var(--mg-rule-3) solid var(--mg-ink);
+    padding-top: 16px;
+    margin: clamp(46px, 5vw, 72px) 0 clamp(14px, 1.6vw, 20px);
+    font-family: var(--mg-f-disp);
+    font-weight: 700;
+    font-size: clamp(23px, 2.5vw, 31px);
+    line-height: 1.2;
+    letter-spacing: -0.008em;
+    color: var(--mg-ink);
+    text-wrap: balance;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+  }
+
+  .ar .ar-body > h3 {
+    font-family: var(--mg-f-disp);
+    font-weight: 700;
+    font-size: var(--mg-fs-h3);
+    line-height: 1.24;
+    letter-spacing: -0.005em;
+    margin: clamp(30px, 3.2vw, 42px) 0 10px;
+    max-width: 46ch;
+    color: var(--mg-ink);
+  }
+
+  /* Native markers are kept — list-style:none costs the list its role in
+     Safari — and restyled through ::marker instead: a square sig bullet (the
+     .mg-bullet motif) and leading-zero numerals in PT Sans. Where ::marker font
+     properties are unsupported the list still reads correctly. */
+  .ar .ar-body > ul,
+  .ar .ar-body > ol {
+    font-size: 17px;
+    line-height: 1.7;
+    margin: 0 0 26px;
+    max-width: 66ch;
+  }
+  .ar .ar-body > ul { list-style: square; padding-left: 1.5em; }
+  .ar .ar-body > ol { list-style: decimal-leading-zero; padding-left: 2.5em; }
+  .ar .ar-body > ul > li,
+  .ar .ar-body > ol > li { margin-bottom: 9px; padding-left: 4px; }
+  .ar .ar-body > ul > li::marker { color: var(--mg-sig); }
+  .ar .ar-body > ol > li::marker {
+    color: var(--mg-sig);
+    font-family: var(--mg-f-disp);
+    font-weight: 700;
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ar .ar-body > blockquote {
+    margin: clamp(28px, 3vw, 40px) 0;
+    padding-left: 18px;
+    border-left: var(--mg-rule-3) solid var(--mg-sig);
+    font-size: 18px;
+    line-height: 1.6;
+    color: var(--mg-ink-70);
+    max-width: 62ch;
+  }
+
+  .ar .ar-body a:not(.btn) {
+    color: var(--mg-sig);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  .ar .ar-body a:not(.btn):hover { color: var(--mg-ink); }
+  .ar .ar-body strong { font-weight: 700; color: var(--mg-ink); }
+
+  /* ── COMPARISON BOARD ──────────────────────────────────────────────────────
+     The article pages wrap their table in `.blueprint` (a bordered box) — here
+     that box loses its border and padding and becomes a board: 3px ink caps,
+     1px hair row rules, a 2px ink rule under the header row, the label column
+     in PT Sans and the outer cells flush to the column edges. :has(table) picks
+     it out, so the pages need to know nothing about this. */
+  .ar .ar-body .blueprint:has(table) {
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    border-top: var(--mg-rule-3) solid var(--mg-ink);
+    border-bottom: var(--mg-rule-3) solid var(--mg-ink);
+    margin: clamp(34px, 3.8vw, 50px) 0;
+    background: none;
+  }
+  .ar .ar-body table.table { font-size: 15px; }
+  .ar .ar-body table.table th {
+    color: var(--mg-ink-70);
+    border-bottom: var(--mg-rule-2) solid var(--mg-ink);
+    padding: 16px clamp(12px, 1.4vw, 20px) 13px;
+  }
+  .ar .ar-body table.table td {
+    padding: 15px clamp(12px, 1.4vw, 20px);
+    vertical-align: top;
+  }
+  .ar .ar-body table.table td:first-child {
+    font-family: var(--mg-f-disp);
+    font-weight: 700;
+    color: var(--mg-ink);
+  }
+  .ar .ar-body table.table th:first-child,
+  .ar .ar-body table.table td:first-child { padding-left: 0; }
+  .ar .ar-body table.table th:last-child,
+  .ar .ar-body table.table td:last-child { padding-right: 0; }
+  /* the scroll container is a tab stop whenever it actually overflows (see the
+     script below); the ring is inset so the board's own caps stay visible */
+  .ar .ar-body .overflow-x-auto:focus-visible {
+    outline: var(--mg-rule-3) solid var(--mg-sig);
+    outline-offset: -3px;
+  }
+
+  /* ── CLOSING CALL-OUT ──────────────────────────────────────────────────────
+     Same element type, different job: :has(.btn) is the one holding the two
+     actions. Its flat pale fill is set inline by the page and is left alone;
+     what changes is the frame — the box border becomes a single 4px signal cap,
+     so the call-out reads as a signage plate rather than a card. */
+  .ar .ar-body .blueprint:has(.btn) {
+    border: 0;
+    border-radius: 0;
+    border-top: var(--mg-rule-4) solid var(--mg-sig);
+    margin-top: clamp(52px, 6vw, 88px);
+  }
+  .ar .ar-body .blueprint:has(.btn) h2 {
+    font-family: var(--mg-f-disp);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.008em;
+    max-width: 24ch;
+  }
+
+  /* ── ACTIONS ───────────────────────────────────────────────────────────────
+     The seven article files still carry the legacy `.btn/.btn-primary/
+     .btn-secondary` markup. global.css has already restyled those into the
+     «Магистраль» language, so they are the right DESIGN — but they kept the old
+     control metrics (46px / 14px / 22px) while the rest of the site uses
+     .mg-btn (54px / 15px / 28px). Rather than editing seven files, the shell
+     restates the metrics for the buttons inside an article body. Specificity
+     (0,3,0) beats the (0,1,0) base rule, so no !important is needed. */
+  .ar .ar-body .btn {
+    min-height: 54px;
+    padding: 0 28px;
+    font-size: 15px;
+    letter-spacing: 0.01em;
+  }
+
+  /* ── FOCUS ─────────────────────────────────────────────────────────────────
+     Everything on this page sits on paper, so the default sig ring (6.87:1)
+     holds; it is restated only to keep the offset off the 3px board caps. */
+  .ar a:focus-visible { outline: var(--mg-rule-3) solid var(--mg-sig); outline-offset: 3px; }
+
+  @media (max-width: 560px) {
+    .ar .ar-body table.table th { padding-top: 14px; }
+    .ar .ar-body > ul { padding-left: 1.3em; }
+    .ar .ar-body > ol { padding-left: 2.3em; }
+  }
+</style>
+
+<script>
+  /* 2.1.1 — the comparison board keeps its min-width and scrolls sideways on a
+     narrow screen. A scroll container that answers only to a wheel or a drag is
+     unusable without a pointer, so any container that ACTUALLY overflows is
+     made a tab stop, and stops being one as soon as it fits again. Nothing is
+     animated and nothing is injected into the copy. */
+  const boxes = Array.from(
+    document.querySelectorAll<HTMLElement>('.ar-body .overflow-x-auto'),
+  );
+
+  if (boxes.length) {
+    const sync = () => {
+      for (const box of boxes) {
+        if (box.scrollWidth > box.clientWidth + 1) box.setAttribute('tabindex', '0');
+        else box.removeAttribute('tabindex');
+      }
+    };
+    sync();
+    if ('ResizeObserver' in window) {
+      const ro = new ResizeObserver(sync);
+      for (const box of boxes) ro.observe(box);
+    } else {
+      window.addEventListener('resize', sync);
+    }
+  }
+</script>

@@ -1,0 +1,1169 @@
+---
+/* ════════════════════════════════════════════════════════════════════════════
+   LAB VARIANT B — «Характер»
+   Self-contained redesign study of the homepage. Nothing outside this file is
+   touched: all styling lives in the <style is:global> block below, which Astro
+   bundles into a stylesheet linked ONLY on /lab/b/. All behaviour lives in the
+   <script> block at the bottom, which likewise ships only on this URL.
+
+   Copy is lifted verbatim from src/pages/index.astro and src/components/Hero.astro.
+   Sections keep their original order: hero → photo band → 01 услуги →
+   02 как мы работаем → 03 безопасность → 04 технологии → отрасли → 05 кейсы →
+   06 FAQ → CTA.
+
+   TYPEFACE NOTE (rule 7 — no new webfonts may be added here):
+   The design system declares --font-heading and --font-body, but both resolve to
+   Inter, so the declared distinction carries zero information. The right fix is a
+   real second typeface. What I would actually propose, in order:
+     1. Golos Text (Paratype) for headings — a Russian-designed editorial grotesque
+        with proper Cyrillic proportions and a genuinely different skeleton to Inter;
+     2. Onest as a lighter-weight alternative with the same intent;
+     3. Source Serif 4 or PT Serif if the brief wants institutional/serif weight
+        (banks, ministries, 44-ФЗ procurement read a serif as older and safer).
+   Any of them must be SELF-HOSTED with Cyrillic + cyrillic-ext subsets and correct
+   unicode-range, exactly like src/styles/fonts.css does for Inter — no CDN.
+   Until then the distinction below is manufactured out of Inter alone: weight 700
+   for display/headings vs 400 body, materially tighter tracking on headings, and a
+   pseudo-small-caps treatment (uppercase + 0.2em tracking + weight 700 at 11–12px)
+   for every kicker and label. It is a simulation, not a substitute.
+
+   RESOLVED 2026-08-23: Golos Text was added to the shared design system as the
+   heading face (self-hosted woff2, Cyrillic subsets, exactly as Inter is). It is
+   the client's chosen typeface, so this page consumes it like the rest of the site.
+   The concern raised during the build — that weights 500/600/700 all pointing at
+   one woff2 per subset would render identically — was measured and did NOT hold:
+   Golos Text is a VARIABLE font and the browser instantiates the wght axis per
+   @font-face rule. Rendered width of "Обзор компании Транспорт" at 48px:
+   500→656.16px, 600→659.13px, 700→664.78px. Weights differentiate correctly.
+   Only --font-body stays pinned to Inter below, which is the intended pairing.
+   ════════════════════════════════════════════════════════════════════════════ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { Image } from 'astro:assets';
+import { img } from '../../lib/img';
+
+// — hero copy, verbatim from src/components/Hero.astro —
+const heroSpecs = [
+  { title: 'Более 10 лет', sub: 'на рынке корпоративных перевозок' },
+  { title: '150+ сотрудников', sub: 'водители, логисты, диспетчеры, механики в штате' },
+  { title: '500+ автомобилей', sub: 'в управлении по договорам с клиентами' },
+  { title: 'Вся Россия', sub: 'Москва, область и крупнейшие города страны' },
+];
+
+const services = [
+  { n: '01', href: '/uslugi/arenda-avto-s-voditelem/', title: 'Автомобиль с водителем', body: 'Закреплённая машина и проверенный водитель под маршрутную программу компании: подача к офису, разъезды, встречи, аэропорты.', accent: false },
+  { n: '02', href: '/uslugi/arenda-avto-s-ekipazhem/', title: 'Аренда авто с экипажем по заявке', body: 'Поездки сотрудников по заявке или по правилам компании: лимиты, центры затрат, безналичный расчёт и единый отчёт в конце месяца.', accent: false },
+  { n: '03', href: '/uslugi/pervye-lica/', title: 'Обслуживание первых лиц', body: 'Представительский класс, персональный водитель с опытом работы с руководителями, конфиденциальность и точность до минуты.', accent: false },
+  { n: '04', href: '/uslugi/perevozka-korrespondencii/', title: 'Перевозка корреспонденции', body: 'Ежедневные маршруты между офисами, отделениями и контрагентами: документы, ценные пакеты, курьерская логистика по расписанию.', accent: false },
+  { n: '05', href: '/uslugi/tms/', title: 'TMS-платформа ОТК', body: 'Собственная система управления автопарком: заявки, маршруты, ГЛОНАСС-трекинг, лимиты и выгрузка отчётов в один клик.', accent: true },
+];
+
+const steps = [
+  { n: '01', title: 'Бриф и расчёт', body: 'Собираем маршрутную программу, класс автомобилей и график. Готовим коммерческое предложение за 1 рабочий день.' },
+  { n: '02', title: 'Договор', body: 'Собственная юридическая служба готовит договор в кратчайшие сроки — по итогам переговоров, конкурса или аукциона.' },
+  { n: '03', title: 'Запуск', body: 'За клиентом закрепляются автомобили и водители, подключается TMS, назначается персональный менеджер по транспорту.' },
+  { n: '04', title: 'Контроль', body: 'Ежедневный контроль выхода на линию, диспетчеризация, оптимизация маршрутов и прозрачная отчётность по каждой поездке.' },
+];
+
+const safety = [
+  { title: 'ГЛОНАСС-мониторинг', body: 'Все автомобили на линии видны в системе: положение, маршрут, скорость, простои. Клиент получает доступ к трекингу своих машин.' },
+  { title: 'Медконтроль водителей', body: 'Предрейсовые и послерейсовые осмотры, регулярное медицинское освидетельствование, контроль режима труда и отдыха.' },
+  { title: 'Техобслуживание и выпуск на линию', body: 'Плановое ТО у официальных сервисов, штатные механики, ежедневный контроль технического состояния и отметка о выпуске.' },
+  { title: 'Подмена без простоя', body: 'Резерв автомобилей и водителей: при поломке, ДТП или болезни замена выходит на маршрут в тот же день.' },
+  { title: 'Конфиденциальность', body: 'NDA с клиентом и с каждым водителем, проверка службой безопасности, работа с закрытыми маршрутами и первыми лицами.' },
+  { title: 'Страхование и чистота', body: 'ОСАГО и КАСКО на весь парк, страхование ответственности перед пассажирами, ежедневная уборка и санобработка салона.' },
+];
+
+const industries = [
+  { n: '01', title: 'Банки и финсектор', body: 'Обслуживание отделений, инкассационные и курьерские маршруты документов' },
+  { n: '02', title: 'Госкорпорации', body: 'Закрытые маршруты, допуски, работа по 223-ФЗ и 44-ФЗ' },
+  { n: '03', title: 'Промышленные холдинги', body: 'Развоз смен, обслуживание филиалов в регионах' },
+  { n: '04', title: 'ИТ и услуги', body: 'Поездки по заявке, трансферы, поездки к клиентам' },
+];
+
+const cases = [
+  { tag: 'Банк · 40 автомобилей', stat: '−23%', body: 'транспортных расходов за первый год за счёт объединения маршрутов и отказа от собственного парка.' },
+  { tag: 'Госкорпорация · 200+ поездок в день', stat: '99,4%', body: 'поездок подано вовремя за год обслуживания, включая закрытые маршруты и работу в выходные.' },
+  { tag: 'Производственный холдинг · 12 филиалов', stat: '1 отчёт', body: 'вместо 12 разрозненных: единый договор и сводная отчётность по всем городам присутствия.' },
+];
+
+const faqLeft = [
+  { q: 'Чем занимается ОТК?', a: 'ОТК оказывает корпоративные транспортные услуги: аренда автомобилей с водителем, аренда авто с экипажем по заявке, перевозка корреспонденции, обслуживание первых лиц компании и TMS-платформа для управления поездками и расходами.' },
+  { q: 'Где вы работаете?', a: 'Основная зона обслуживания — Москва и Московская область. Мы также обслуживаем корпоративных клиентов в крупнейших городах России и организуем единый договор на все филиалы.' },
+  { q: 'Как происходит оплата?', a: 'Все расчёты — безналичные, по договору с юридическим лицом. Ежемесячно вы получаете акт, счёт-фактуру и детализированный отчёт по каждой поездке.' },
+];
+const faqRight = [
+  { q: 'Работаете ли вы по 44-ФЗ и 223-ФЗ?', a: 'Да. Мы участвуем в конкурсах и аукционах по 44-ФЗ и 223-ФЗ, готовим полный пакет закупочной документации и заключаем договоры на 12, 24, 36 месяцев и более.' },
+  { q: 'Что выгоднее: ваши услуги или свой водитель в штате?', a: 'Аутсорсинг снимает постоянные затраты: покупку и амортизацию автомобилей, ТО и страхование, зарплату и отпуска водителей, медконтроль и кадровый учёт. Вы платите за фактическое обслуживание, а замена водителя или машины — наша ответственность.' },
+  { q: 'Как быстро можно начать?', a: 'Расчёт — за один рабочий день, договор — в течение нескольких дней силами собственной юридической службы. Стандартный запуск обслуживания занимает от 3 до 10 рабочих дней в зависимости от объёма парка.' },
+];
+
+const tmsRows = [
+  { board: 'А-114', route: 'Офис → Сити', driver: 'Иванов А.', status: 'на линии', tag: 'tag-success' },
+  { board: 'А-207', route: 'Корреспонденция, круг 2', driver: 'Петров С.', status: 'на линии', tag: 'tag-success' },
+  { board: 'А-032', route: 'Шереметьево, встреча', driver: 'Сафин Р.', status: 'подача', tag: 'tag-accent' },
+  { board: 'А-158', route: 'Резерв', driver: '—', status: 'свободен', tag: 'tag-neutral' },
+  { board: 'А-090', route: 'Плановое ТО', driver: '—', status: 'сервис', tag: 'tag-warning' },
+];
+
+const quietServices = services.filter((s) => !s.accent);
+const tmsFeatures = [
+  'Заявка на автомобиль за 30 секунд: сотрудник из веб-формы, координатор — списком',
+  'Онлайн-карта с положением автомобилей и фактическим временем подачи',
+  'Лимиты и правила: центры затрат, согласование, контроль перерасхода',
+  'Отчёты за период в Excel: по сотруднику, подразделению, маршруту и стоимости',
+];
+---
+<BaseLayout
+  title="ОТК — корпоративный транспорт: авто с водителем, аренда авто с экипажем в Москве"
+  description="ОТК — транспортное обслуживание для бизнеса: аренда автомобилей с водителем, поездки сотрудников по заявке, доставка корреспонденции, обслуживание первых лиц и TMS-платформа. Москва, область и города России. Безналичный расчёт, работа по 44-ФЗ и 223-ФЗ."
+  path="/lab/b/"
+  active="home"
+  noindex
+>
+<div class="vb">
+
+  <!-- ── Hero — a specification sheet, not a gradient ───────────────────── -->
+  <section class="b-hero">
+    <div class="b-hero-rules" aria-hidden="true"></div>
+    <div class="b-wrap b-hero-inner">
+      <div class="b-hero-lead">
+        <p class="b-kicker">Корпоративный транспорт · Москва и регионы России</p>
+        <h1 class="b-display">Транспортное обслуживание бизнеса под ключ</h1>
+        <p class="b-lead">Автомобили с водителями, поездки сотрудников по заявке, доставка корреспонденции и собственная TMS-платформа для контроля поездок и расходов. Договор, закрывающие документы и безналичный расчёт.</p>
+        <div class="b-actions">
+          <a class="btn btn-primary b-btn-lg" href="https://t.me/otktrans" target="_blank" rel="noopener">Написать в Telegram</a>
+          <a class="btn btn-secondary b-btn-lg" href="tel:+74957874095">Позвонить</a>
+        </div>
+        <p class="b-note">Отвечаем в течение 15 минут в рабочее время. Расчёт по вашей маршрутной программе — за один день.</p>
+      </div>
+
+      <aside class="b-specs" aria-label="Ключевые показатели">
+        {heroSpecs.map((s) => (
+          <div class="b-spec">
+            <div class="b-spec-v">{s.title}</div>
+            <div class="b-spec-k">{s.sub}</div>
+          </div>
+        ))}
+      </aside>
+    </div>
+  </section>
+
+  <!-- ── Photo banner ───────────────────────────────────────────────────── -->
+  <section class="b-photo">
+    <Image
+      src={img('1728469876516-17a32611eb24.jpg')}
+      alt="Современный электромобиль китайского бренда на площадке автопарка"
+      class="b-photo-img"
+      widths={[640, 960, 1440, 1920]}
+      sizes="100vw"
+      loading="eager"
+      fetchpriority="high"
+    />
+    <div class="b-photo-scrim" aria-hidden="true"></div>
+    <div class="b-wrap b-photo-inner">
+      <h2 class="b-photo-title">Более 10 лет на рынке — и только лучшие водители за рулём</h2>
+      <div class="b-photo-stats">
+        {[['500+', 'автомобилей в управлении'], ['24/7', 'диспетчерская служба'], ['15 мин', 'среднее время подачи в центре']].map(([big, small]) => (
+          <div class="b-photo-stat">
+            <div class="b-photo-stat-v">{big}</div>
+            <div class="b-photo-stat-k">{small}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 01 · Услуги — four quiet tiles + one flagship band ─────────────── -->
+  <section id="services" class="b-sec">
+    <div class="b-wrap">
+      <div class="b-head">
+        <p class="b-kicker">01 · Услуги</p>
+        <h2 class="b-h2">Пять форматов транспортного обслуживания</h2>
+      </div>
+
+      <div class="b-svc-grid">
+        {quietServices.map((s) => (
+          <a class="b-svc" href={s.href}>
+            <span class="b-num b-num--svc" aria-hidden="true">{s.n}</span>
+            <span class="b-svc-title">{s.title}</span>
+            <p class="b-svc-body">{s.body}</p>
+            <span class="b-more">Подробнее ›</span>
+          </a>
+        ))}
+      </div>
+
+      <a class="b-flagship" href="/uslugi/tms/">
+        <div class="b-flagship-main">
+          <span class="b-kicker b-kicker--dark">05 · Флагман</span>
+          <span class="b-flagship-title">TMS-платформа ОТК</span>
+          <p class="b-flagship-body">Собственная система управления автопарком: заявки, маршруты, ГЛОНАСС-трекинг, лимиты и выгрузка отчётов в один клик.</p>
+        </div>
+        <div class="b-flagship-foot">
+          <div class="b-chips">
+            {['Заявки', 'Маршруты', 'ГЛОНАСС', 'Отчёты'].map((t) => (
+              <span class="b-chip">{t}</span>
+            ))}
+          </div>
+          <span class="b-flagship-cta">Открыть платформу ›</span>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <!-- ── 02 · Как мы работаем — ruled stepper ───────────────────────────── -->
+  <section class="b-sec">
+    <div class="b-wrap">
+      <div class="b-head">
+        <p class="b-kicker">02 · Как мы работаем</p>
+        <h2 class="b-h2">От заявки до маршрута — четыре шага</h2>
+      </div>
+      <ol class="b-steps">
+        {steps.map((st) => (
+          <li class="b-step">
+            <span class="b-num b-num--step" aria-hidden="true">{st.n}</span>
+            <h3 class="b-step-title">{st.title}</h3>
+            <p class="b-step-body">{st.body}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- ── 03 · Безопасность ──────────────────────────────────────────────── -->
+  <section id="safety" class="b-sec b-sec--tint">
+    <div class="b-wrap">
+      <div class="b-head">
+        <p class="b-kicker">03 · Безопасность</p>
+        <h2 class="b-h2">Контроль на каждом уровне</h2>
+      </div>
+      <div class="b-safety-grid">
+        {safety.map((c) => (
+          <div class="b-panel">
+            <span class="b-mark" aria-hidden="true"></span>
+            <h3 class="b-panel-title">{c.title}</h3>
+            <p class="b-panel-body">{c.body}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 04 · Технологии / TMS ──────────────────────────────────────────── -->
+  <section id="tms" class="b-sec">
+    <div class="b-wrap b-tms">
+      <div class="b-tms-copy">
+        <p class="b-kicker">04 · Технологии</p>
+        <h2 class="b-h2">TMS-платформа для управления автопарком</h2>
+        <p class="b-body-lg">Собственная система ОТК заменяет переписку и таблицы: заявки на поездку, маршруты, лимиты по подразделениям, статус машин на линии и закрывающие документы — в одном интерфейсе.</p>
+        <ul class="b-featlist">
+          {tmsFeatures.map((li) => (
+            <li><span class="b-featmark" aria-hidden="true">—</span><span>{li}</span></li>
+          ))}
+        </ul>
+        <a class="btn btn-primary b-btn-md" href="/uslugi/tms/">Как устроена платформа</a>
+      </div>
+
+      <div class="b-tms-panel">
+        <div class="b-tms-panel-head">
+          <span class="b-panel-label">Автомобили на линии</span>
+          <span class="b-panel-time">сегодня, 09:42</span>
+        </div>
+        <div class="b-table-scroll">
+          <table class="table b-table">
+            <thead><tr><th>Борт</th><th>Маршрут</th><th>Водитель</th><th>Статус</th></tr></thead>
+            <tbody>
+              {tmsRows.map((r) => (
+                <tr>
+                  <td class="b-board">{r.board}</td>
+                  <td>{r.route}</td>
+                  <td>{r.driver}</td>
+                  <td><span class={`tag ${r.tag}`}>{r.status}</span></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div class="b-panel-caption">Схематичное представление интерфейса TMS ОТК</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Отрасли ────────────────────────────────────────────────────────── -->
+  <section class="b-sec b-sec--tight">
+    <div class="b-wrap">
+      <h2 class="b-kicker b-kicker--head">Отрасли, которые обслуживает ОТК</h2>
+      <div class="b-ind">
+        {industries.map((ind) => (
+          <div class="b-ind-cell">
+            <span class="b-ind-n">{ind.n}</span>
+            <h3 class="b-ind-title">{ind.title}</h3>
+            <span class="b-ind-body">{ind.body}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 05 · Кейсы ─────────────────────────────────────────────────────── -->
+  <section class="b-sec">
+    <div class="b-wrap">
+      <div class="b-head">
+        <p class="b-kicker">05 · Кейсы</p>
+        <h2 class="b-h2">Что меняется после перехода на ОТК</h2>
+      </div>
+      <div class="b-cases">
+        {cases.map((c) => (
+          <div class="b-panel b-case">
+            <span class="tag tag-outline b-case-tag">{c.tag}</span>
+            <div class="b-num b-num--stat">{c.stat}</div>
+            <p class="b-case-body">{c.body}</p>
+          </div>
+        ))}
+      </div>
+      <a class="btn btn-secondary b-btn-md b-after" href="/keysy/">Все кейсы и отзывы</a>
+    </div>
+  </section>
+
+  <!-- ── 06 · FAQ ───────────────────────────────────────────────────────── -->
+  <section id="faq" class="b-sec">
+    <div class="b-wrap">
+      <div class="b-head b-head--tight">
+        <p class="b-kicker">06 · FAQ</p>
+        <h2 class="b-h2">Частые вопросы</h2>
+      </div>
+      <div class="b-faq">
+        {[faqLeft, faqRight].map((col) => (
+          <div class="b-faq-col">
+            {col.map((item) => (
+              <div class="b-faq-item">
+                <h3 class="b-faq-q">{item.q}</h3>
+                <p class="b-faq-a">{item.a}</p>
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+      <a class="btn btn-ghost b-after" href="/kontakty/#faq">Все вопросы и ответы ›</a>
+    </div>
+  </section>
+
+  <!-- ── CTA ────────────────────────────────────────────────────────────── -->
+  <section class="b-cta">
+    <div class="b-wrap b-cta-inner">
+      <div>
+        <h2 class="b-cta-title">Рассчитаем обслуживание по вашей маршрутной программе</h2>
+        <p class="b-cta-body">Пришлите список маршрутов или просто опишите задачу — вернёмся с расчётом и вариантами класса автомобилей.</p>
+      </div>
+      <div class="b-cta-actions">
+        <a class="btn btn-onlight b-btn-lg" href="https://t.me/otktrans" target="_blank" rel="noopener">Telegram</a>
+        <a class="btn btn-ondark b-btn-lg" href="tel:+74957874095">Позвонить</a>
+        <a class="btn btn-ondark b-btn-lg" href="/kontakty/">Форма на сайте</a>
+      </div>
+    </div>
+  </section>
+
+</div>
+</BaseLayout>
+
+<style is:global>
+  /* ══════════════════════════════════════════════════════════════════════
+     VARIANT B — «Характер»
+     Astro scopes this page's CSS bundle to /lab/b/, so `is:global` here is
+     safe: it cannot reach any other URL. Selectors that touch the shared
+     Header are intentionally unscoped for that reason.
+     ══════════════════════════════════════════════════════════════════════ */
+
+  /* ── 1. Rhythm + type tokens ───────────────────────────────────────────
+     The audit measured 168px of section padding top AND bottom at 1440px,
+     producing 337–606px inter-section gaps and a 9072px page. Restated as
+     tokens at roughly 60% of that: dense enough to read as a document,
+     open enough to breathe. */
+  .vb {
+    --b-gutter: clamp(20px, 3.4vw, 48px);
+    --b-sec-y: clamp(54px, 5.8vw, 88px);
+    --b-sec-y-tight: clamp(44px, 4.6vw, 68px);
+    --b-head-gap: clamp(26px, 2.8vw, 40px);
+    --b-gap: clamp(14px, 1.4vw, 20px);
+
+    --b-rule: color-mix(in srgb, #1d2d3d 15%, transparent);
+    --b-hair: color-mix(in srgb, #1d2d3d 9%, transparent);
+    /* AA-safe ink: accent #5980a6 is 3.86:1 on #f5f7fa and FAILS AA for text.
+       accent-700 #416180 is 6.03:1 and passes. Accent-as-text is always -700
+       here; the lighter accent is only ever used as a rule or a fill. */
+    --b-ink: #1d1f20;
+    --b-ink-2: color-mix(in srgb, #1d1f20 76%, transparent);
+    --b-ink-3: color-mix(in srgb, #1d1f20 62%, transparent);
+    --b-accent-ink: var(--color-accent-700);
+
+    /* Type scale. Display drops from clamp(44px,6.6vw,88px) to a size Cyrillic
+       can actually hold, and tracking loosens from -0.03em (where Cyrillic
+       collides — it is 10–15% wider than Latin) to -0.02em. */
+    --b-display: clamp(38px, 4.9vw, 64px);
+    --b-h2: clamp(26px, 2.8vw, 38px);
+    --b-h3: clamp(18px, 1.35vw, 21px);
+    --b-lead: clamp(16px, 1.15vw, 19px);
+
+    color: var(--b-ink);
+  }
+
+  /* The base layer sets `a { color: var(--color-accent) }` = #5980a6 on #f5f7fa
+     = 3.86:1, which fails WCAG AA for text. Every link on this page is coloured
+     explicitly at accent-700 (6.03:1) or better by its own class; this catches
+     any unclassed link so the failing default can never surface. */
+  .vb a:not([class]) { color: var(--b-accent-ink); }
+
+  /* Heading/paragraph margin reset. Kept at exactly (0,1,0) so it outranks the
+     base element rules but yields to every b-* class defined below it. */
+  .vb :where(h1, h2, h3, p) { margin: 0; }
+
+  /* ── 1b. Font stack, pinned. ──────────────────────────────────────────
+     Redefining the two font custom properties on `body` (not :root) shadows
+     the inherited values for this page only — header, content and footer
+     alike — and ships only in this page's bundle. Two reasons this variant
+     pins Inter rather than taking whatever :root currently offers:
+       • Determinism. This study must render identically regardless of what
+         the shared token file happens to hold at build time.
+       • Weight contrast. This variant's entire typographic voice is 700
+         headings against 400 body. A stack whose 500/600/700 faces resolve to
+         the same physical woff2 collapses that contrast silently, because the
+         browser matches the declared weight exactly and never synthesises a
+         bolder face. Inter ships real 400/600/700 files (src/styles/fonts.css),
+         so the contrast is guaranteed. */
+  /* VERIFIED 2026-08-23: the concern above was measured and did not hold.
+     Golos Text is served as a VARIABLE font — the same woff2 per subset backs
+     weights 500/600/700, and the browser instantiates the wght axis per
+     @font-face rule rather than reusing one static face. Measured rendered
+     width of "Обзор компании Транспорт" at 48px: 500→656.16, 600→659.13,
+     700→664.78. Weights differentiate, and Golos metrics differ from Inter
+     (600→668.27), so it is genuinely rendering. The pin is therefore removed
+     and this variant inherits the chosen heading face like the rest of the site. */
+  body {
+    --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+
+  .b-wrap {
+    position: relative;
+    max-width: 1320px;
+    margin-inline: auto;
+    padding-inline: var(--b-gutter);
+  }
+
+  .b-sec { border-bottom: 1px solid var(--b-hair); }
+  .b-sec > .b-wrap { padding-block: var(--b-sec-y); }
+  .b-sec--tight > .b-wrap { padding-block: var(--b-sec-y-tight); }
+  .b-sec--tint { background: color-mix(in srgb, var(--color-accent) 6%, var(--color-bg)); }
+
+  /* ── 2. Typographic voice ──────────────────────────────────────────────
+     Two fonts are declared in the system; both are Inter. Since a webfont
+     cannot be added here (see the head-of-file note), the distinction is
+     manufactured: 700 + tight tracking for headings, 400 for body, and a
+     pseudo-small-caps for every label. */
+  .b-kicker {
+    display: inline-block;
+    margin: 0 0 14px;
+    padding-bottom: 9px;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 11px;
+    line-height: 1;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+    color: var(--b-accent-ink);
+    /* the ruled accent underline — device #4, accent as structure not fill */
+    border-bottom: 2px solid var(--color-accent);
+  }
+  .b-kicker--head { font-size: 12px; margin-bottom: 26px; }
+  .b-kicker--dark {
+    color: var(--color-accent-300);
+    border-bottom-color: var(--color-accent-400);
+  }
+
+  .b-display {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: var(--b-display);
+    line-height: 1.03;
+    letter-spacing: -0.02em;
+    max-width: 17ch;
+    text-wrap: balance;
+  }
+  .b-h2 {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: var(--b-h2);
+    line-height: 1.07;
+    letter-spacing: -0.022em;
+    max-width: 26ch;
+    text-wrap: balance;
+  }
+  .b-head { margin-bottom: var(--b-head-gap); }
+  .b-head--tight { margin-bottom: clamp(22px, 2.2vw, 32px); }
+
+  .b-lead {
+    margin-top: 18px;
+    font-size: var(--b-lead);
+    line-height: 1.55;
+    max-width: 54ch;
+    color: var(--b-ink-2);
+    text-wrap: pretty;
+  }
+  .b-body-lg {
+    margin-top: 16px;
+    font-size: 16px;
+    line-height: 1.65;
+    max-width: 50ch;
+    color: var(--b-ink-2);
+  }
+  .b-note {
+    margin-top: 20px;
+    font-size: 13.5px;
+    line-height: 1.55;
+    max-width: 56ch;
+    color: var(--b-ink-3);
+  }
+
+  .b-actions { margin-top: 28px; display: flex; gap: 12px; flex-wrap: wrap; }
+  /* .vb prefix only to out-rank .btn, whose emit order relative to this bundle
+     is not guaranteed. */
+  .vb .b-btn-lg { min-height: 52px; padding-inline: 26px; font-size: 15px; letter-spacing: 0.05em; }
+  .vb .b-btn-md { min-height: 46px; padding-inline: 22px; letter-spacing: 0.06em; }
+  .vb .b-after { margin-top: 26px; }
+
+  /* ── 3. The outlined numeral — the page's one recurring graphic signature.
+     Used at three scales: service ordinals, process ordinals, case metrics.
+     Stroke is accent-700 (6.03:1) so the figure reads as engraved rather
+     than as the 1.37:1 accent-300 ghost the audit found. */
+  .b-num {
+    display: block;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    line-height: 0.92;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--color-accent-700);
+  }
+  @supports not (-webkit-text-stroke: 1px #000) {
+    .b-num { color: var(--color-accent-700); }
+  }
+  .b-num--svc { font-size: clamp(38px, 3.6vw, 50px); }
+  .b-num--step { font-size: clamp(42px, 4.2vw, 58px); }
+  .b-num--stat { font-size: clamp(34px, 3.4vw, 48px); -webkit-text-stroke-width: 1.75px; }
+
+  /* ── 4. Hero — a specification sheet. No aurora, no blobs, no hue-rotate,
+     no will-change inside the LCP area. A 12-column hairline grid aligned to
+     the content column, faded out downward, plus one accent rule at the top
+     edge that reads as a letterhead. Everything here is static. */
+  .b-hero {
+    position: relative;
+    overflow: hidden;
+    background: var(--color-bg);
+    border-top: 3px solid var(--color-accent-700);
+    border-bottom: 1px solid var(--b-hair);
+  }
+  .b-hero-rules { position: absolute; inset: 0; pointer-events: none; }
+  .b-hero-rules::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    max-width: 1320px;
+    margin-inline: auto;
+    padding-inline: var(--b-gutter);
+    background-image: repeating-linear-gradient(
+      to right,
+      rgba(29, 45, 61, 0.085) 0 1px,
+      transparent 1px calc(100% / 12)
+    );
+    background-origin: content-box;
+    background-clip: content-box;
+    -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0.95), rgba(0,0,0,0.3) 58%, transparent 94%);
+    mask-image: linear-gradient(to bottom, rgba(0,0,0,0.95), rgba(0,0,0,0.3) 58%, transparent 94%);
+  }
+  .b-hero-inner {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(34px, 3.6vw, 56px);
+    padding-block: clamp(46px, 5.4vw, 84px) clamp(44px, 5vw, 72px);
+  }
+  @media (min-width: 1000px) {
+    .b-hero-inner {
+      grid-template-columns: minmax(0, 1.32fr) minmax(290px, 0.82fr);
+      align-items: start;
+      column-gap: clamp(40px, 4.4vw, 76px);
+    }
+  }
+
+  .b-specs { border-top: 1px solid var(--b-rule); }
+  .b-spec {
+    position: relative;
+    padding: 15px 0 15px 18px;
+    border-bottom: 1px solid var(--b-hair);
+  }
+  .b-spec::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 18px;
+    width: 2px; height: 14px;
+    background: var(--color-accent-700);
+  }
+  .b-spec-v {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: clamp(20px, 1.7vw, 24px);
+    line-height: 1.1;
+    letter-spacing: -0.018em;
+    font-variant-numeric: tabular-nums;
+  }
+  .b-spec-k { margin-top: 4px; font-size: 13px; line-height: 1.5; color: var(--b-ink-3); }
+
+  /* ── Photo banner ──────────────────────────────────────────────────── */
+  .b-photo {
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid var(--b-hair);
+    min-height: clamp(300px, 40vw, 500px);
+  }
+  .b-photo-img {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .b-photo-scrim {
+    position: absolute; inset: 0;
+    background: linear-gradient(96deg, rgba(18,26,35,0.94) 0%, rgba(18,26,35,0.78) 46%, rgba(18,26,35,0.46) 100%);
+  }
+  .b-photo-inner {
+    min-height: clamp(300px, 40vw, 500px);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: clamp(22px, 2.2vw, 30px);
+    padding-block: clamp(40px, 4vw, 62px);
+  }
+  .b-photo-title {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: var(--b-h2);
+    line-height: 1.06;
+    letter-spacing: -0.022em;
+    max-width: 22ch;
+    color: #f2f2f3;
+  }
+  .b-photo-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: clamp(16px, 2vw, 30px);
+    max-width: 860px;
+  }
+  .b-photo-stat { border-top: 2px solid var(--color-accent-400); padding-top: 12px; }
+  .b-photo-stat-v {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: clamp(24px, 2.3vw, 34px);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    color: #f2f2f3;
+  }
+  .b-photo-stat-k { margin-top: 6px; font-size: 13px; line-height: 1.45; color: rgba(242,242,243,0.76); }
+
+  /* ── 5. Services — one flagship, four quiet. ─────────────────────────── */
+  .b-svc-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--b-gap);
+  }
+  @media (min-width: 620px) { .b-svc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1040px) { .b-svc-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+  .b-svc {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: clamp(22px, 2vw, 28px);
+    background: var(--color-surface);
+    border: 1px solid var(--b-hair);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    text-decoration: none;
+    color: inherit;
+    transition: box-shadow 0.18s ease, transform 0.18s ease, border-color 0.18s ease;
+  }
+  .b-svc:hover {
+    border-color: color-mix(in srgb, var(--color-accent) 42%, transparent);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+  }
+  .b-svc .b-num--svc { margin-bottom: 4px; }
+  .b-svc-title {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: var(--b-h3);
+    line-height: 1.15;
+    letter-spacing: -0.016em;
+    text-wrap: balance;
+  }
+  /* .card-body in the system is 13px at opacity .8, which then compounds with
+     text-text/[0.72] in markup — small text muted twice. Muted once, at 14px. */
+  .b-svc-body {
+    flex: 1;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--b-ink-2);
+  }
+  .b-more {
+    margin-top: 6px;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--b-accent-ink);
+  }
+
+  .b-flagship {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: clamp(22px, 2.4vw, 34px);
+    margin-top: var(--b-gap);
+    padding: clamp(28px, 2.9vw, 44px);
+    /* flat deep-steel surface — no radial gradient mesh */
+    background: var(--color-accent-900);
+    border-left: 4px solid var(--color-accent-400);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+    color: #f2f2f3;
+    text-decoration: none;
+    min-height: clamp(210px, 21vw, 264px);
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+  }
+  .b-flagship:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 30px 64px -20px color-mix(in srgb, #1d2d3d 45%, transparent);
+  }
+  .b-flagship-title {
+    display: block;
+    margin-top: 12px;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: var(--b-h2);
+    line-height: 1.05;
+    letter-spacing: -0.024em;
+    max-width: 16ch;
+  }
+  .b-flagship-body {
+    margin-top: 14px;
+    font-size: 15px;
+    line-height: 1.6;
+    max-width: 52ch;
+    color: rgba(242, 242, 243, 0.84);
+  }
+  .b-flagship-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .b-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .b-chip {
+    font-size: 12px;
+    letter-spacing: 0.02em;
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(242, 242, 243, 0.26);
+    color: rgba(242, 242, 243, 0.86);
+  }
+  .b-flagship-cta {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: #f2f2f3;
+  }
+
+  /* ── 6. Stepper — a connecting rule with ticks, not four equal cards. ── */
+  .b-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    border-top: 1px solid var(--b-rule);
+  }
+  .b-step {
+    position: relative;
+    padding: 22px 0 24px 20px;
+    border-bottom: 1px solid var(--b-hair);
+  }
+  .b-step::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 1px;
+    background: var(--b-hair);
+  }
+  .b-step::after {
+    content: '';
+    position: absolute;
+    left: 0; top: 0;
+    width: 2px; height: 22px;
+    background: var(--color-accent-700);
+  }
+  .b-step:last-child { border-bottom: 0; }
+  @media (min-width: 900px) {
+    .b-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .b-step {
+      padding: 26px clamp(18px, 2vw, 32px) 0 0;
+      border-bottom: 0;
+    }
+    .b-step::before { display: none; }
+    .b-step::after { top: -1px; width: 2px; height: 13px; }
+  }
+  .b-step-title {
+    margin-top: 14px;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: var(--b-h3);
+    line-height: 1.15;
+    letter-spacing: -0.016em;
+  }
+  .b-step-body { margin-top: 8px; font-size: 14px; line-height: 1.6; color: var(--b-ink-2); max-width: 38ch; }
+
+  /* ── 7. Panels — .blueprint in the system is a 1px border with no surface
+     and no shadow (contrast 1.18:1 — an invisible outline), while
+     --color-surface and --shadow-* sit defined and unused. Restated here as
+     an actual surface. */
+  .b-panel {
+    background: var(--color-surface);
+    border: 1px solid var(--b-hair);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    padding: clamp(24px, 2.3vw, 32px);
+  }
+  .b-mark {
+    display: block;
+    width: 22px; height: 2px;
+    background: var(--color-accent-700);
+    margin-bottom: 16px;
+  }
+  .b-panel-title {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: var(--b-h3);
+    line-height: 1.16;
+    letter-spacing: -0.016em;
+  }
+  .b-panel-body { margin-top: 9px; font-size: 14px; line-height: 1.6; color: var(--b-ink-2); }
+
+  .b-safety-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(258px, 1fr));
+    gap: var(--b-gap);
+  }
+
+  /* ── 8. TMS section ─────────────────────────────────────────────────── */
+  .b-tms {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(34px, 3.8vw, 66px);
+    align-items: start;
+  }
+  @media (min-width: 980px) { .b-tms { grid-template-columns: minmax(0, 1fr) minmax(360px, 1fr); } }
+
+  .b-featlist {
+    list-style: none;
+    margin: 22px 0 26px;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  .b-featlist li {
+    display: grid;
+    grid-template-columns: 20px 1fr;
+    gap: 10px;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .b-featmark { color: var(--b-accent-ink); font-weight: 700; }
+
+  .b-tms-panel {
+    background: var(--color-surface);
+    border: 1px solid var(--b-hair);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+    padding: clamp(20px, 2vw, 28px);
+  }
+  .b-tms-panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding-bottom: 12px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid var(--b-rule);
+  }
+  .b-panel-label {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--b-ink);
+  }
+  .b-panel-time { font-size: 12px; color: var(--b-ink-3); font-variant-numeric: tabular-nums; }
+  .b-panel-caption { margin-top: 14px; font-size: 12px; color: var(--b-ink-3); }
+
+  .b-table-scroll { overflow-x: auto; }
+  .vb .b-table { min-width: 440px; font-variant-numeric: tabular-nums; }
+  /* accent-tinted table header — accent carried as structure, not as fill */
+  .vb .b-table th {
+    background: var(--color-accent-100);
+    color: var(--color-accent-800);
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 10.5px;
+    letter-spacing: 0.16em;
+    padding: 10px var(--space-2);
+    border-bottom: 1px solid color-mix(in srgb, var(--color-accent) 34%, transparent);
+  }
+  .vb .b-table td { padding: 10px var(--space-2); }
+  .b-board { font-weight: 600; letter-spacing: 0.04em; }
+
+  /* ── 9. Industries — hairline grid ──────────────────────────────────── */
+  .b-ind {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1px;
+    background: var(--b-rule);
+    border: 1px solid var(--b-rule);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+  @media (min-width: 620px) { .b-ind { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1040px) { .b-ind { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .b-ind-cell {
+    background: var(--color-surface);
+    padding: clamp(22px, 2.3vw, 30px);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .b-ind-n {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    font-variant-numeric: tabular-nums;
+    color: var(--b-accent-ink);
+  }
+  .b-ind-title {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: clamp(19px, 1.5vw, 23px);
+    line-height: 1.12;
+    letter-spacing: -0.018em;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+  .b-ind-body { font-size: 13px; line-height: 1.5; color: var(--b-ink-3); }
+
+  /* ── 10. Cases ──────────────────────────────────────────────────────── */
+  .b-cases {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(272px, 1fr));
+    gap: var(--b-gap);
+  }
+  .b-case { display: flex; flex-direction: column; align-items: flex-start; }
+  .vb .b-case-tag {
+    border-color: color-mix(in srgb, var(--color-accent-700) 55%, transparent);
+    color: var(--b-accent-ink);
+    font-weight: 600;
+  }
+  .b-case .b-num--stat { margin: 20px 0 10px; }
+  .b-case-body { font-size: 14.5px; line-height: 1.6; color: var(--b-ink-2); }
+
+  /* ── 11. FAQ ────────────────────────────────────────────────────────── */
+  .b-faq {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: clamp(26px, 2.8vw, 48px);
+  }
+  .b-faq-col { display: flex; flex-direction: column; gap: clamp(22px, 2.2vw, 32px); }
+  .b-faq-item {
+    position: relative;
+    border-top: 1px solid var(--b-rule);
+    padding: 16px 0 0 18px;
+  }
+  .b-faq-item::before {
+    content: '';
+    position: absolute;
+    left: 0; top: -1px;
+    width: 2px; height: 14px;
+    background: var(--color-accent-700);
+  }
+  .b-faq-q {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: var(--b-h3);
+    line-height: 1.2;
+    letter-spacing: -0.016em;
+  }
+  .b-faq-a { margin-top: 8px; font-size: 15px; line-height: 1.62; color: var(--b-ink-2); }
+
+  /* ── 12. CTA ────────────────────────────────────────────────────────── */
+  .b-cta {
+    background: var(--color-accent-900);
+    border-top: 3px solid var(--color-accent-500);
+    color: #f2f2f3;
+  }
+  .b-cta-inner {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(30px, 3.2vw, 56px);
+    align-items: center;
+    padding-block: var(--b-sec-y);
+  }
+  @media (min-width: 900px) { .b-cta-inner { grid-template-columns: minmax(0, 1.1fr) auto; } }
+  .b-cta-title {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: var(--b-h2);
+    line-height: 1.07;
+    letter-spacing: -0.022em;
+    max-width: 20ch;
+    color: #f2f2f3;
+  }
+  .b-cta-body { margin-top: 14px; font-size: 16px; line-height: 1.6; max-width: 48ch; color: rgba(242,242,243,0.8); }
+  .b-cta-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+  /* ── 13. Shared header — corrections, page-scoped by Astro's bundling.
+     The hamburger was a bare stroke icon in a header whose vocabulary is
+     999px pills and 20px cards; the menu toggled `hidden` with no transition,
+     no scroll lock and no focus move; the sticky header had no scroll state;
+     and the phone number was hidden below lg on a site that promises a
+     15-minute response. All four are fixed here without editing the
+     component. */
+  header { transition: box-shadow 0.2s ease, border-color 0.2s ease; }
+  header.b-scrolled {
+    border-bottom-color: color-mix(in srgb, #1d2d3d 15%, transparent);
+    box-shadow: 0 8px 20px -14px rgba(29, 45, 61, 0.42);
+  }
+  /* `hover:text-accent` in the component is #5980a6 (3.86:1). The attribute
+     selector is here purely to out-rank Tailwind's (0,2,0) variant classes. */
+  header nav a[href]:hover,
+  header nav a[href][aria-current='page'] { color: var(--color-accent-700); }
+
+  #menu-btn {
+    margin-left: 0;
+    margin-right: 0;
+    width: 44px; height: 44px;
+    border: 1px solid var(--color-divider);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-sm);
+    transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  }
+  #menu-btn:hover { border-color: color-mix(in srgb, var(--color-accent) 45%, transparent); }
+  #menu-btn[aria-expanded='true'] {
+    background: var(--color-accent-700);
+    border-color: var(--color-accent-700);
+    color: #fff;
+  }
+
+  .b-call {
+    display: grid;
+    place-items: center;
+    width: 44px; height: 44px;
+    margin-left: auto;
+    border: 1px solid var(--color-divider);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-sm);
+    color: var(--color-accent-700);
+    text-decoration: none;
+    transition: border-color 0.16s ease;
+  }
+  .b-call:hover { border-color: color-mix(in srgb, var(--color-accent) 45%, transparent); }
+  @media (min-width: 1024px) { .b-call { display: none; } }
+
+  /* Animate the menu open/close that previously just toggled display:none. */
+  @media (max-width: 1023.98px) {
+    #mobile-menu {
+      display: block !important;
+      overflow: hidden;
+      max-height: 78vh;
+      overflow-y: auto;
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+      transition: opacity 0.2s ease, max-height 0.24s ease, transform 0.2s ease, visibility 0s;
+    }
+    #mobile-menu.hidden {
+      max-height: 0;
+      border-top-width: 0;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-6px);
+      pointer-events: none;
+      transition: opacity 0.18s ease, max-height 0.22s ease, transform 0.18s ease, visibility 0s linear 0.22s;
+    }
+  }
+  @media (min-width: 1024px) { #mobile-menu { display: none !important; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .vb *, header, #mobile-menu { transition: none !important; animation: none !important; }
+    .b-svc:hover, .b-flagship:hover { transform: none; }
+  }
+</style>
+
+<script>
+  // ── Header scroll state ────────────────────────────────────────────────
+  const hdr = document.querySelector('header');
+  const syncScrolled = () => hdr?.classList.toggle('b-scrolled', window.scrollY > 8);
+  syncScrolled();
+  window.addEventListener('scroll', syncScrolled, { passive: true });
+
+  // ── Mobile menu: scroll lock + focus move, without touching Header.astro.
+  // Header.astro owns the open/close toggle (it flips the `hidden` class);
+  // this observer only reacts to that state change.
+  const menu = document.getElementById('mobile-menu');
+  const menuBtn = document.getElementById('menu-btn');
+
+  if (menu && menuBtn) {
+    let wasOpen = !menu.classList.contains('hidden');
+    const onState = () => {
+      const open = !menu.classList.contains('hidden');
+      if (open === wasOpen) return;
+      wasOpen = open;
+      document.body.style.overflow = open ? 'hidden' : '';
+      if (open) {
+        const first = menu.querySelector<HTMLAnchorElement>('a');
+        first?.focus({ preventScroll: true });
+      } else if (menuBtn.offsetParent !== null) {
+        // Only pull focus back if the button is still on screen (it is hidden
+        // when the viewport crosses into the desktop layout).
+        menuBtn.focus({ preventScroll: true });
+      }
+    };
+    new MutationObserver(onState).observe(menu, { attributes: true, attributeFilter: ['class'] });
+
+    // ── One-tap call on mobile. The phone link in the header is `hidden lg:flex`,
+    // so below 1024px calling took two taps on a site that promises a 15-minute
+    // response. Injected rather than edited into the shared component.
+    const call = document.createElement('a');
+    call.className = 'b-call';
+    call.href = 'tel:+74957874095';
+    call.setAttribute('aria-label', 'Позвонить: +7 (495) 787-40-95');
+    call.innerHTML =
+      '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M6.5 3.5 8.8 8 6.9 10.1a12.4 12.4 0 0 0 6 6L15 14.2l4.5 2.3-.6 3.3a1.6 1.6 0 0 1-1.8 1.3C9.5 20.2 3.8 14.5 2.9 6.9A1.6 1.6 0 0 1 4.2 5.1z"/></svg>';
+    menuBtn.parentNode?.insertBefore(call, menuBtn);
+  }
+</script>

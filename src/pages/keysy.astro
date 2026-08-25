@@ -1,10 +1,27 @@
 ---
+/* Кейсы — «Магистраль».
+   The page's payload is three cases and their numbers, so it is built as a
+   RULED REGISTER, not as cards: one board capped top and bottom, three rows
+   separated by a 1px seam, each row carrying its index in a strong left
+   numeral column and its metrics as large tabular numerals under 2px signal
+   rules. Nothing floats, nothing is rounded, nothing has a shadow.
+
+   Copy is verbatim. t()/tt() insert U+00A0 and nothing else.
+
+   The one typographic liberty is the one index.astro already documents: the
+   section kicker is split into its numeral (the index plate) and its word,
+   and the case register carries an index 01–03 — a real index into a real
+   list. The two sections whose source copy has a heading but no kicker word
+   get the index plate alone, which the design system explicitly supports. */
 import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHead from '../components/SectionHead.astro';
 import { Image } from 'astro:assets';
 import { img } from '../lib/img';
+import { t, tt } from '../lib/typo';
 
-const cases = [
+const cases = tt([
   {
+    n: '01',
     tag: 'Банк из топ-20 · 40 автомобилей',
     title: 'Отказ от собственного автопарка',
     paras: [
@@ -20,6 +37,7 @@ const cases = [
     ],
   },
   {
+    n: '02',
     tag: 'Госкорпорация · 200+ поездок в день',
     title: 'Обслуживание по 223-ФЗ без сбоев',
     paras: [
@@ -35,6 +53,7 @@ const cases = [
     ],
   },
   {
+    n: '03',
     tag: 'Производственный холдинг · 12 филиалов',
     title: 'Единый стандарт транспорта в регионах',
     paras: [
@@ -49,21 +68,34 @@ const cases = [
       { big: '−15%', small: 'стоимости поездки' },
     ],
   },
-];
+]);
 
-const testimonials = [
+const testimonials = tt([
   { quote: '«Главное изменение — вопросы транспорта перестали доходить до руководства. Машины на месте, отчёт приходит вовремя, спорных ситуаций за два года не было».', cite: 'Директор административного департамента, банк из топ-20' },
   { quote: '«Работаем по конкурсу, требования жёсткие. ОТК закрывает документы без напоминаний и держит подачу по графику даже в пиковые дни».', cite: 'Руководитель службы закупок, государственная корпорация' },
-];
+]);
 
-const industries = [
-  { n: '01', title: 'Банки и финсектор', body: 'Отделения, документооборот, поездки менеджмента' },
-  { n: '02', title: 'Госкорпорации', body: 'Конкурсные процедуры, закрытые маршруты, отчётность' },
-  { n: '03', title: 'Производство', body: 'Развоз смен и обслуживание площадок в регионах' },
-  { n: '04', title: 'Ритейл и дистрибуция', body: 'Логистика документов между складами и офисами' },
-  { n: '05', title: 'Профессиональные услуги', body: 'Поездки к клиентам, встречи, аэропорты' },
-  { n: '06', title: 'Средний бизнес', body: 'Один-два автомобиля с водителем без своего парка' },
-];
+const industries = tt([
+  { n: '01', ic: 'bank',  title: 'Банки и финсектор', body: 'Отделения, документооборот, поездки менеджмента' },
+  { n: '02', ic: 'gov',   title: 'Госкорпорации', body: 'Конкурсные процедуры, закрытые маршруты, отчётность' },
+  { n: '03', ic: 'plant', title: 'Производство', body: 'Развоз смен и обслуживание площадок в регионах' },
+  { n: '04', ic: 'box',   title: 'Ритейл и дистрибуция', body: 'Логистика документов между складами и офисами' },
+  { n: '05', ic: 'case',  title: 'Профессиональные услуги', body: 'Поездки к клиентам, встречи, аэропорты' },
+  { n: '06', ic: 'house', title: 'Средний бизнес', body: 'Один-два автомобиля с водителем без своего парка' },
+]);
+
+/* pictograms, drawn on a 24×24 grid, uniform 1.7 stroke, miter joins — the
+   same table index.astro uses; bank/gov/plant are the identical paths, so the
+   two pages' matrices are one drawing set. Should be promoted to a shared
+   module (e.g. src/lib/ico.ts) rather than copied a third time. */
+const ico: Record<string, string> = {
+  bank: '<path d="M2.6 9.8 12 4.2l9.4 5.6"/><path d="M5.4 10.6v8M9.8 10.6v8M14.2 10.6v8M18.6 10.6v8"/><path d="M3 19.4h18"/>',
+  gov: '<path d="M6.2 20.6V8.8h11.6v11.8"/><path d="M3.4 20.6h17.2"/><path d="M12 8.8V3.2"/><path d="M12 3.6h5.4l-1.7 1.8 1.7 1.8H12"/><path d="M9.6 12.4h1.4M13 12.4h1.4M9.6 15.8h1.4M13 15.8h1.4"/>',
+  plant: '<path d="M2.8 20.4V11l5 3.2V11l5 3.2V11l5 3.2v6.2z"/><path d="M17.8 14.2V6.6h3.4v13.8"/>',
+  box: '<path d="M12 3.2 3.4 7.4v9.2L12 20.8l8.6-4.2V7.4z"/><path d="m3.4 7.4 8.6 4.2 8.6-4.2"/><path d="M12 11.6v9.2"/>',
+  case: '<path d="M3.2 7.8h17.6v11.6H3.2z"/><path d="M9 7.8V5.2h6v2.6"/><path d="M3.2 12.6h17.6"/>',
+  house: '<path d="M4.4 20.4V5.6h9.4v14.8"/><path d="M13.8 11.4h5.8v9h-5.8"/><path d="M2.6 20.4h18.8"/><path d="M7.2 9h1.6M10.6 9h1.6M7.2 12.6h1.6M10.6 12.6h1.6"/>',
+};
 ---
 <BaseLayout
   title="Кейсы ОТК: корпоративное транспортное обслуживание банков и корпораций"
@@ -71,89 +103,256 @@ const industries = [
   path="/keysy/"
   active="cases"
 >
-  <!-- Hero -->
-  <section class="border-b border-divider" style="background:radial-gradient(1100px 520px at 88% -12%, color-mix(in srgb, var(--color-accent) 16%, transparent), transparent 68%), radial-gradient(760px 420px at 4% 8%, color-mix(in srgb, var(--color-accent-2) 10%, transparent), transparent 66%), var(--color-bg)">
-    <div class="max-w-container mx-auto px-[clamp(20px,4vw,56px)] py-[clamp(88px,10vw,148px)]">
-      <div class="font-heading text-[12px] tracking-[0.14em] uppercase text-accent-700 mb-4">Кейсы и клиенты</div>
-      <h1 class="text-[length:var(--fs-h1)] leading-[1.02] tracking-[-0.02em] m-0 mb-5 max-w-[20ch]">Как выглядит переход на обслуживание ОТК</h1>
-      <p class="text-[length:var(--fs-lead)] leading-[1.6] max-w-[62ch] text-text/[0.78] m-0">Часть клиентов работает с нами по NDA, поэтому кейсы опубликованы без названий компаний. Отраслевые детали и рекомендации предоставляем по запросу в рамках закупочных процедур.</p>
+  <!-- ═══ hero — a route sign, no photograph: the h1 is the LCP element ════ -->
+  <section class="mg-hero">
+    <div class="mg-wrap mg-hero-in">
+      <p class="mg-tab">{t('Кейсы и клиенты')}</p>
+      <h1 class="mg-display">{t('Как выглядит переход на обслуживание ОТК')}</h1>
+      <div class="mg-rule4" aria-hidden="true"></div>
+      <p class="mg-lead">{t('Часть клиентов работает с нами по NDA, поэтому кейсы опубликованы без названий компаний. Отраслевые детали и рекомендации предоставляем по запросу в рамках закупочных процедур.')}</p>
     </div>
   </section>
 
-  <!-- Кейсы -->
-  <section class="border-b border-divider">
-    <div class="max-w-container mx-auto px-[clamp(20px,4vw,56px)] py-[clamp(92px,11vw,160px)] flex flex-col gap-[clamp(28px,3vw,44px)]">
-      {cases.map((c) => (
-        <div class="blueprint p-[clamp(32px,3.2vw,46px)] grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-[clamp(28px,3vw,52px)]">
-          <div>
-            <span class="tag tag-outline">{c.tag}</span>
-            <h2 class="text-[clamp(24px,2.6vw,34px)] mt-4 mb-3">{c.title}</h2>
-            {c.paras.map((p, i) => (
-              <p class={`${i === c.paras.length - 1 ? 'm-0' : 'mb-2.5'} text-[15px] leading-[1.65] text-text/[0.78]`}><strong>{p.label}</strong> {p.text}</p>
-            ))}
-          </div>
-          <div class="grid grid-cols-[repeat(auto-fit,minmax(120px,1fr))] gap-px bg-bg border border-divider-strong content-start">
-            {c.stats.map((s) => (
-              <div class="bg-bg outline outline-1 outline-divider-strong p-5">
-                <div class="font-heading text-[32px] leading-none">{s.big}</div>
-                <div class="text-xs text-text/[0.72] mt-1.5">{s.small}</div>
-              </div>
-            ))}
-          </div>
+  <!-- ═══ 01 · the case register ═══════════════════════════════════════════
+       No kicker word exists in the source copy for this section, so its head
+       is the index plate alone. -->
+  <section class="mg-sec">
+    <div class="mg-wrap">
+      <div class="mg-head">
+        <div class="mg-strip">
+          <span class="mg-strip-n">01</span>
+          <span class="mg-strip-line" aria-hidden="true"></span>
         </div>
-      ))}
-    </div>
-  </section>
+      </div>
 
-  <!-- Фотобаннер -->
-  <section class="border-b border-divider">
-    <div class="max-w-container mx-auto px-[clamp(20px,4vw,56px)] pb-[clamp(28px,3.5vw,56px)]">
-      <div class="blueprint h-[clamp(220px,28vw,380px)]">
-        <Image src={img('/img/1615563164538-89e1da13fcc4.jpg')} alt="Водитель за рулём во время рабочей поездки" widths={[520,900,1320]} sizes="(min-width:1024px) 1100px, 100vw" loading="lazy" class="w-full h-full object-cover block" />
+      <div class="ky-board">
+        {cases.map((c) => (
+          <article class="ky-case">
+            <div class="ky-case-n">{c.n}</div>
+
+            <div class="ky-case-body">
+              <span class="mg-micro ky-tag">{c.tag}</span>
+              <h2 class="ky-case-t">{c.title}</h2>
+              <div class="ky-paras">
+                {c.paras.map((p) => (
+                  <p class="ky-p"><strong class="ky-lbl">{p.label}</strong> {p.text}</p>
+                ))}
+              </div>
+            </div>
+
+            <div class="ky-nums">
+              {c.stats.map((s) => (
+                <div class="ky-num">
+                  <div class="ky-num-n">{s.big}</div>
+                  <div class="ky-num-s">{s.small}</div>
+                </div>
+              ))}
+            </div>
+          </article>
+        ))}
       </div>
     </div>
   </section>
 
-  <!-- Отзывы клиентов -->
-  <section class="border-b border-divider" style="background:color-mix(in srgb, var(--color-accent) 6%, var(--color-bg))">
-    <div class="max-w-container mx-auto px-[clamp(20px,4vw,56px)] py-[clamp(92px,11vw,160px)]">
-      <h2 class="text-[length:var(--fs-h2)] tracking-[-0.015em] m-0 mb-7">Отзывы клиентов</h2>
-      <div class="grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-[clamp(16px,1.8vw,28px)]">
-        {testimonials.map((t) => (
-          <figure class="blueprint p-[clamp(30px,3vw,42px)] bg-bg m-0">
-            <blockquote class="m-0 font-heading text-[clamp(20px,2vw,26px)] leading-[1.25]">{t.quote}</blockquote>
-            <figcaption class="mt-[18px] text-sm text-text/[0.72]">{t.cite}</figcaption>
+  <!-- ═══ photo band — full-bleed punctuation between the register and the
+       testimonials board ═══════════════════════════════════════════════════ -->
+  <div class="ky-photo">
+    <Image
+      src={img('/img/1615563164538-89e1da13fcc4.jpg')}
+      alt="Водитель за рулём во время рабочей поездки"
+      widths={[640, 960, 1440, 1920]}
+      sizes="100vw"
+      loading="lazy"
+    />
+  </div>
+
+  <!-- ═══ 02 · Отзывы клиентов — an ink board ══════════════════════════════ -->
+  <section class="ky-quotes">
+    <div class="mg-wrap ky-quotes-in">
+      <div class="mg-head">
+        <div class="mg-strip ky-strip-ink">
+          <span class="mg-strip-n">02</span>
+          <span class="mg-strip-line" aria-hidden="true"></span>
+        </div>
+        <h2 class="mg-h2">{t('Отзывы клиентов')}</h2>
+      </div>
+
+      <div class="ky-quote-grid">
+        {testimonials.map((q) => (
+          <figure class="ky-quote">
+            <blockquote>{q.quote}</blockquote>
+            <figcaption class="ky-cite">{q.cite}</figcaption>
           </figure>
         ))}
       </div>
     </div>
   </section>
 
-  <!-- Отрасли и клиенты -->
-  <section class="border-b border-divider">
-    <div class="max-w-container mx-auto px-[clamp(20px,4vw,56px)] py-[clamp(80px,9vw,132px)]">
-      <div class="font-heading text-[12px] tracking-[0.14em] uppercase text-text/[0.72] mb-6">Отрасли и клиенты</div>
-      <div class="grid grid-cols-[repeat(auto-fit,minmax(230px,1fr))] gap-px bg-bg border border-divider-strong">
+  <!-- ═══ 03 · Отрасли и клиенты — pictogram matrix ════════════════════════ -->
+  <section class="mg-sec">
+    <div class="mg-wrap">
+      <SectionHead kicker="03 · Отрасли и клиенты" />
+
+      <div class="mg-matrix mg-matrix-3">
         {industries.map((ind) => (
-          <div class="bg-bg outline outline-1 outline-divider-strong p-[clamp(24px,2.6vw,34px)] flex flex-col gap-2">
-            <span class="font-heading text-[13px] text-accent">{ind.n}</span>
-            <span class="font-heading text-[clamp(20px,2vw,26px)] leading-[1.1] [overflow-wrap:anywhere] hyphens-auto">{ind.title}</span>
-            <span class="text-[13px] leading-[1.55] text-text/[0.72]">{ind.body}</span>
+          <div class="mg-cell">
+            <div class="mg-cell-head">
+              <span class="mg-cell-n">{ind.n}</span>
+              <svg class="mg-ic" viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="miter" aria-hidden="true" focusable="false">
+                <Fragment set:html={ico[ind.ic]} />
+              </svg>
+            </div>
+            <h3 class="mg-cell-t">{ind.title}</h3>
+            <p class="mg-cell-b">{ind.body}</p>
           </div>
         ))}
       </div>
-      <p class="mt-4 text-sm text-text/[0.72]">Услугами ОТК пользуются банки, государственные корпорации, акционерные общества, производственные и торговые компании.</p>
+
+      <p class="mg-body mg-mt">{t('Услугами ОТК пользуются банки, государственные корпорации, акционерные общества, производственные и торговые компании.')}</p>
     </div>
   </section>
 
-  <!-- CTA -->
-  <section class="bg-accent-900 text-[#f2f2f3]">
-    <div class="max-w-container mx-auto px-[clamp(20px,4vw,56px)] py-[clamp(92px,11vw,160px)] grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-[clamp(34px,3.8vw,68px)] items-center">
-      <h2 class="text-[length:var(--fs-h2)] tracking-[-0.015em] m-0 max-w-[20ch]">Запросите рекомендации и расчёт по вашей задаче</h2>
-      <div class="flex gap-3 flex-wrap">
-        <a class="btn btn-onlight min-h-[52px] px-[26px] tracking-[0.07em]" href="https://t.me/otktrans" target="_blank" rel="noopener">Telegram</a>
-        <a class="btn btn-ondark min-h-[52px] px-[26px] tracking-[0.07em]" href="tel:+74957874095">Позвонить</a>
+  <!-- ═══ CTA — the last full board ════════════════════════════════════════ -->
+  <section class="mg-cta">
+    <div class="mg-wrap mg-cta-in">
+      <div class="mg-cta-txt">
+        <h2 class="mg-h2">{t('Запросите рекомендации и расчёт по вашей задаче')}</h2>
+      </div>
+      <div class="mg-btnrow">
+        <a class="mg-btn mg-btn-onsig-fill" href="https://t.me/otktrans" target="_blank" rel="noopener">Telegram</a>
+        <a class="mg-btn mg-btn-onsig-line" href="tel:+74957874095">Позвонить</a>
       </div>
     </div>
   </section>
 </BaseLayout>
+
+<style>
+  /* ════════════════════════════════════════════════════════════════════════
+     LOCAL TO THIS PAGE — «Магистраль» vocabulary the shared sheet does not
+     carry yet. Nothing below invents a value: every colour, rule thickness
+     and rhythm step is a var() from src/styles/global.css. Each block names
+     what it should be promoted to when a second page needs it.
+     ════════════════════════════════════════════════════════════════════════ */
+
+  /* ── CASE REGISTER ──────────────────────────────────── → .mg-caseboard ────
+     The .mg-board idiom (3px caps, 1px seams, a strong left numeral column)
+     applied to long-form entries instead of to links: three cases, each an
+     <article> with its index, its prose and its metrics. Not cards — there is
+     no box around a case, only the rules above and below it. */
+  .ky-board {
+    margin-top: var(--mg-gap-block-sm);
+    border-top: var(--mg-rule-3) solid var(--mg-ink);
+    border-bottom: var(--mg-rule-3) solid var(--mg-ink);
+  }
+  .ky-case {
+    display: grid; grid-template-columns: minmax(0, 1fr);
+    column-gap: clamp(20px, 2.4vw, 40px); row-gap: clamp(22px, 2.6vw, 36px);
+    padding: clamp(28px, 3.2vw, 52px) 0;
+  }
+  .ky-case + .ky-case { border-top: var(--mg-rule-1) solid var(--mg-hair); }
+  .ky-case-n {
+    font-family: var(--mg-f-disp); font-weight: 700;
+    font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1;
+    font-size: var(--mg-fs-numeral); line-height: 0.94;
+    letter-spacing: -0.02em; color: var(--mg-ink);
+  }
+  .ky-case-body { min-width: 0; }
+  .ky-tag { display: block; color: var(--mg-ink-70); }
+  .ky-case-t {
+    font-family: var(--mg-f-disp); font-weight: 700;
+    font-size: clamp(22px, 2.4vw, 33px); line-height: 1.18; letter-spacing: -0.008em;
+    margin: 12px 0 clamp(14px, 1.6vw, 20px); max-width: 24ch;
+  }
+  .ky-paras { display: flex; flex-direction: column; gap: 10px; }
+  .ky-p { font-size: 15px; line-height: 1.65; color: var(--mg-ink-70); max-width: 64ch; }
+  .ky-lbl { font-family: var(--mg-f-disp); font-weight: 700; color: var(--mg-ink); }
+
+  /* the metrics ride beside the prose from 1080px up, under it below that */
+  @media (min-width: 700px) {
+    .ky-case { grid-template-columns: clamp(56px, 6vw, 108px) minmax(0, 1fr); }
+    .ky-case-n    { grid-column: 1; grid-row: 1; }
+    .ky-case-body { grid-column: 2; grid-row: 1; }
+    .ky-nums      { grid-column: 2; grid-row: 2; }
+  }
+  @media (min-width: 1080px) {
+    .ky-case { grid-template-columns: clamp(72px, 7vw, 116px) minmax(0, 1fr) minmax(250px, 30%); }
+    .ky-nums { grid-column: 3; grid-row: 1; }
+  }
+
+  /* ── METRICS ──────────────────────────────────────────── → .mg-metrics ────
+     The real payload of the page: a large tabular numeral under a 2px signal
+     rule, with its unit as a small ink-70 label. Same construction as .mg-bs
+     on a dark board, translated to paper. Sized so that the widest value in
+     the data («223-ФЗ») still fits its column at 1440px without breaking, and
+     break-word is there as insurance if the copy ever grows. */
+  .ky-nums {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(18px, 2vw, 28px) clamp(16px, 1.8vw, 26px);
+    align-content: start;
+  }
+  @media (max-width: 399px) { .ky-nums { grid-template-columns: minmax(0, 1fr); } }
+  .ky-num {
+    min-width: 0;
+    border-top: var(--mg-rule-2) solid var(--mg-sig);
+    padding-top: 12px;
+  }
+  .ky-num-n {
+    font-family: var(--mg-f-disp); font-weight: 700;
+    font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1;
+    font-size: clamp(28px, 2.9vw, 42px); line-height: 1.06;
+    letter-spacing: -0.012em; color: var(--mg-ink); overflow-wrap: break-word;
+  }
+  .ky-num-s { margin-top: 8px; font-size: 13px; line-height: 1.5; color: var(--mg-ink-70); }
+
+  /* ── FULL-BLEED PHOTO ─────────────────────────────────── → .mg-photoband ──
+     Same grade as .mg-band-img (grayscale .18 / contrast 1.04), so every
+     photograph on the site reads as one stock. A fixed height plus object-fit
+     means the band can never shift layout as the file arrives. */
+  .ky-photo { display: block; background: var(--mg-paper-2); }
+  .ky-photo img {
+    width: 100%; height: clamp(220px, 30vw, 420px);
+    object-fit: cover; display: block;
+    filter: grayscale(0.18) contrast(1.04);
+  }
+
+  /* ── SECTION HEAD ON AN INK BOARD ──────────────────── → .mg-strip-ink ────
+     The index strip flipped for a dark surface: the plate inverts and the
+     boundary becomes edge-ink (3.61:1 — it is the top edge of a surface),
+     while the inner line stays a decorative hair. */
+  /* written as .mg-strip.ky-strip-ink so it beats .mg-strip on specificity,
+     not merely on source order */
+  .mg-strip.ky-strip-ink { border-top-color: var(--mg-edge-ink); }
+  .ky-strip-ink .mg-strip-n { background: var(--mg-paper); color: var(--mg-ink); }
+  .ky-strip-ink .mg-strip-line { background: var(--mg-hair-ink); }
+
+  /* ── TESTIMONIALS BOARD ────────────────────────────────── → .mg-quotes ────
+     Two anonymised quotes on the one dark board of the page. Each is capped
+     by a 4px sig-lift rule (4.73:1 on ink — a non-text graphic that carries
+     the accent where --mg-sig itself would disappear), and its attribution is
+     set as the ruled caption .mg-figcap draws on paper, flipped for ink.
+     Contrast: paper on ink 13.66:1, on-ink-70 on ink 6.50:1. */
+  .ky-quotes { background: var(--mg-ink-deep); color: var(--mg-on-ink); }
+  .ky-quotes-in { padding-block: var(--mg-sec-ink); }
+  .ky-quotes .mg-h2 { color: var(--mg-on-ink); max-width: 20ch; }
+  .ky-quote-grid {
+    margin-top: var(--mg-gap-block);
+    display: grid; grid-template-columns: minmax(0, 1fr);
+    gap: clamp(32px, 3.6vw, 60px);
+  }
+  @media (min-width: 860px) { .ky-quote-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .ky-quote {
+    margin: 0; min-width: 0;
+    border-top: var(--mg-rule-4) solid var(--mg-sig-lift);
+    padding-top: clamp(18px, 2vw, 26px);
+  }
+  .ky-quote blockquote {
+    margin: 0; color: var(--mg-on-ink);
+    font-family: var(--mg-f-disp); font-weight: 700;
+    font-size: clamp(19px, 1.9vw, 26px); line-height: 1.32; letter-spacing: -0.005em;
+  }
+  .ky-cite {
+    margin-top: clamp(16px, 1.8vw, 22px);
+    font-size: 13.5px; line-height: 1.55; color: var(--mg-on-ink-70);
+    border-left: var(--mg-rule-3) solid var(--mg-sig-lift); padding-left: 12px;
+  }
+</style>

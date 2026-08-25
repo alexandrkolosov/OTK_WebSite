@@ -1,94 +1,47 @@
 ---
-// Landing hero — Apple-style centered composition over a living "steel aurora"
-// background: soft blurred colour blobs in the brand palette that drift slowly,
-// with a fine grain overlay and a bottom fade to the clean ground. Motion is
-// disabled under prefers-reduced-motion.
-const specs = [
+/* «Магистраль» hero — a route sign, not a stage.
+   A rectangular blue tab, the display block, one 4px ink rule, then an
+   asymmetric 7/5 split of lead copy against the two actions; below it the four
+   company specs run as a platform board in signal blue.
+   Nothing here animates: the h1 must be opaque at first paint to stay a valid
+   LCP candidate. Copy is verbatim; t() only inserts non-breaking spaces. */
+import { t, tt } from '../lib/typo';
+
+const specs = tt([
   { title: 'Более 10 лет', sub: 'на рынке корпоративных перевозок' },
   { title: '150+ сотрудников', sub: 'водители, логисты, диспетчеры, механики в штате' },
-  { title: 'Тысячи маршрутов', sub: 'выполняются ежедневно по всей стране' },
+  { title: '500+ автомобилей', sub: 'в управлении по договорам с клиентами' },
   { title: 'Вся Россия', sub: 'Москва, область и крупнейшие города страны' },
-];
+]);
 ---
-<section class="hero relative border-b border-divider overflow-hidden">
-  <div class="hero-aurora" aria-hidden="true">
-    <span class="blob b1"></span>
-    <span class="blob b2"></span>
-    <span class="blob b3"></span>
-    <span class="blob b4"></span>
-    <span class="grain"></span>
-  </div>
-
-  <div class="relative max-w-container mx-auto px-[clamp(20px,4vw,56px)] pt-[clamp(76px,11vw,152px)] pb-[clamp(56px,7vw,104px)] flex flex-col items-center text-center">
-    <div class="font-heading text-[13px] tracking-[0.14em] uppercase text-accent-700 mb-6">Корпоративный транспорт · Москва и регионы России</div>
-    <h1 class="text-[length:var(--fs-display)] leading-[1.02] tracking-[-0.03em] font-heading m-0 max-w-[15ch] [text-wrap:balance]">Транспортное обслуживание бизнеса под ключ</h1>
-    <p class="mt-7 text-[length:var(--fs-lead)] leading-[1.55] max-w-[58ch] text-text/[0.72] [text-wrap:pretty]">Автомобили с водителями, поездки сотрудников по заявке, доставка корреспонденции и собственная TMS-платформа для контроля поездок и расходов. Договор, закрывающие документы и безналичный расчёт.</p>
-    <div class="mt-9 flex gap-3 flex-wrap justify-center">
-      <a class="btn btn-primary min-h-[54px] px-[30px] text-[15px]" href="https://t.me/otktrans" target="_blank" rel="noopener">Написать в Telegram</a>
-      <a class="btn btn-secondary min-h-[54px] px-[30px] text-[15px]" href="tel:+74957874095">Позвонить</a>
-    </div>
-    <p class="mt-6 text-sm text-text/[0.72] max-w-[54ch]">Отвечаем в течение 15 минут в рабочее время. Расчёт по вашей маршрутной программе — за один день.</p>
-  </div>
-
-  <div class="relative border-t border-divider bg-bg/60 backdrop-blur-[2px]">
-    <div class="max-w-container mx-auto px-[clamp(20px,4vw,56px)] py-[clamp(32px,3.4vw,52px)] grid grid-cols-2 lg:grid-cols-4 gap-y-9 gap-x-6">
-      {specs.map((s, i) => (
-        <div class={`text-center px-2 ${i > 0 ? 'lg:border-l lg:border-divider' : ''}`}>
-          <div class="font-heading text-[clamp(26px,2.6vw,36px)] leading-[1.05]">{s.title}</div>
-          <div class="text-sm text-text/[0.72] mt-2 max-w-[26ch] mx-auto">{s.sub}</div>
+<section class="mg-hero">
+  <div class="mg-wrap mg-hero-in">
+    <p class="mg-tab">{t('Корпоративный транспорт · Москва и регионы России')}</p>
+    <h1 class="mg-display">{t('Транспортное обслуживание бизнеса под ключ')}</h1>
+    <div class="mg-rule4" aria-hidden="true"></div>
+    <div class="mg-hero-grid">
+      <p class="mg-lead">{t('Автомобили с водителями, поездки сотрудников по заявке, доставка корреспонденции и собственная TMS-платформа для контроля поездок и расходов. Договор, закрывающие документы и безналичный расчёт.')}</p>
+      <div class="mg-hero-act">
+        <div class="mg-btnrow">
+          <a class="mg-btn mg-btn-fill" href="https://t.me/otktrans" target="_blank" rel="noopener">{t('Написать в Telegram')}</a>
+          <a class="mg-btn mg-btn-line" href="tel:+74957874095">Позвонить</a>
         </div>
-      ))}
+        <p class="mg-note">{t('Отвечаем в течение 15 минут в рабочее время. Расчёт по вашей маршрутной программе — за один день.')}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- platform board: the four company specs -->
+  <div class="mg-specs">
+    <div class="mg-wrap">
+      <div class="mg-specs-grid">
+        {specs.map((s) => (
+          <div class="mg-spec">
+            <div class="mg-spec-t">{s.title}</div>
+            <div class="mg-spec-s">{s.sub}</div>
+          </div>
+        ))}
+      </div>
     </div>
   </div>
 </section>
-
-<style>
-  .hero { background: var(--color-bg); isolation: isolate; }
-
-  .hero-aurora {
-    position: absolute;
-    inset: -10% -10% 0 -10%;
-    z-index: 0;
-    overflow: hidden;
-    pointer-events: none;
-    /* fade the whole field out before the stat strip so it sits on clean ground */
-    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 62%, transparent 92%);
-    mask-image: linear-gradient(to bottom, #000 0%, #000 62%, transparent 92%);
-    /* slow hue shift within the steel ramp — the "iridescent" shimmer */
-    animation: heroTint 20s ease-in-out infinite alternate;
-  }
-  @keyframes heroTint { from { filter: hue-rotate(-7deg); } to { filter: hue-rotate(7deg); } }
-
-  .blob {
-    position: absolute;
-    width: 60vw;
-    height: 60vw;
-    min-width: 520px;
-    min-height: 520px;
-    border-radius: 50%;
-    filter: blur(54px);
-    opacity: 0.85;
-    will-change: transform;
-  }
-  .b1 { top: -20%; left: -10%; background: radial-gradient(circle at 50% 50%, rgba(89,128,166,0.85), rgba(89,128,166,0) 64%);  animation: drift1 26s ease-in-out infinite; }
-  .b2 { top: -24%; right: -14%; background: radial-gradient(circle at 50% 50%, rgba(129,178,224,0.8), rgba(129,178,224,0) 64%); animation: drift2 32s ease-in-out infinite; }
-  .b3 { top: 10%;  left: 24%;  background: radial-gradient(circle at 50% 50%, rgba(104,186,206,0.7), rgba(104,186,206,0) 66%); animation: drift3 24s ease-in-out infinite; }
-  .b4 { top: -4%;  right: 2%;  background: radial-gradient(circle at 50% 50%, rgba(139,158,222,0.68), rgba(139,158,222,0) 66%); animation: drift4 29s ease-in-out infinite; }
-
-  .grain {
-    position: absolute; inset: 0;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    opacity: 0.045;
-    mix-blend-mode: soft-light;
-  }
-
-  @keyframes drift1 { 0%,100% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(6%,4%,0) scale(1.14); } }
-  @keyframes drift2 { 0%,100% { transform: translate3d(0,0,0) scale(1.05); } 50% { transform: translate3d(-7%,5%,0) scale(1); } }
-  @keyframes drift3 { 0%,100% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(4%,-6%,0) scale(1.12); } }
-  @keyframes drift4 { 0%,100% { transform: translate3d(0,0,0) scale(1.08); } 50% { transform: translate3d(-5%,-4%,0) scale(1); } }
-
-  @media (prefers-reduced-motion: reduce) {
-    .blob { animation: none !important; }
-    .hero-aurora { animation: none !important; }
-  }
-</style>

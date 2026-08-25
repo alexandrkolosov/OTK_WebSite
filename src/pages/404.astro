@@ -1,13 +1,28 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
+/* 404 — «Магистраль».
+   The one page where the language gets to be witty, and the wit is structural
+   rather than written: not a single string on this page is new or reworded.
+   The page is a road sign that points nowhere — a poster-scale --mg-sig plate
+   carrying the route number 404 next to a «тупик» mark (origin station, route
+   line, crossbar), and under it the site's real sections as a departures
+   board. The joke is told entirely by the drawing.
 
-const links = [
-  { href: '/uslugi/', label: 'Услуги' },
-  { href: '/avtopark/', label: 'Автопарк' },
-  { href: '/keysy/', label: 'Кейсы' },
-  { href: '/blog/', label: 'Блог' },
-  { href: '/kontakty/', label: 'Контакты' },
-];
+   Two typographic liberties, both reversible:
+     · the five section links carry an index 01–05 — a real index into a real
+       list, set in the board's own numeral column;
+     · t() binds short prepositions and em-dashes with U+00A0.
+   Nothing animates. The SEO props (title/description/path/noindex) are
+   untouched. */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { t, tt } from '../lib/typo';
+
+const links = tt([
+  { n: '01', href: '/uslugi/', label: 'Услуги' },
+  { n: '02', href: '/avtopark/', label: 'Автопарк' },
+  { n: '03', href: '/keysy/', label: 'Кейсы' },
+  { n: '04', href: '/blog/', label: 'Блог' },
+  { n: '05', href: '/kontakty/', label: 'Контакты' },
+]);
 ---
 <BaseLayout
   title="Страница не найдена — ОТК"
@@ -15,20 +30,146 @@ const links = [
   path="/404/"
   noindex={true}
 >
-  <section class="border-b border-divider">
-    <div class="max-w-container mx-auto px-[clamp(20px,4vw,56px)] py-[clamp(72px,10vw,140px)] flex flex-col items-start gap-6">
-      <div class="font-heading text-[clamp(80px,16vw,180px)] leading-none text-accent-300">404</div>
-      <h1 class="text-[clamp(28px,3.4vw,46px)] tracking-[-0.015em] m-0 max-w-[20ch]">Страница не найдена</h1>
-      <p class="m-0 text-[17px] leading-[1.6] max-w-[52ch] text-text/[0.78]">Возможно, ссылка устарела или содержит опечатку. Вернитесь на главную или перейдите в один из разделов.</p>
-      <div class="flex gap-3 flex-wrap mt-2">
-        <a class="btn btn-primary min-h-[52px] px-[26px] tracking-[0.07em]" href="/">На главную</a>
-        <a class="btn btn-secondary min-h-[52px] px-[26px] tracking-[0.07em]" href="/kontakty/">Связаться с нами</a>
+  <section class="mg-sec e404">
+    <div class="mg-wrap">
+      <!-- the sign: route number 404, and the route it names -->
+      <div class="e404-plate">
+        <div class="e404-code">404</div>
+        <div class="e404-mark">
+          <svg
+            class="e404-dead"
+            viewBox="0 0 240 80"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="6"
+            stroke-linejoin="miter"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <circle cx="17" cy="40" r="11"></circle>
+            <path d="M31 40H225"></path>
+            <path d="M225 12V68"></path>
+          </svg>
+        </div>
       </div>
-      <nav class="flex gap-5 flex-wrap mt-4 pt-6 border-t border-divider w-full">
+
+      <h1 class="mg-display">{t('Страница не найдена')}</h1>
+      <div class="mg-rule4" aria-hidden="true"></div>
+
+      <div class="mg-hero-grid">
+        <p class="mg-lead">{t('Возможно, ссылка устарела или содержит опечатку. Вернитесь на главную или перейдите в один из разделов.')}</p>
+        <div class="mg-hero-act">
+          <div class="mg-btnrow">
+            <a class="mg-btn mg-btn-fill" href="/">{t('На главную')}</a>
+            <a class="mg-btn mg-btn-line" href="/kontakty/">{t('Связаться с нами')}</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- the departures board: where the site actually goes -->
+      <nav class="mg-board e404-board" aria-label="Разделы сайта">
         {links.map((l) => (
-          <a href={l.href} class="font-heading text-sm tracking-[0.06em] text-accent-700 no-underline hover:text-accent">{l.label}</a>
+          <a class="mg-row" href={l.href}>
+            <span class="mg-row-n">{l.n}</span>
+            <span class="mg-row-t">{l.label}</span>
+            <span class="mg-row-go" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="miter" focusable="false">
+                <path d="M4.4 12h14.4"></path>
+                <path d="m13.4 6.6 5.4 5.4-5.4 5.4"></path>
+              </svg>
+            </span>
+          </a>
         ))}
       </nav>
     </div>
   </section>
 </BaseLayout>
+
+<style>
+  /* ══ LOCAL TO /404 ═════════════════════════════════════════════════════════
+     Two things this page needs that the shared sheet does not have yet. Both
+     are named for promotion, and neither introduces a colour, a radius, a rule
+     width or a duration of its own — every value below is a «Магистраль»
+     token.
+
+     1 · .e404-plate  →  PROMOTE AS `.mg-plate`
+         The hero tab (--mg-sig, radius 0) grown to poster scale so it can
+         carry a route-number numeral and a pictogram instead of a 12px label.
+         Its internal divider is --mg-hair-sig — the same 1px seam the spec
+         board draws between its cells.
+     2 · .e404-board  →  PROMOTE AS `.mg-row-dest`, a modifier on .mg-row
+         A departures-board row that carries a destination and nothing else:
+         same numeral column, same 1px rule rhythm, same hover, half the
+         vertical padding, and the trailing marker kept on the row's own line
+         at every width instead of wrapping beneath it.
+
+     Contrast, measured against composited pixels — the plate is a flat
+     --mg-sig fill, so there is no range to worry about:
+       #FFF on --mg-sig ......... 7.83:1  the 404 numeral, the route drawing
+       --mg-hair-sig on --mg-sig  1.75:1  the plate's internal seam — a
+                                          decorative separator, duplicated by
+                                          the column gap, so 1.4.11 does not
+                                          apply to it (see the contrast table
+                                          in global.css)
+       --mg-sig on --mg-paper ... 6.87:1  the board's trailing arrow
+     ════════════════════════════════════════════════════════════════════════ */
+
+  .e404-plate {
+    background: var(--mg-sig);
+    border-radius: 0;
+    padding: clamp(26px, 3.2vw, 46px) clamp(22px, 2.8vw, 48px);
+    margin-bottom: clamp(30px, 3.6vw, 54px);
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(22px, 2.6vw, 44px);
+    align-items: center;
+  }
+  @media (min-width: 720px) {
+    .e404-plate { grid-template-columns: auto minmax(0, 1fr); }
+  }
+
+  .e404-code {
+    min-width: 0;
+    font-family: var(--mg-f-disp);
+    font-weight: 700;
+    font-size: clamp(72px, 13vw, 168px);
+    line-height: 0.92;
+    letter-spacing: -0.03em;
+    color: var(--mg-on-sig);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+  }
+
+  .e404-mark { min-width: 0; }
+  @media (min-width: 720px) {
+    .e404-mark {
+      border-left: var(--mg-rule-1) solid var(--mg-hair-sig);
+      padding-left: clamp(22px, 2.6vw, 44px);
+    }
+  }
+  .e404-dead {
+    display: block;
+    width: 100%;
+    max-width: 480px;
+    height: auto;
+    color: var(--mg-on-sig);
+  }
+
+  /* the board, in its destination-only variant */
+  .e404-board :global(.mg-row) {
+    grid-template-columns: clamp(46px, 7vw, 92px) minmax(0, 1fr) auto;
+    column-gap: clamp(14px, 2vw, 32px);
+    row-gap: 0;
+    align-items: center;
+    padding-block: clamp(16px, 1.9vw, 26px);
+  }
+  .e404-board :global(.mg-row-n) { font-size: clamp(22px, 2.2vw, 34px); line-height: 1; }
+  .e404-board :global(.mg-row-t) { font-size: clamp(18px, 1.7vw, 25px); max-width: none; }
+  .e404-board :global(.mg-row-go) {
+    grid-column: 3;
+    align-self: center;
+    display: inline-flex;
+    align-items: center;
+  }
+  .e404-board :global(.mg-row:hover .mg-row-go) { color: var(--mg-ink); }
+</style>

@@ -1,14 +1,31 @@
 ---
-// Section kicker ("01 · Услуги") + uppercase H2, the recurring section header.
+/* «Магистраль» section head — [NN] ──────────── LABEL, then the heading.
+   Every part carries information: the numeral is the section's real index, the
+   rule is the section boundary, the label is the section's word. The kicker is
+   still passed as one string ("01 · Услуги") so existing pages keep working;
+   it is split here so the numeral can run in the index plate and the word can
+   be set as a signage label. A kicker with no numeral ("Отрасли") simply
+   renders without the plate. */
+import { t } from '../lib/typo';
+
 interface Props {
   kicker: string;
-  title: string;
-  /** margin-bottom utility; defaults to the standard section-head gap. */
+  /** Omit on a section whose heading lives inside its own column. */
+  title?: string;
+  /** Optional extra margin utility on the head block. */
   mb?: string;
 }
-const { kicker, title, mb = 'mb-[clamp(40px,4.4vw,68px)]' } = Astro.props;
+const { kicker, title, mb } = Astro.props;
+
+const parts = kicker.match(/^\s*(\d{1,2})\s*[·.]\s*(.+?)\s*$/);
+const index = parts ? parts[1] : null;
+const label = parts ? parts[2] : kicker.trim();
 ---
-<div class={`flex items-baseline gap-5 flex-wrap ${mb}`}>
-  <span class="font-heading text-[12px] tracking-[0.14em] uppercase text-accent-700">{kicker}</span>
-  <h2 class="text-[length:var(--fs-h2)] tracking-[-0.015em] m-0">{title}</h2>
+<div class:list={['mg-head', mb]}>
+  <div class="mg-strip">
+    {index && <span class="mg-strip-n">{index}</span>}
+    <span class="mg-strip-line" aria-hidden="true"></span>
+    <span class="mg-micro mg-strip-l">{t(label)}</span>
+  </div>
+  {title && <h2 class="mg-h2">{t(title)}</h2>}
 </div>

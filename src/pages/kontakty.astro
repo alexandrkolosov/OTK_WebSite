@@ -1,28 +1,68 @@
 ---
+/* Контакты — «Магистраль».
+   A visual migration only. Every Russian string is byte-identical to the
+   previous version apart from the U+00A0 that t()/tt() insert; the BaseLayout
+   props (title, description, path, active, jsonLd) and the whole form contract
+   — element ids, field names, `required`/`aria-required`, the honeypot, the
+   role="alert" error node, the .hidden/.flex classes the script toggles and
+   the POST to /api/contact/ — are untouched.
+
+   How the language is applied here:
+     · the hero is a route sign: blue tab, display block, one 4px ink rule,
+       then the asymmetric 7/5 split — the lead and the two instant channels on
+       the left, the request form pinned to the right where it stays above the
+       fold. Nothing animates.
+     · the three contact channels run as a platform board in signal blue: a
+       signage label, a hand-drawn pictogram at the site's stroke weight, and
+       the value at display weight. Phone and mail are links, so on blue they
+       take white type over an --mg-edge-sig underline rather than the paper
+       link colour, which would vanish.
+     · «Вопросы и ответы» is the ruled register, indexed 01–08 — a real index
+       into a real list.
+     · «Реквизиты» is a two-column register with 3px ink caps, the label column
+       set as row headers (<th scope="row">) so the table is navigable, and the
+       ИНН / ОГРН set in tabular PT Sans like a registration plate.
+   Where a section's only heading is its own word, that word runs as the
+   strip's signage label and stays marked up as the <h2>: the outline is
+   unchanged, the type is.
+   Local CSS lives in the <style> block at the bottom; everything there is
+   annotated with the .mg-* name it should be promoted to. */
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { t, tt } from '../lib/typo';
 
-const gridBg =
-  'background:radial-gradient(1100px 520px at 88% -12%, color-mix(in srgb, var(--color-accent) 16%, transparent), transparent 68%), radial-gradient(760px 420px at 4% 8%, color-mix(in srgb, var(--color-accent-2) 10%, transparent), transparent 66%), var(--color-bg)';
-
-const faqLeft = [
+const faqLeft = tt([
   { q: 'Каким автопарком вы располагаете?', a: 'В автопарке представлены лучшие мировые бренды: от представительского класса Hongqi, Zeekr и Mercedes до Lada, Chery, Geely, Volkswagen, Toyota и Hyundai, а также минивэны и микроавтобусы. Возраст автомобилей на линии — до 5 лет, парк расширяем под требования клиента.' },
   { q: 'Как заключается договор?', a: 'По итогам переговоров или по результатам конкурса и аукциона. Собственная юридическая служба готовит договор в кратчайшие сроки, после подписания мы приступаем к обслуживанию.' },
   { q: 'Возможен ли долгосрочный договор?', a: 'Да, на любой срок обслуживания — 12, 24, 36 месяцев и более, с фиксацией ставки на период договора.' },
   { q: 'Как организована работа закреплённого водителя?', a: 'Автомобиль с водителем предоставляется на условиях договора: время и адрес подачи, продолжительность обслуживания. Операционный блок строит логистику и сопровождает ежедневные процессы — перевозку сотрудников и корреспонденции.' },
-];
-const faqRight = [
+]);
+const faqRight = tt([
   { q: 'Проходят ли водители медосмотр, а автомобили — санобработку?', a: 'Да. Водители проходят предрейсовые и послерейсовые осмотры и регулярное медицинское освидетельствование. Автомобили проходят плановое ТО, ежедневную уборку и санитарную обработку салона.' },
   { q: 'Кто пользуется вашими услугами?', a: 'Банки, государственные корпорации, акционерные общества, производственные и торговые компании, а также средний бизнес.' },
   { q: 'Какие есть варианты оплаты?', a: 'Все расчёты — безналичные, по договору с юридическим лицом. Ежемесячно предоставляем акт, счёт-фактуру и детализированный отчёт по поездкам.' },
   { q: 'Где осуществляются транспортные услуги?', a: 'В Москве и Московской области, а также в других крупных городах России. Для компаний с филиалами оформляем единый договор на все города присутствия.' },
-];
+]);
 
-const requisites = [
+const requisites = tt([
   ['Наименование', 'ООО «ОТК»'],
   ['Юридический адрес', '105005, г. Москва, наб. Академика Туполева, д. 15 к. 22, помещ. 1н'],
   ['ИНН', '7704855189'],
   ['ОГРН', '1147746052255'],
-];
+]);
+
+/* a value that is nothing but digits is a registration number, and gets the
+   tabular PT Sans treatment; an address is not */
+const isCode = (v: string) => /^\d+$/.test(v);
+
+const nn = (i: number) => String(i + 1).padStart(2, '0');
+
+/* pictograms, drawn on a 24×24 grid, uniform 1.7 stroke, miter joins — the
+   same set and the same weight as the homepage matrices */
+const ico: Record<string, string> = {
+  tel: '<path d="M3.6 6.2 6.6 3.4l3.6 4.2-2.2 2.2a14 14 0 0 0 6.2 6.2l2.2-2.2 4.2 3.6-3 2.8A17.6 17.6 0 0 1 3.6 6.2Z"/>',
+  mail: '<path d="M2.8 5.4h18.4v13.2H2.8z"/><path d="m3.4 6.2 8.6 6.2 8.6-6.2"/>',
+  pin: '<path d="M12 21.4S5.2 14.9 5.2 10.6a6.8 6.8 0 1 1 13.6 0c0 4.3-6.8 10.8-6.8 10.8Z"/><circle cx="12" cy="10.4" r="2.6"/>',
+};
 
 const jsonLd = JSON.stringify({
   '@context': 'https://schema.org',
@@ -44,109 +84,361 @@ const jsonLd = JSON.stringify({
   active="contacts"
   jsonLd={jsonLd}
 >
-  <!-- Hero + form -->
-  <section class="border-b border-divider" style={gridBg}>
-    <div class="max-w-container mx-auto px-[clamp(16px,3vw,40px)] pt-[clamp(40px,5vw,80px)] pb-[clamp(44px,5vw,72px)] grid grid-cols-[repeat(auto-fit,minmax(320px,1fr))] gap-[clamp(28px,3.5vw,56px)] items-start">
-      <div>
-        <div class="font-heading text-[12px] tracking-[0.14em] uppercase text-accent-700 mb-4">Контакты</div>
-        <h1 class="text-[length:var(--fs-h1)] leading-[1.03] tracking-[-0.02em] m-0 mb-5 max-w-[16ch]">Расскажите задачу — вернёмся с расчётом</h1>
-        <p class="text-[17px] leading-[1.6] max-w-[50ch] text-text/[0.78] m-0 mb-7">Быстрее всего — написать в мессенджер: отвечаем в течение 15 минут в рабочее время. Расчёт по маршрутной программе готовим за один рабочий день.</p>
-        <div class="flex gap-3 flex-wrap mb-8">
-          <a class="btn btn-primary min-h-[52px] px-[26px] tracking-[0.07em]" href="https://t.me/otktrans" target="_blank" rel="noopener">Telegram</a>
-          <a class="btn btn-secondary min-h-[52px] px-[26px] tracking-[0.07em]" href="tel:+74957874095">Позвонить</a>
-        </div>
-        <div class="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-6 border-t border-divider pt-6">
-          <div>
-            <div class="text-[12px] tracking-[0.1em] uppercase text-text/[0.72] mb-1.5">Телефон</div>
-            <a href="tel:+74957874095" class="font-heading text-[24px] text-text no-underline">+7 (495) 787-40-95</a>
-            <div class="text-[13px] text-text/[0.72] mt-1">Пн–Пт 9:00–19:00, диспетчерская 24/7</div>
-          </div>
-          <div>
-            <div class="text-[12px] tracking-[0.1em] uppercase text-text/[0.72] mb-1.5">Почта</div>
-            <a href="mailto:info@otktrans.ru" class="font-heading text-[24px] text-text no-underline">info@otktrans.ru</a>
-            <div class="text-[13px] text-text/[0.72] mt-1">Заявки, документы, тендерная документация</div>
-          </div>
-          <div>
-            <div class="text-[12px] tracking-[0.1em] uppercase text-text/[0.72] mb-1.5">Офис</div>
-            <div class="text-[15px] leading-[1.6]">105005, Москва,<br>наб. Академика Туполева,<br>д. 15 к. 22, помещ. 1н</div>
-          </div>
-        </div>
-      </div>
+  <!-- ═══ hero + the request form ══════════════════════════════════════════ -->
+  <section class="mg-hero">
+    <div class="mg-wrap mg-hero-in">
+      <p class="mg-tab">{t('Контакты')}</p>
+      <h1 class="mg-display">{t('Расскажите задачу — вернёмся с расчётом')}</h1>
+      <div class="mg-rule4" aria-hidden="true"></div>
 
-      <div class="blueprint p-[clamp(22px,2.4vw,34px)] bg-bg">
-        <!-- Form state -->
-        <div id="lead-form-wrap">
-          <h2 class="text-[26px] m-0 mb-1.5">Заявка на расчёт</h2>
-          <p class="text-sm text-text/[0.72] m-0 mb-5">Заполните форму — менеджер свяжется с вами в ближайшее время. Обязательны имя и хотя бы один способ связи — телефон или почта.</p>
-          <form id="lead-form" class="flex flex-col gap-3.5" novalidate>
-            <div class="field"><label for="f-name">Имя и фамилия <span class="text-accent-700" aria-hidden="true">*</span></label><input class="input" id="f-name" name="name" type="text" required aria-required="true" placeholder="Иван Иванов" /></div>
-            <div class="field"><label for="f-company">Компания</label><input class="input" id="f-company" name="company" type="text" placeholder="ООО «Компания»" /></div>
-            <div class="field"><label for="f-phone">Телефон</label><input class="input" id="f-phone" name="phone" type="tel" placeholder="+7 (___) ___-__-__" /></div>
-            <div class="field"><label for="f-email">Электронная почта</label><input class="input" id="f-email" name="email" type="email" placeholder="name@company.ru" /></div>
-            <div class="field"><label for="f-task">Задача</label><textarea class="input" id="f-task" name="task" placeholder="Например: 5 автомобилей бизнес-класса с водителями, будни 9:00–19:00, офис в центре Москвы"></textarea></div>
-            <!-- honeypot: hidden from users, bots fill it -->
-            <div aria-hidden="true" class="absolute -left-[9999px] w-px h-px overflow-hidden">
-              <label for="f-website">Не заполняйте это поле</label>
-              <input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off" />
-            </div>
-            <p id="lead-error" class="hidden m-0 text-[13px] leading-[1.5] text-danger" role="alert"></p>
-            <button id="lead-submit" class="btn btn-primary min-h-[52px] tracking-[0.07em]" type="submit">Отправить заявку</button>
-            <p class="m-0 text-xs leading-[1.5] text-text/[0.72]">Нажимая кнопку, вы соглашаетесь с <a href="/politika-konfidencialnosti/" class="text-accent-700">политикой обработки персональных данных</a>.</p>
-          </form>
-        </div>
-        <!-- Sent state -->
-        <div id="lead-sent" class="hidden flex-col gap-3.5 min-h-[320px] justify-center">
-          <h2 class="text-[28px] m-0">Заявка отправлена</h2>
-          <p class="m-0 text-[15px] leading-[1.65] text-text/[0.75]">Мы получили ваш запрос и свяжемся в ближайшее время. Если вопрос срочный — напишите нам в Telegram, отвечаем быстрее.</p>
-          <div class="flex gap-3 flex-wrap">
-            <a class="btn btn-primary min-h-[48px] tracking-[0.06em]" href="https://t.me/otktrans" target="_blank" rel="noopener">Telegram</a>
-            <button id="lead-reset" class="btn btn-secondary min-h-[48px] tracking-[0.06em]" type="button">Новая заявка</button>
+      <div class="mg-hero-grid">
+        <div class="ok-hero-l">
+          <p class="mg-lead">{t('Быстрее всего — написать в мессенджер: отвечаем в течение 15 минут в рабочее время. Расчёт по маршрутной программе готовим за один рабочий день.')}</p>
+          <div class="mg-btnrow">
+            <a class="mg-btn mg-btn-fill" href="https://t.me/otktrans" target="_blank" rel="noopener">Telegram</a>
+            <a class="mg-btn mg-btn-line" href="tel:+74957874095">Позвонить</a>
           </div>
         </div>
-      </div>
-    </div>
-  </section>
 
-  <!-- FAQ -->
-  <section id="faq" class="border-b border-divider">
-    <div class="max-w-container mx-auto px-[clamp(16px,3vw,40px)] py-[clamp(60px,7vw,110px)]">
-      <h2 class="text-[length:var(--fs-h2)] tracking-[-0.015em] m-0 mb-7">Вопросы и ответы</h2>
-      <div class="grid grid-cols-[repeat(auto-fit,minmax(320px,1fr))] gap-[clamp(20px,2.4vw,40px)]">
-        {[faqLeft, faqRight].map((col) => (
-          <div class="flex flex-col gap-6">
-            {col.map((item) => (
-              <div class="border-t border-divider pt-4">
-                <h3 class="text-[20px] m-0 mb-2">{item.q}</h3>
-                <p class="m-0 text-[15px] leading-[1.65] text-text/[0.78]">{item.a}</p>
+        <div class="ok-form">
+          <!-- Form state -->
+          <div id="lead-form-wrap">
+            <h2 class="ok-form-h">{t('Заявка на расчёт')}</h2>
+            <p class="ok-form-p">{t('Заполните форму — менеджер свяжется с вами в ближайшее время. Обязательны имя и хотя бы один способ связи — телефон или почта.')}</p>
+            <form id="lead-form" class="ok-fields" novalidate>
+              <div class="ok-field">
+                <label for="f-name">Имя и фамилия <span class="ok-req" aria-hidden="true">*</span></label>
+                <input class="ok-input" id="f-name" name="name" type="text" required aria-required="true" placeholder="Иван Иванов" />
               </div>
-            ))}
+              <div class="ok-field">
+                <label for="f-company">Компания</label>
+                <input class="ok-input" id="f-company" name="company" type="text" placeholder="ООО «Компания»" />
+              </div>
+              <div class="ok-field">
+                <label for="f-phone">Телефон</label>
+                <input class="ok-input" id="f-phone" name="phone" type="tel" placeholder="+7 (___) ___-__-__" />
+              </div>
+              <div class="ok-field">
+                <label for="f-email">Электронная почта</label>
+                <input class="ok-input" id="f-email" name="email" type="email" placeholder="name@company.ru" />
+              </div>
+              <div class="ok-field">
+                <label for="f-task">Задача</label>
+                <textarea class="ok-input" id="f-task" name="task" placeholder="Например: 5 автомобилей бизнес-класса с водителями, будни 9:00–19:00, офис в центре Москвы"></textarea>
+              </div>
+              <!-- honeypot: hidden from users, bots fill it -->
+              <div aria-hidden="true" class="absolute -left-[9999px] w-px h-px overflow-hidden">
+                <label for="f-website">Не заполняйте это поле</label>
+                <input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+              </div>
+              <p id="lead-error" class="hidden ok-err" role="alert"></p>
+              <button id="lead-submit" class="mg-btn mg-btn-fill ok-submit" type="submit">Отправить заявку</button>
+              <p class="ok-consent">Нажимая кнопку, вы соглашаетесь с <a href="/politika-konfidencialnosti/">политикой обработки персональных данных</a>.</p>
+            </form>
           </div>
-        ))}
+
+          <!-- Sent state. `flex` is present from the start ON PURPOSE: the
+               script toggles it, and Tailwind only emits a utility it has seen
+               in the source, so with every other `flex` on this page now gone
+               the sent state would have had nothing to switch to. Tailwind
+               emits `.hidden` after `.flex`, so while `hidden` is on the
+               element display:none still wins. -->
+          <div id="lead-sent" class="hidden flex flex-col gap-3.5 min-h-[320px] justify-center">
+            <h2 class="ok-form-h">{t('Заявка отправлена')}</h2>
+            <p class="ok-sent-p">{t('Мы получили ваш запрос и свяжемся в ближайшее время. Если вопрос срочный — напишите нам в Telegram, отвечаем быстрее.')}</p>
+            <div class="mg-btnrow">
+              <a class="mg-btn mg-btn-fill" href="https://t.me/otktrans" target="_blank" rel="noopener">Telegram</a>
+              <button id="lead-reset" class="mg-btn mg-btn-line" type="button">{t('Новая заявка')}</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- platform board: the three contact channels -->
+    <div class="mg-specs ok-contacts">
+      <div class="mg-wrap">
+        <div class="mg-specs-grid">
+          <div class="mg-spec">
+            <div class="ok-ch-head">
+              <span class="mg-micro ok-ch-k">{t('Телефон')}</span>
+              <svg class="ok-ic" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="miter" aria-hidden="true" focusable="false"><Fragment set:html={ico.tel} /></svg>
+            </div>
+            <a class="ok-ch-v" href="tel:+74957874095">+7 (495) 787-40-95</a>
+            <div class="mg-spec-s">{t('Пн–Пт 9:00–19:00, диспетчерская 24/7')}</div>
+          </div>
+
+          <div class="mg-spec">
+            <div class="ok-ch-head">
+              <span class="mg-micro ok-ch-k">{t('Почта')}</span>
+              <svg class="ok-ic" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="miter" aria-hidden="true" focusable="false"><Fragment set:html={ico.mail} /></svg>
+            </div>
+            <a class="ok-ch-v" href="mailto:info@otktrans.ru">info@otktrans.ru</a>
+            <div class="mg-spec-s">{t('Заявки, документы, тендерная документация')}</div>
+          </div>
+
+          <div class="mg-spec">
+            <div class="ok-ch-head">
+              <span class="mg-micro ok-ch-k">{t('Офис')}</span>
+              <svg class="ok-ic" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="miter" aria-hidden="true" focusable="false"><Fragment set:html={ico.pin} /></svg>
+            </div>
+            <div class="ok-ch-addr">105005, Москва,<br />наб. Академика Туполева,<br />д. 15 к. 22, помещ. 1н</div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- Requisites + privacy -->
-  <section id="privacy" class="border-b border-divider" style="background:color-mix(in srgb, var(--color-accent) 6%, var(--color-bg))">
-    <div class="max-w-container mx-auto px-[clamp(16px,3vw,40px)] py-[clamp(40px,5vw,72px)] grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-[clamp(24px,3vw,48px)]">
-      <div>
-        <h2 class="text-[clamp(22px,2.4vw,32px)] m-0 mb-3">Реквизиты</h2>
-        <div class="overflow-x-auto"><table class="table min-w-[440px]">
-          <tbody>
-            {requisites.map(([k, v]) => (
-              <tr><td class="text-text/[0.72]">{k}</td><td>{v}</td></tr>
-            ))}
-          </tbody>
-        </table></div>
+  <!-- ═══ 01 · Вопросы и ответы — a numbered, ruled register ════════════════ -->
+  <section id="faq" class="mg-sec">
+    <div class="mg-wrap">
+      <div class="mg-strip">
+        <span class="mg-strip-n">01</span>
+        <span class="mg-strip-line" aria-hidden="true"></span>
+        <h2 class="mg-micro mg-strip-l">{t('Вопросы и ответы')}</h2>
       </div>
-      <div>
-        <h2 class="text-[clamp(22px,2.4vw,32px)] m-0 mb-3">Обработка персональных данных</h2>
-        <p class="text-[15px] leading-[1.65] text-text/[0.78]">Данные из формы используются только для связи по вашему запросу: подготовки расчёта и коммерческого предложения. Мы не передаём их третьим лицам и не используем для рассылок без согласия.</p>
-        <p class="text-[15px] leading-[1.65] text-text/[0.78]">Чтобы отозвать согласие или удалить данные, напишите на <a href="mailto:info@otktrans.ru" class="text-accent-700">info@otktrans.ru</a>. Полный текст политики публикуется отдельным документом.</p>
+
+      <div class="mg-reg ok-flush">
+        <div class="mg-reg-col">
+          {faqLeft.map((item, i) => (
+            <div class="mg-reg-item">
+              <span class="mg-reg-n">{nn(i)}</span>
+              <div class="mg-reg-body">
+                <h3 class="mg-reg-q">{item.q}</h3>
+                <p class="mg-reg-a">{item.a}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+        <div class="mg-reg-col">
+          {faqRight.map((item, i) => (
+            <div class="mg-reg-item">
+              <span class="mg-reg-n">{nn(i + 4)}</span>
+              <div class="mg-reg-body">
+                <h3 class="mg-reg-q">{item.q}</h3>
+                <p class="mg-reg-a">{item.a}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 02 · Реквизиты + обработка персональных данных ════════════════════ -->
+  <section id="privacy" class="mg-sec">
+    <div class="mg-wrap">
+      <div class="mg-strip">
+        <span class="mg-strip-n">02</span>
+        <span class="mg-strip-line" aria-hidden="true"></span>
+        <h2 class="mg-micro mg-strip-l">{t('Реквизиты')}</h2>
+      </div>
+
+      <div class="mg-split">
+        <div class="ok-reqs">
+          <table class="mg-table">
+            <tbody>
+              {requisites.map(([k, v]) => (
+                <tr>
+                  <th scope="row">{k}</th>
+                  <td class:list={[isCode(v) && 'mg-num']}>{v}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="mg-split-txt">
+          <h2 class="mg-h3">{t('Обработка персональных данных')}</h2>
+          <p class="mg-body ok-p">{t('Данные из формы используются только для связи по вашему запросу: подготовки расчёта и коммерческого предложения. Мы не передаём их третьим лицам и не используем для рассылок без согласия.')}</p>
+          <p class="mg-body ok-p">Чтобы отозвать согласие или удалить данные, напишите на <a href="mailto:info@otktrans.ru">info@otktrans.ru</a>. Полный текст политики публикуется отдельным документом.</p>
+        </div>
       </div>
     </div>
   </section>
 </BaseLayout>
+
+<style>
+  /* ── LOCAL COMPONENTS ────────────────────────────────────────────────────
+     Nothing below invents a colour, a radius or a rule thickness: every value
+     is a «Магистраль» token. Each block names the .mg-* class it should be
+     promoted to once more than one page needs it. */
+
+  /* PROMOTE AS: `.mg-strip h2 { margin: 0 }` in the section-head block — see
+     the same note in o-kompanii.astro. */
+  .mg-strip h2 { margin: 0; }
+
+  /* PROMOTE AS: `.mg-flush { margin-top: 0 }` — a promoted block sitting under
+     a head that is only the index strip, where --mg-gap-head is already the
+     whole gap (see the .mg-head note in global.css). Written against the
+     promoted class too, so the two rules cannot tie on specificity. */
+  .mg-reg.ok-flush { margin-top: 0; }
+
+  /* the hero's 7-column side: the lead and the two instant channels. .mg-hero-act
+     is the same stack, but it is named for the column that holds only actions,
+     and this one leads with copy. */
+  .ok-hero-l {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: clamp(20px, 2.2vw, 28px);
+  }
+
+  /* ── THE FORM ──────────────────────────────────────────────────────────────
+     PROMOTE AS: `.mg-form`, `.mg-field`, `.mg-input`, `.mg-err`. The .field /
+     .input primitives in global.css are the TRANSITIONAL layer, which nothing
+     new is supposed to build on, so the «Магистраль» form is stated here.
+     Radius: --mg-r-ctl on the fields and the submit (they are controls), 0 on
+     the card (it is structure). Contrast: ink on paper-2 13.39:1 · the field's
+     1px ink-70 boundary on paper-2 6.59:1 · the card's 1px hair boundary on
+     paper 3.18:1 · the label's ink-70 on paper 7.23:1 · danger on paper
+     5.36:1 · sig fill on paper 6.87:1. */
+  .ok-form {
+    min-width: 0;
+    background: var(--mg-paper);
+    border: var(--mg-rule-1) solid var(--mg-hair);
+    border-top: var(--mg-rule-3) solid var(--mg-sig);
+    border-radius: 0;
+    padding: clamp(22px, 2.6vw, 34px);
+  }
+  .ok-form-h {
+    font-family: var(--mg-f-disp);
+    font-weight: 700;
+    font-size: clamp(22px, 2vw, 27px);
+    line-height: 1.2;
+    letter-spacing: -0.005em;
+    margin: 0;
+  }
+  .ok-form-p {
+    margin: 10px 0 clamp(20px, 2.2vw, 26px);
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: var(--mg-ink-70);
+  }
+  .ok-sent-p { font-size: 15px; line-height: 1.65; color: var(--mg-ink-70); }
+
+  .ok-fields { display: flex; flex-direction: column; gap: 14px; }
+  .ok-field { display: flex; flex-direction: column; gap: 7px; }
+  .ok-field label {
+    font-family: var(--mg-f-text);
+    font-weight: 600;
+    font-size: var(--mg-fs-micro);
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    line-height: 1.4;
+    color: var(--mg-ink-70);
+  }
+  .ok-req { color: var(--mg-sig); }
+  .ok-input {
+    width: 100%;
+    min-height: 52px;
+    padding: 13px 14px;
+    font-family: var(--mg-f-text);
+    /* 16px, not 15: anything smaller makes iOS Safari zoom the page on focus */
+    font-size: 16px;
+    line-height: 1.45;
+    color: var(--mg-ink);
+    caret-color: var(--mg-sig);
+    background: var(--mg-paper-2);
+    border: var(--mg-rule-1) solid var(--mg-ink-70);
+    border-radius: var(--mg-r-ctl);
+    transition: border-color var(--mg-t);
+  }
+  .ok-input::placeholder { color: var(--mg-ink-70); opacity: 1; }
+  .ok-input:hover { border-color: var(--mg-ink); }
+  /* the 3px sig ring comes from the base :focus-visible rule; the border move
+     is the second, redundant signal */
+  .ok-input:focus-visible { border-color: var(--mg-sig); }
+  textarea.ok-input { min-height: 104px; resize: vertical; }
+
+  /* no `display` here: the script toggles Tailwind's .hidden on this node */
+  .ok-err {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--color-danger);
+  }
+  /* PROMOTE AS: part of `.mg-btn`. The system sheet only ever puts .mg-btn on
+     an <a>, so it carries no pointer cursor and no disabled state; this page is
+     the first to put it on a <button>, and the submit really does get disabled
+     while the request is in flight. */
+  button.mg-btn { cursor: pointer; }
+  button.mg-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .ok-submit { width: 100%; }
+  .ok-consent {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--mg-ink-70);
+  }
+  .ok-consent a { color: var(--mg-sig); text-decoration: underline; }
+
+  /* ── THE CONTACT BOARD ─────────────────────────────────────────────────────
+     PROMOTE AS: `.mg-specs-3` (a three-cell platform board) and `.mg-spec-link`
+     (a spec cell whose value is a link).
+     Contrast on --mg-sig: white 7.83:1 · on-sig-70 5.83:1 (labels, subs and the
+     pictograms, which carry meaning and so must clear 3:1) · the value's
+     --mg-edge-sig underline 4.25:1. */
+  @media (min-width: 1000px) {
+    .ok-contacts .mg-specs-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  .ok-ch-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .ok-ch-k { color: var(--mg-on-sig-70); }
+  .ok-ic { color: var(--mg-on-sig-70); display: block; flex: none; }
+  .ok-ch-v {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-family: var(--mg-f-disp);
+    font-weight: 700;
+    font-size: clamp(21px, 2vw, 29px);
+    line-height: 1.16;
+    letter-spacing: -0.005em;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+    color: var(--mg-on-sig);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    border-bottom: var(--mg-rule-2) solid var(--mg-edge-sig);
+    transition: color var(--mg-t), border-color var(--mg-t);
+  }
+  .ok-ch-v:hover { color: var(--mg-on-sig-70); border-bottom-color: var(--mg-on-sig-70); }
+  .ok-ch-addr {
+    padding-block: 8px;
+    font-size: 15.5px;
+    line-height: 1.6;
+    color: var(--mg-on-sig);
+  }
+
+  /* ── THE REQUISITES REGISTER ───────────────────────────────────────────────
+     PROMOTE AS: `.mg-reg-table` — a label/value table capped top and bottom
+     like the departures board, with the label column as row headers. .mg-table
+     already sets the label type (11px uppercase ink-70, 7.23:1); all this adds
+     is the caps, flush outer edges and a column split that survives 360px. */
+  .ok-reqs {
+    min-width: 0;
+    border-top: var(--mg-rule-3) solid var(--mg-ink);
+    border-bottom: var(--mg-rule-3) solid var(--mg-ink);
+  }
+  .ok-reqs .mg-table th {
+    width: 40%;
+    padding: 15px 16px 15px 0;
+    vertical-align: top;
+    white-space: normal;   /* «Юридический адрес» has to be allowed to wrap */
+  }
+  .ok-reqs .mg-table td { padding: 15px 0; }
+  .ok-reqs .mg-table td.mg-num { font-size: 16px; letter-spacing: 0.04em; }
+
+  .mg-body.ok-p { max-width: 54ch; }
+  .ok-p a { color: var(--mg-sig); text-decoration: underline; }
+</style>
 
 <script>
   const form = document.getElementById('lead-form') as HTMLFormElement | null;

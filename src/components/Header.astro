@@ -1,5 +1,12 @@
 ---
+/* «Магистраль» header — a dark, translucent signage bar with a blue cap.
+   The bar itself is styled by .mg-header in src/styles/global.css; the alpha of
+   its background is set by the contrast floor, not by taste (see the one
+   contrast table there). Below 1024px the nav collapses into an animated panel
+   and the bar keeps a single one-tap call button, so a phone user never has to
+   open the menu to reach the dispatcher. */
 import Logo from './Logo.astro';
+import { t } from '../lib/typo';
 
 interface Props {
   active?: 'services' | 'fleet' | 'cases' | 'about' | 'blog' | 'contacts' | 'home';
@@ -14,98 +21,102 @@ const links = [
   { href: '/blog/', label: 'Блог', key: 'blog' },
   { href: '/kontakty/', label: 'Контакты', key: 'contacts' },
 ];
+
+const PHONE = '+7 (495) 787-40-95';
+const PHONE_HREF = 'tel:+74957874095';
+const TELEGRAM = 'https://t.me/otktrans';
 ---
-<header class="sticky top-0 z-[60] bg-bg/90 backdrop-blur-[10px] border-b border-divider">
-  <div class="max-w-container mx-auto px-[clamp(16px,4vw,56px)] py-3 lg:py-4 min-h-[58px] lg:min-h-[82px] flex items-center gap-[clamp(14px,2.4vw,34px)]">
-    <a href="/" aria-label="ОТК — на главную" class="flex items-center leading-[0]">
+<header class="mg-header">
+  <div class="mg-header-in">
+    <a href="/" aria-label="ОТК — на главную" class="mg-brand">
       <Logo variant="header" width={92} height={28} />
     </a>
 
-    <!-- Desktop nav (lg and up) -->
-    <div class="hidden lg:flex flex-1 items-center gap-[clamp(14px,2.4vw,34px)]">
-      <nav aria-label="Основная навигация" class="flex items-center gap-[clamp(12px,1.7vw,26px)] mr-auto">
+    <!-- desktop (≥1024px) -->
+    <div class="mg-header-act">
+      <nav aria-label="Основная навигация" class="mg-nav">
         {links.map((l) => (
-          <a
-            href={l.href}
-            aria-current={active === l.key ? 'page' : undefined}
-            class="font-heading font-semibold text-sm tracking-[0.07em] text-text no-underline transition-colors duration-150 hover:text-accent aria-[current=page]:text-accent"
-          >{l.label}</a>
+          <a href={l.href} aria-current={active === l.key ? 'page' : undefined}>{t(l.label)}</a>
         ))}
       </nav>
-      <a href="tel:+74957874095" class="font-heading font-semibold text-[17px] tracking-[0.02em] text-text no-underline whitespace-nowrap">+7 (495) 787-40-95</a>
-      <a
-        class="btn btn-primary min-h-[44px] px-[18px] tracking-[0.06em] whitespace-nowrap"
-        href="https://t.me/otktrans"
-        target="_blank"
-        rel="noopener"
-      >
-        Написать в Telegram
-        
-      </a>
+      <a class="mg-tel" href={PHONE_HREF}>{PHONE}</a>
+      <a class="mg-btn mg-btn-fill" href={TELEGRAM} target="_blank" rel="noopener">{t('Написать в Telegram')}</a>
     </div>
 
-    <!-- Hamburger (below lg) -->
+    <!-- one-tap call, below 1024px only -->
+    <a class="mg-telbtn" href={PHONE_HREF} aria-label={`Позвонить: ${PHONE}`}>
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="miter" aria-hidden="true" focusable="false">
+        <path d="M6.6 3.4h3.1l1.6 3.9-2 1.2a11.5 11.5 0 0 0 5.2 5.2l1.2-2 3.9 1.6v3.1a1.7 1.7 0 0 1-1.8 1.6C10.8 17.7 6.3 13.2 5 5.2a1.7 1.7 0 0 1 1.6-1.8Z"></path>
+      </svg>
+    </a>
+
     <button
       id="menu-btn"
       type="button"
-      class="lg:hidden ml-auto -mr-1.5 grid place-items-center w-11 h-11 text-text"
+      class="mg-burger"
       aria-label="Открыть меню"
       aria-controls="mobile-menu"
       aria-expanded="false"
     >
-      <svg data-icon="open" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+      <svg data-icon="open" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false">
         <line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line>
       </svg>
-      <svg data-icon="close" class="hidden" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+      <svg data-icon="close" hidden width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false">
         <line x1="5" y1="5" x2="19" y2="19"></line><line x1="19" y1="5" x2="5" y2="19"></line>
       </svg>
     </button>
   </div>
 
-  <!-- Mobile menu panel (below lg) -->
-  <div id="mobile-menu" class="hidden lg:hidden border-t border-divider bg-bg/95 backdrop-blur-[10px]">
-    <nav aria-label="Мобильная навигация" class="max-w-container mx-auto px-[clamp(16px,4vw,56px)] py-2 flex flex-col">
+  <!-- mobile panel (below 1024px) -->
+  <div id="mobile-menu" class="mg-menu" data-open="false">
+    <nav aria-label="Мобильная навигация" class="mg-menu-nav">
       {links.map((l) => (
-        <a
-          href={l.href}
-          aria-current={active === l.key ? 'page' : undefined}
-          class="font-heading font-semibold text-[15px] tracking-[0.07em] text-text no-underline transition-colors duration-150 py-3.5 border-b border-divider hover:text-accent aria-[current=page]:text-accent"
-        >{l.label}</a>
+        <a href={l.href} aria-current={active === l.key ? 'page' : undefined}>{t(l.label)}</a>
       ))}
-      <div class="flex flex-col gap-3 py-4">
-        <a href="tel:+74957874095" class="font-heading font-semibold text-[20px] tracking-[0.02em] text-text no-underline">+7 (495) 787-40-95</a>
-        <a
-          class="btn btn-primary btn-block min-h-[48px] tracking-[0.06em]"
-          href="https://t.me/otktrans"
-          target="_blank"
-          rel="noopener"
-        >
-          Написать в Telegram
-          
-        </a>
+      <div class="mg-menu-foot">
+        <a class="mg-tel" href={PHONE_HREF}>{PHONE}</a>
+        <a class="mg-btn mg-btn-fill" href={TELEGRAM} target="_blank" rel="noopener">{t('Написать в Telegram')}</a>
       </div>
     </nav>
   </div>
 </header>
 
 <script>
+  // Mobile menu: max-height transition (display:none cannot animate), scroll
+  // lock while open, focus moved into the panel on open and returned to the
+  // button on close, Escape to close. The panel is visibility:hidden while
+  // closed, so its links are never focusable behind the bar.
   const btn = document.getElementById('menu-btn');
   const menu = document.getElementById('mobile-menu');
-  const iconOpen = btn?.querySelector('[data-icon="open"]');
-  const iconClose = btn?.querySelector('[data-icon="close"]');
 
-  const setOpen = (open: boolean) => {
-    if (!btn || !menu) return;
-    menu.classList.toggle('hidden', !open);
-    btn.setAttribute('aria-expanded', String(open));
-    btn.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
-    iconOpen?.classList.toggle('hidden', open);
-    iconClose?.classList.toggle('hidden', !open);
-  };
+  if (btn && menu) {
+    const root = document.documentElement;
+    const iconOpen = btn.querySelector<SVGElement>('[data-icon="open"]');
+    const iconClose = btn.querySelector<SVGElement>('[data-icon="close"]');
+    const firstLink = menu.querySelector<HTMLAnchorElement>('a');
 
-  btn?.addEventListener('click', () => setOpen(menu?.classList.contains('hidden') ?? true));
-  menu?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
-  // Reset when crossing into desktop layout.
-  window.matchMedia('(min-width: 1024px)').addEventListener('change', (e) => { if (e.matches) setOpen(false); });
+    const isOpen = () => menu.dataset.open === 'true';
+
+    const setOpen = (open: boolean) => {
+      const hadFocus = menu.contains(document.activeElement);
+      menu.dataset.open = String(open);
+      btn.setAttribute('aria-expanded', String(open));
+      btn.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
+      iconOpen?.toggleAttribute('hidden', open);
+      iconClose?.toggleAttribute('hidden', !open);
+      root.classList.toggle('mg-menu-open', open);
+      if (open) firstLink?.focus();
+      else if (hadFocus) btn.focus();
+    };
+
+    btn.addEventListener('click', () => setOpen(!isOpen()));
+    menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isOpen()) setOpen(false);
+    });
+    // Reset when crossing into the desktop layout.
+    window.matchMedia('(min-width: 1024px)').addEventListener('change', (e) => {
+      if (e.matches && isOpen()) setOpen(false);
+    });
+  }
 </script>
