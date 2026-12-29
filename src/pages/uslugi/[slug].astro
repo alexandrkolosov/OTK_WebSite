@@ -37,6 +37,28 @@ const jsonLd = [
   }),
   faqLd(s.faq),
 ];
+
+// TMS — не только услуга, но и программный продукт: отдельный узел
+// SoftwareApplication помогает поиску и ИИ-ассистентам показывать страницу
+// по запросам о TMS и системах управления автопарком.
+if (s.slug === 'tms') {
+  jsonLd.push(
+    JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'SoftwareApplication',
+      name: 'TMS-платформа ОТК',
+      alternateName: ['TMS ОТК', 'Система управления корпоративным автопарком ОТК'],
+      applicationCategory: 'BusinessApplication',
+      applicationSubCategory: 'Transport Management System (TMS), система управления автопарком',
+      operatingSystem: 'Web',
+      description: s.seoDescription,
+      featureList: s.whatIncludes,
+      url: `${ORIGIN}${path}`,
+      inLanguage: 'ru-RU',
+      provider: orgRef,
+    }),
+  );
+}
 ---
 
 <BaseLayout

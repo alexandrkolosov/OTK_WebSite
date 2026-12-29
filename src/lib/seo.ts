@@ -36,7 +36,7 @@ export const organization = {
     'Корпоративное транспортное обслуживание: аренда автомобилей с водителем, поездки сотрудников по заявке, доставка корреспонденции, обслуживание первых лиц, TMS-платформа управления автопарком.',
   email: EMAIL,
   telephone: PHONE_E164,
-  foundingDate: '2015',
+  foundingDate: '2014',
   areaServed: 'RU',
   taxID: INN,
   identifier: { '@type': 'PropertyValue', propertyID: 'ОГРН', value: OGRN },
