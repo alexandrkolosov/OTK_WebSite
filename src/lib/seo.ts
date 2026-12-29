@@ -44,12 +44,12 @@ export const organization = {
   contactPoint: {
     '@type': 'ContactPoint',
     contactType: 'customer service',
+    url: TELEGRAM,
     telephone: PHONE_E164,
     email: EMAIL,
     areaServed: 'RU',
     availableLanguage: 'ru',
   },
-  sameAs: [TELEGRAM],
 };
 
 export const website = {

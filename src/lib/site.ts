@@ -7,7 +7,7 @@ export const PHONE = '+7 (495) 787-40-95';
 export const PHONE_HREF = 'tel:+74957874095';
 export const PHONE_E164 = '+7-495-787-40-95';
 export const EMAIL = 'info@otktrans.ru';
-export const TELEGRAM = 'https://t.me/otktrans';
+export const TELEGRAM = 'https://t.me/OTKTransSiteBot';
 
 export const ADDRESS = '105005, Москва, наб. Академика Туполева, д. 15 к. 22, помещ. 1н';
 export const HOURS = 'Пн–Пт 9:00–19:00 · диспетчерская 24/7';

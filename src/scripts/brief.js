@@ -12,7 +12,8 @@ const form = $('#brief'),
   status = $('#b-status'),
   cars = $('#b-cars');
 
-if (form && out) {
+if (form && out && tg) {
+  const telegramChat = tg.href;
   /* ── Текст запроса ── */
   const val = (n) => {
     const r = form.querySelector(`input[name="${n}"]:checked`);
@@ -35,7 +36,7 @@ if (form && out) {
     if (note) lines.push('Комментарий: ' + note);
     const text = lines.join('\n');
     out.textContent = text;
-    tg.href = 'https://t.me/otktrans?text=' + encodeURIComponent(text);
+    tg.href = telegramChat + '?text=' + encodeURIComponent(text);
     status.textContent = '';
   };
   form.addEventListener('input', compose);

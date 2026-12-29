@@ -2,7 +2,7 @@
 /* Автопарк: шесть классов автомобилей (раскрываются скриптом fleet.js; без
    скрипта раскрыт первый), марки и стандарт обслуживания парка. */
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { ORIGIN } from '../lib/site';
+import { ORIGIN, TELEGRAM } from '../lib/site';
 import { orgRef } from '../lib/seo';
 
 const fleet = [
@@ -291,7 +291,7 @@ const jsonLd = JSON.stringify({
       <div class="std">
         <div>
           <h3 class="h3d">Стандарт обслуживания парка</h3>
-          <a class="btn btn-primary" href="https://t.me/otktrans" target="_blank" rel="noopener">
+          <a class="btn btn-primary" href={TELEGRAM} target="_blank" rel="noopener">
             <svg>
               <use href="#i-tg" />
             </svg>

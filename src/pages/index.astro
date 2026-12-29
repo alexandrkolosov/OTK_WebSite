@@ -5,6 +5,7 @@
    Автомобили и фамилии на схеме и в табло — демонстрационные, они рисуются
    скриптом и в HTML страницы не попадают. */
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { TELEGRAM } from '../lib/site';
 import { organization, website } from '../lib/seo';
 
 const jsonLd = JSON.stringify({
@@ -107,7 +108,7 @@ const jsonLd = JSON.stringify({
             для контроля поездок и расходов. Договор, закрывающие документы и безналичный расчёт.
           </p>
           <div class="cta">
-            <a class="btn btn-light" href="https://t.me/otktrans" target="_blank" rel="noopener">
+            <a class="btn btn-light" href={TELEGRAM} target="_blank" rel="noopener">
               <svg>
                 <use href="#i-tg" />
               </svg>

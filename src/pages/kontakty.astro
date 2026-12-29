@@ -3,6 +3,7 @@
    Поведение формы — в src/scripts/brief.js, приём заявки — в
    src/pages/api/contact.ts (уходит в Telegram-чат компании). */
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { TELEGRAM } from '../lib/site';
 
 const jsonLd = JSON.stringify({
   '@context': 'https://schema.org',
@@ -84,7 +85,7 @@ const jsonLd = JSON.stringify({
             программе готовим за один рабочий день.
           </p>
           <div class="cta">
-            <a class="btn btn-primary" href="https://t.me/otktrans" target="_blank" rel="noopener">
+            <a class="btn btn-primary" href={TELEGRAM} target="_blank" rel="noopener">
               <svg>
                 <use href="#i-tg" />
               </svg>
@@ -312,7 +313,7 @@ const jsonLd = JSON.stringify({
               отвечаем быстрее.
             </p>
             <div class="cta">
-              <a class="btn btn-primary" href="https://t.me/otktrans" target="_blank" rel="noopener">
+              <a class="btn btn-primary" href={TELEGRAM} target="_blank" rel="noopener">
                 <svg>
                   <use href="#i-tg" />
                 </svg>
@@ -338,7 +339,7 @@ const jsonLd = JSON.stringify({
 Срок договора: 12 месяцев
 География: Москва</pre>
           <div class="tk-btns">
-            <a class="btn btn-light" id="b-tg" href="https://t.me/otktrans" target="_blank" rel="noopener">
+            <a class="btn btn-light" id="b-tg" href={TELEGRAM} target="_blank" rel="noopener">
               <svg>
                 <use href="#i-tg" />
               </svg>
@@ -350,9 +351,9 @@ const jsonLd = JSON.stringify({
           </div>
           <p id="b-status" role="status"></p>
           <p class="tk-note">
-            Этот текст уйдёт вместе с заявкой с сайта. Можно отправить его и в Telegram: откроется чат с ОТК с готовым
-            сообщением — останется нажать «Отправить». Точную ставку считаем по маршрутной программе за один рабочий
-            день.
+            В Telegram нажмите «Запустить», если открываете чат впервые. Если текст запроса не появился,
+            скопируйте его с этой страницы и отправьте в чат. Ответ менеджера придёт туда же.
+            Точную ставку считаем по маршрутной программе за один рабочий день.
           </p>
           <dl class="tk-contacts">
             <div>

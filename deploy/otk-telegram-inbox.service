@@ -1,0 +1,28 @@
+[Unit]
+Description=OTK website Telegram inbox
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+StateDirectory=otk-telegram-inbox
+StateDirectoryMode=0700
+EnvironmentFile=/opt/otk/.env
+ExecStart=/usr/bin/python3 -I -B /opt/otk/scripts/telegram_inbox.py
+Restart=always
+RestartSec=8
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+
+[Install]
+WantedBy=multi-user.target
