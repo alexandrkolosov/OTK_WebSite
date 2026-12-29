@@ -1,264 +1,86 @@
 ---
-/* ════════════════════════════════════════════════════════════════════════════
-   БЛОГ — «Магистраль».
-
-   The index of materials, read as a departures board: a paper hero, then the
-   main piece on a full-bleed ink board with its photograph, then the six
-   remaining materials as ruled rows with a strong left numeral column — the
-   same board the homepage uses for its services, doing the same job here.
-
-   Every component class comes from src/styles/global.css; the local sheet at
-   the bottom only adds the thumbnail column the shared .mg-row does not have
-   yet (see the promotion note there).
-
-   COPY is verbatim — titles, kickers, bodies, the featured tag and both "Читать"
-   links are the strings that were already on the page, and t()/tt() insert
-   U+00A0 and nothing else. One structural liberty, the same one the homepage
-   takes with its FAQ: the six rows carry an index 01–06, which is a real index
-   into a real list, not copy.
-   ════════════════════════════════════════════════════════════════════════════ */
+/* Блог: лента материалов. Список строится из src/lib/articles.ts —
+   первая запись показывается крупной карточкой, остальные идут строками. */
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { Image } from 'astro:assets';
-import { img } from '../../lib/img';
-import { t, tt } from '../../lib/typo';
+import { articles } from '../../lib/articles';
+import { ORIGIN } from '../../lib/site';
+import { orgRef } from '../../lib/seo';
 
-const featured = tt({
-  href: '/blog/svoy-voditel-ili-autsorsing/',
-  tag: 'Главный материал',
-  title: 'Свой водитель или аутсорсинг: как посчитать реальную стоимость',
-  body: 'Полная себестоимость штатного водителя с автомобилем складывается из одиннадцати статей, половину из которых обычно забывают. Разбираем по пунктам и сравниваем с обслуживанием по договору.',
-  img: '/img/1635859890085-ec8cb5466806.jpg',
-  alt: 'Специалист считает расходы, разложив документы на столе',
-  go: 'Читать материал ›',
+const [featured, ...rest] = articles;
+
+const jsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'Blog',
+  name: 'Блог ОТК о корпоративном транспорте',
+  url: `${ORIGIN}/blog/`,
+  inLanguage: 'ru-RU',
+  publisher: orgRef,
+  blogPost: articles.map((a) => ({
+    '@type': 'BlogPosting',
+    headline: a.title,
+    description: a.excerpt,
+    url: `${ORIGIN}/blog/${a.slug}/`,
+    datePublished: a.published,
+    dateModified: a.modified,
+    author: orgRef,
+  })),
 });
-
-const articles = tt([
-  {
-    href: '/blog/transportnoe-obsluzhivanie-44-fz/',
-    img: '/img/1450101499163-c8848c66ca85.jpg',
-    alt: 'Человек заполняет документы по закупочной процедуре',
-    kicker: 'Закупки',
-    title: 'Транспортное обслуживание по 44-ФЗ: что проверить в техзадании',
-    body: 'Класс автомобилей, время подачи, требования к водителям и штрафные санкции — формулировки, из-за которых контракт становится невыполнимым.',
-  },
-  {
-    href: '/blog/glonass-monitoring-rashody/',
-    img: '/img/1482029255085-35a4a48b7084.jpg',
-    alt: 'Навигация и мониторинг маршрута на экране в автомобиле',
-    kicker: 'Контроль',
-    title: 'Как ГЛОНАСС-мониторинг снижает транспортные расходы',
-    body: 'Холостые пробеги, простои и поездки вне маршрутной программы: что видно в данных мониторинга и как на этом экономят 10–20% бюджета.',
-  },
-  {
-    href: '/blog/korporativnoe-taksi-pravila/',
-    img: '/img/1611448746128-7c39e03b71e4.jpg',
-    alt: 'Поездка по городу: вид с водительского места',
-    kicker: 'Организация',
-    title: 'Корпоративные поездки сотрудников: правила, лимиты и контроль перерасхода',
-    body: 'Как описать политику поездок так, чтобы сотрудники ей пользовались, а финансовый департамент видел прозрачную картину расходов.',
-  },
-  {
-    href: '/blog/proverka-transportnogo-podryadchika/',
-    img: '/img/1562564055-71e051d33c19.jpg',
-    alt: 'Подписание документов при проверке подрядчика',
-    kicker: 'Безопасность',
-    title: 'Что должен проверять заказчик у транспортного подрядчика',
-    body: 'Медконтроль, путевые листы, страхование, режим труда и отдыха водителей — чек-лист документов, которые стоит запросить до подписания договора.',
-  },
-  {
-    href: '/blog/tms-dlya-avtoparka/',
-    img: '/img/1596032457104-baa1f5f9372a.jpg',
-    alt: 'Водитель за рулём служебного автомобиля во время рабочего маршрута',
-    kicker: 'Технологии',
-    title: 'TMS для автопарка: какие процессы автоматизируются первыми',
-    body: 'Заявки, назначение машин, согласование, отчётность: с чего начинать внедрение и как измерять эффект по месяцам.',
-  },
-  {
-    href: '/blog/perevozka-korrespondencii-marshrut/',
-    img: '/img/1583521214690-73421a1829a9.jpg',
-    alt: 'Стопки документов и папок для передачи между офисами',
-    kicker: 'Логистика',
-    title: 'Перевозка корреспонденции между офисами: как построить маршрут',
-    body: 'Круговые маршруты, окна приёма-передачи и реестры: как сделать доставку документов предсказуемой и дешевле курьеров.',
-  },
-]);
 ---
+
 <BaseLayout
   title="Блог ОТК — корпоративный транспорт: как выбрать, считать и контролировать"
   description="Материалы ОТК о корпоративном транспорте: аутсорсинг автопарка против штатных водителей, закупки по 44-ФЗ, ГЛОНАСС-мониторинг, правила корпоративных поездок, TMS и маршруты доставки корреспонденции."
   path="/blog/"
   active="blog"
+  jsonLd={jsonLd}
+  breadcrumbs={[{ name: 'Блог', path: '/blog/' }]}
 >
-  <!-- ═══ hero — a route sign, not a stage ═══════════════════════════════════ -->
-  <section class="mg-hero">
-    <div class="mg-wrap mg-hero-in">
-      <p class="mg-tab">Блог</p>
-      <h1 class="mg-display">{t('Разбираем корпоративный транспорт по частям')}</h1>
-      <div class="mg-rule4" aria-hidden="true"></div>
-      <p class="mg-lead bl-lead">{t('Практические материалы для административных директоров, служб закупок и финансовых департаментов: как считать стоимость, что проверять у подрядчика и как устроен контроль поездок.')}</p>
-    </div>
-  </section>
-
-  <!-- ═══ главный материал — the ink board ═══════════════════════════════════ -->
-  <a class="mg-band bl-band" href={featured.href}>
-    <div class="mg-band-grid">
-      <div class="mg-band-txt">
-        <span class="mg-micro bl-band-k">{featured.tag}</span>
-        <h2 class="mg-h2">{featured.title}</h2>
-        <p class="bl-band-b">{featured.body}</p>
-        <span class="bl-band-go">{featured.go}</span>
-      </div>
-      <div class="mg-band-img">
-        <Image
-          src={img(featured.img)}
-          alt={featured.alt}
-          widths={[640, 960, 1440, 1920]}
-          sizes="(min-width: 1000px) 56vw, 100vw"
-          loading="eager"
-        />
+  <header class="ph">
+    <div class="wrap">
+      <nav class="crumbs mono" aria-label="Навигационная цепочка">
+        <a href="/">Главная</a>
+        <span>/</span>
+        <span>Блог</span>
+      </nav>
+      <div class="ph-grid">
+        <h1>Разбираем корпоративный транспорт по частям</h1>
+        <p class="ph-lead">
+          Практические материалы для административных директоров, служб закупок и финансовых департаментов: как считать
+          стоимость, что проверять у подрядчика и как устроен контроль поездок.
+        </p>
       </div>
     </div>
-  </a>
-
-  <!-- ═══ материалы — the departures board ══════════════════════════════════ -->
-  <section class="mg-sec">
-    <div class="mg-wrap">
-      <div class="mg-board bl-board">
-        {articles.map((a, i) => (
-          <a class="mg-row bl-row" href={a.href}>
-            <span class="mg-row-n">{String(i + 1).padStart(2, '0')}</span>
-            <span class="mg-row-main">
-              <span class="mg-micro bl-row-k">{a.kicker}</span>
-              <h2 class="mg-row-t">{a.title}</h2>
-              <span class="mg-row-b">{a.body}</span>
-            </span>
-            <span class="bl-row-fig">
-              <Image
-                src={img(a.img)}
-                alt={a.alt}
-                widths={[240, 460, 700, 920]}
-                sizes="(min-width: 900px) 230px, 100vw"
-                loading="lazy"
-              />
-            </span>
-            <span class="mg-row-go">{t('Читать ›')}</span>
-          </a>
-        ))}
+  </header>
+  <section class="sec">
+    <div class="wrap">
+      <div class="blog">
+        <a class="post-main" href={`/blog/${featured.slug}/`}>
+          <div>
+            <span class="mono">{featured.kicker}</span>
+            <h2 class="post-h">{featured.title}</h2>
+            <p>{featured.excerpt}</p>
+          </div>
+          <span>
+            Читать материал
+            <svg>
+              <use href="#i-arrow" />
+            </svg>
+          </span>
+        </a>
+        <ul class="posts">
+          {rest.map((a) => (
+            <li>
+              <a href={`/blog/${a.slug}/`}>
+                <i class="mono">{a.kicker}</i>
+                <b>{a.title}</b>
+                <svg>
+                  <use href="#i-arrow" />
+                </svg>
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   </section>
 </BaseLayout>
-
-<style is:global>
-  /* ══════════════════════════════════════════════════════════════════════════
-     Local sheet for /blog/. Everything is nested under a .bl-* class, so it
-     lands only on this page. Wherever a rule overrides a property the shared
-     .mg-* sheet also sets, the selector is written to reach (0,2,0) — chained
-     (.mg-lead.bl-lead, .bl-row.mg-row) or nested — because astro.config inlines
-     stylesheets and their ORDER is not guaranteed: a (0,1,0) vs (0,1,0) tie
-     would resolve differently from one build to the next.
-
-     TO PROMOTE LATER: `.bl-row` + `.bl-row-fig` are a departures-board row with
-     a THUMBNAIL column — a real variant of .mg-row (say .mg-row-fig) that the
-     shared sheet does not have yet, because the homepage board carries no
-     photographs. Nothing here introduces a token, a colour or a rule thickness
-     global.css does not already define.
-     ══════════════════════════════════════════════════════════════════════════ */
-
-  .mg-lead.bl-lead { max-width: 62ch; }
-
-  /* ── ГЛАВНЫЙ МАТЕРИАЛ ──────────────────────────────────────────────────────
-     The shared .mg-band, used as one link. Its text column is re-set for four
-     stacked elements instead of a heading over a stat row, and the focus ring
-     is flipped to paper: a sig ring on --mg-ink-deep is 1.99:1, and the ring is
-     ON the anchor, so the .mg-band :focus-visible rule in global.css (which
-     matches descendants) cannot reach it. */
-  .bl-band {
-    display: block;
-    color: var(--mg-on-ink);
-    text-decoration: none;
-  }
-  .bl-band:focus-visible {
-    outline: var(--mg-rule-3) solid var(--mg-paper);
-    outline-offset: -6px;
-  }
-  .bl-band .mg-band-txt {
-    justify-content: center;
-    gap: clamp(14px, 1.6vw, 20px);
-    /* the homepage band carries a heading over a three-column stat register and
-       needs that much air; this one carries a single link and must not out-shout
-       the display block above it. padding-inline — including the gutter-aligned
-       left value — is left exactly as the shared component sets it. */
-    padding-block: clamp(46px, 5.4vw, 86px);
-  }
-  .bl-band .mg-band-txt .mg-h2 { max-width: 20ch; }
-  .bl-band-k { color: var(--mg-sig-tint); }          /* 6.70:1 on ink-deep */
-  .bl-band-b {
-    font-size: 15.5px;
-    line-height: 1.62;
-    color: var(--mg-on-ink-70);                      /* 6.50:1 */
-    max-width: 54ch;
-    margin: 0;
-  }
-  .bl-band-go {
-    font-family: var(--mg-f-disp);
-    font-weight: 700;
-    font-size: 14px;
-    letter-spacing: 0.03em;
-    color: var(--mg-sig-tint);
-  }
-  .bl-band:hover .bl-band-go {
-    text-decoration: underline;
-    text-underline-offset: 4px;
-  }
-
-  /* ── ДОСКА МАТЕРИАЛОВ ──────────────────────────────────────────────────────
-     .mg-row, plus a thumbnail column. The photograph is the row's third field,
-     never its subject: the numeral and the title still set the rhythm, and the
-     picture takes the same grayscale/contrast treatment the photo band uses, so
-     stock photography reads as one family across the site. */
-  .bl-board.mg-board { margin-top: 0; }
-  .bl-row.mg-row { row-gap: 16px; }
-  .bl-row .bl-row-k { color: var(--mg-sig); }        /* 6.87:1 on paper */
-  /* the row title is a real <h2>: on an INDEX the seven materials are siblings,
-     so they are seven headings a screen-reader user can jump between — the one
-     place this board differs from the homepage's, where the rows are spans.
-     .mg-row-main owns the spacing, so the element's own margin goes. */
-  .bl-row .mg-row-t { margin: 0; }
-
-  /* the thumbnail: its own row below the copy on a phone, a third column beside
-     it from 900px up — never a column so wide that it competes with the numeral */
-  .bl-row .bl-row-fig {
-    display: block;
-    grid-column: 1 / -1;
-    grid-row: 2;
-    aspect-ratio: 16 / 9;
-    overflow: hidden;
-    background: var(--mg-paper-2);
-  }
-  .bl-row .bl-row-fig img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-    filter: grayscale(0.18) contrast(1.04);
-  }
-  .bl-row .mg-row-go { grid-column: 1 / -1; grid-row: 3; }
-
-  @media (min-width: 900px) {
-    .bl-row.mg-row {
-      grid-template-columns:
-        clamp(68px, 6.4vw, 104px)
-        minmax(0, 1fr)
-        clamp(150px, 17vw, 230px);
-      column-gap: clamp(20px, 2.4vw, 40px);
-    }
-    .bl-row .bl-row-fig {
-      grid-column: 3;
-      grid-row: 1;
-      align-self: start;
-      aspect-ratio: 3 / 2;
-    }
-    .bl-row .mg-row-go { grid-column: 2; grid-row: 2; align-self: start; }
-  }
-</style>

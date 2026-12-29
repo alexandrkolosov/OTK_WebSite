@@ -21,6 +21,10 @@
    comfortably inside the narrowest column at 360px, so it cannot introduce
    horizontal overflow.
 
+   Whitespace is matched as \s+, not as a single space: page markup is wrapped
+   by the formatter, so a preposition may be followed by a line break and an
+   indent in the source. In HTML that run collapses to one space anyway.
+
    Every page in the system runs its Russian copy through t() (or tt() for a
    copy structure). Copy itself is never edited: this file is the only thing
    allowed to touch a Russian string, and all it does is stop some spaces from
@@ -29,11 +33,11 @@
 
 const SHORT = 'и|в|с|к|у|о|по|на|за|до|от|не';
 const LETTER = 'A-Za-z0-9\\u0400-\\u04FF';
-const RE_SHORT = new RegExp(`(?<![${LETTER}])(${SHORT}) `, 'gi');
+const RE_SHORT = new RegExp(`(?<![${LETTER}])(${SHORT})\\s+`, 'gi');
 
 /** Insert U+00A0 after short prepositions and before em-dashes. Nothing else. */
 export const t = (s: string): string =>
-  s.replace(RE_SHORT, '$1 ').replace(/ —/g, ' —');
+  s.replace(RE_SHORT, '$1\u00A0').replace(/(\S)\s+—/g, '$1\u00A0—');
 
 /**
  * Applies t() through a copy structure (arrays, plain objects, strings).
@@ -51,3 +55,21 @@ export function tt<T>(v: T): T {
   }
   return v;
 }
+
+/* Tags pass through untouched, and so does everything inside elements whose
+   text is data rather than prose: scripts, styles, preformatted text and form
+   fields. Only the text between tags is handed to t(). */
+const HTML_SKIP =
+  /(<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<pre[\s\S]*?<\/pre>|<textarea[\s\S]*?<\/textarea>|<[^>]*>)/g;
+
+/**
+ * Applies t() to the text nodes of a rendered HTML fragment. BaseLayout runs
+ * the whole page body through this, so page markup stays plain Russian text
+ * and no page has to remember to call t() itself. The <head> (titles,
+ * descriptions, JSON-LD) is not part of the body and is never touched.
+ */
+export const typoHtml = (html: string): string =>
+  html
+    .split(HTML_SKIP)
+    .map((part, i) => (i % 2 ? part : t(part)))
+    .join('');

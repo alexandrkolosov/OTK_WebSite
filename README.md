@@ -1,16 +1,18 @@
 # ОТК — сайт корпоративного транспортного обслуживания
 
 Сайт компании ОТК (otktrans.ru): услуги, автопарк, кейсы, блог, контакты с формой
-заявки. Реализован из дизайн-макета на **Astro + Tailwind CSS** с переносом
-дизайн-системы «Industry» один-в-один (токены в `tailwind.config.mjs` + слой
-компонентов в `src/styles/global.css`).
+заявки. Собран на **Astro**; дизайн — «диспетчерская»: светлая «бумага», тёмные
+«экраны» со схемой маршрутов и табло, узкие заголовки капителью. Все стили — в
+одном файле `src/styles/global.css`, цвета и шрифты меняются через переменные
+в `:root`.
 
 ## Стек
 
 - **Astro 5** — статическая генерация страниц (SEO, скорость), плюс один
-  серверный endpoint для формы (адаптер `@astrojs/vercel`).
-- **Tailwind CSS 3** — вёрстка утилитами поверх токенов дизайн-системы.
-- Barlow / Barlow Condensed (Google Fonts).
+  серверный endpoint для формы (адаптер `@astrojs/node`).
+- Обычный CSS без фреймворков; стили встраиваются в каждую страницу.
+- Шрифты Sofia Sans Extra Condensed, Onest и Martian Mono лежат в
+  `public/fonts/` (лицензия OFL) — сайт не обращается к внешним CDN.
 
 ## Разработка
 
@@ -61,16 +63,33 @@ TELEGRAM_CHAT_ID=id_чата_или_группы
 
 ```
 src/
-  layouts/      BaseLayout.astro (SEO/JSON-LD/шапка/подвал), ArticleLayout.astro
-  components/   Header, Footer, Hero, Logo, SectionHead, Corners
-  pages/        index, uslugi, avtopark, keysy, o-kompanii, kontakty, 404
-                blog/ (индекс + 7 статей), api/contact.ts
-  styles/       global.css (токены + слой компонентов дизайн-системы)
-public/         img/, logo.svg, favicon.svg, robots.txt, sitemap.xml, llms.txt
-docs/           CONVERSION_GUIDE.md — контракт переноса макета в код
+  layouts/      BaseLayout.astro (SEO, JSON-LD, шапка, подвал), ArticleLayout.astro (статья блога)
+  components/   Header, Footer, CtaBand (призыв перед подвалом), Sprite (значки и логотип)
+  pages/        index, uslugi, uslugi/[slug], avtopark, keysy, o-kompanii, kontakty,
+                politika-konfidencialnosti, 404, blog/ (лента + статьи),
+                api/contact.ts (заявка → Telegram), sitemap.xml.ts (карта сайта)
+  lib/          site.ts (контакты, реквизиты, меню), services.ts (услуги),
+                articles.ts (статьи блога), seo.ts (микроразметка), typo.ts (типографика)
+  scripts/      site.js (общее), home.js (схема и табло), fleet.js, brief.js (заявка),
+                analytics.js (цели Метрики и GA)
+  styles/       global.css (вся дизайн-система), fonts.css
+public/         fonts/, logo.svg, favicon.svg, og-cover.jpg, robots.txt, llms.txt
+docs/           DEPLOY-YANDEX-VPS.md — деплой; SEO-AND-AI.md — поиск и ИИ-ассистенты
 ```
 
-URL-схема — русские слаги, как в `sitemap.xml` и canonical (`/uslugi/`,
-`/avtopark/`, `/keysy/`, `/o-kompanii/`, `/kontakty/`, `/blog/<slug>/`).
+Что где менять:
+
+- **Телефон, почта, адрес, реквизиты, пункты меню** — `src/lib/site.ts`.
+- **Услуга** (тексты, условия, FAQ) — `src/lib/services.ts`; страница услуги,
+  подвал, микроразметка и карта сайта обновятся сами. Тексты во вкладках на
+  главной (`src/pages/index.astro`) правятся отдельно.
+- **Новая статья** — файл `src/pages/blog/<slug>.astro` по образцу соседних
+  и запись в `src/lib/articles.ts`; лента, ссылки «Дальше», микроразметка
+  и карта сайта подхватят её сами.
+- **Карта сайта** собирается при `npm run build` (`/sitemap.xml`), вручную её
+  вести не нужно.
+
+URL-схема — русские слаги (`/uslugi/`, `/avtopark/`, `/keysy/`, `/o-kompanii/`,
+`/kontakty/`, `/blog/<slug>/`), все адреса заканчиваются на `/`.
 
 Исходный дизайн-экспорт лежит локально в `source/` (в git не коммитится).
