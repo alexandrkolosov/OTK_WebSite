@@ -1,18 +1,15 @@
 ---
-/* «Магистраль» footer — the last signage plate. Flat ink, an --mg-edge-ink seam
-   along its top edge so the CTA board above it reads as a separate board, and
-   column heads set as sig-tint signage labels. Styling lives in .mg-foot-* /
-   .mg-footer in src/styles/global.css. */
-import Logo from './Logo.astro';
+/* Подвал: услуги, разделы, контакты и реквизиты. Список услуг берётся из
+   src/lib/services.ts, поэтому новая услуга появится здесь сама. */
+import { services } from '../lib/services';
+import { ADDRESS, EMAIL, HOURS, INN, OGRN, PHONE, PHONE_HREF } from '../lib/site';
 import { t } from '../lib/typo';
 
-const services = [
-  { href: '/uslugi/arenda-avto-s-voditelem/', label: 'Аренда авто с водителем' },
-  { href: '/uslugi/arenda-avto-s-ekipazhem/', label: 'Аренда авто с экипажем по заявке' },
-  { href: '/uslugi/pervye-lica/', label: 'Обслуживание первых лиц' },
-  { href: '/uslugi/perevozka-korrespondencii/', label: 'Перевозка корреспонденции' },
-  { href: '/uslugi/tms/', label: 'TMS-платформа ОТК' },
-];
+/* в подвале услуги названы чуть короче, чем в заголовках страниц */
+const FOOT_LABEL: Record<string, string> = {
+  'arenda-avto-s-voditelem': 'Аренда авто с водителем',
+  tms: 'TMS-платформа ОТК',
+};
 
 const company = [
   { href: '/o-kompanii/', label: 'О компании' },
@@ -22,44 +19,65 @@ const company = [
   { href: '/blog/', label: 'Блог' },
 ];
 
-const PHONE = '+7 (495) 787-40-95';
-const PHONE_HREF = 'tel:+74957874095';
+const year = new Date().getFullYear();
 ---
-<footer class="mg-footer">
-  <div class="mg-foot-grid">
-    <div class="mg-foot-brand">
-      <Logo variant="footer" width={96} height={29} />
-      <p>{t('Корпоративное транспортное обслуживание: автомобили с водителями, поездки сотрудников по заявке, доставка корреспонденции и TMS-платформа управления автопарком.')}</p>
-      <div class="mg-foot-btns">
-        <a class="mg-btn mg-btn-onink-line" href="https://t.me/otktrans" target="_blank" rel="noopener">Telegram</a>
-        <a class="mg-btn mg-btn-onink-line" href={PHONE_HREF}>Позвонить</a>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="logo" href="/" aria-label="ОТК — на главную">
+          <svg width="96" height="29">
+            <use href="#i-logo" />
+          </svg>
+        </a>
+        <p>
+          {t(
+            'Корпоративное транспортное обслуживание: автомобили с водителями, поездки сотрудников по заявке, доставка корреспонденции и TMS-платформа управления автопарком.',
+          )}
+        </p>
+      </div>
+      <nav aria-label="Услуги">
+        <h4 class="mono">Услуги</h4>
+        <ul>
+          {services.map((s) => (
+            <li>
+              <a href={`/uslugi/${s.slug}/`}>{t(FOOT_LABEL[s.slug] ?? s.name)}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <nav aria-label="Компания">
+        <h4 class="mono">Компания</h4>
+        <ul>
+          {company.map((l) => (
+            <li>
+              <a href={l.href}>{l.label}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <div>
+        <h4 class="mono">Контакты</h4>
+        <ul>
+          <li>
+            <a href={PHONE_HREF}>{PHONE}</a>
+          </li>
+          <li>
+            <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+          </li>
+          <li>{t(ADDRESS)}</li>
+          <li>
+            <small>{HOURS}</small>
+          </li>
+        </ul>
       </div>
     </div>
-
-    <div class="mg-foot-col">
-      <div class="mg-micro mg-foot-h">{t('Услуги')}</div>
-      {services.map((l) => <a href={l.href}>{t(l.label)}</a>)}
+    <div class="foot-legal">
+      <span>{t(`© ${year} ООО «ОТК». Транспортные услуги для бизнеса в Москве и регионах России.`)}</span>
+      <span>
+        ИНН {INN} · ОГРН {OGRN} · <a href="/politika-konfidencialnosti/">Политика конфиденциальности</a>
+      </span>
     </div>
-
-    <div class="mg-foot-col">
-      <div class="mg-micro mg-foot-h">{t('Компания')}</div>
-      {company.map((l) => <a href={l.href}>{t(l.label)}</a>)}
-    </div>
-
-    <div class="mg-foot-col">
-      <div class="mg-micro mg-foot-h">{t('Контакты')}</div>
-      <a class="mg-tel mg-foot-tel" href={PHONE_HREF}>{PHONE}</a>
-      <a href="mailto:info@otktrans.ru">info@otktrans.ru</a>
-      <p>{t('105005, Москва, наб. Академика Туполева, д. 15 к. 22, помещ. 1н')}</p>
-      <p>{t('Пн–Пт 9:00–19:00 · диспетчерская 24/7')}</p>
-    </div>
-  </div>
-
-  <div class="mg-foot-bottom">
-    <span>{t('© 2026 ООО «ОТК». Транспортные услуги для бизнеса в Москве и регионах России.')}</span>
-    <span>
-      <a class="mg-foot-legal" href="/politika-konfidencialnosti/">{t('Политика конфиденциальности')}</a>
-      <a class="mg-foot-legal" href="/kontakty/">Реквизиты</a>
-    </span>
   </div>
 </footer>

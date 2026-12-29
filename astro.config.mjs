@@ -1,6 +1,5 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
-import tailwind from '@astrojs/tailwind';
 import node from '@astrojs/node';
 
 // https://astro.build/config
@@ -17,10 +16,4 @@ export default defineConfig({
   // separate /_astro/*.css request is cached-dead or blocked on the client's
   // network (e.g. CDN throttling). Trades a little HTML size for resilience.
   build: { format: 'directory', inlineStylesheets: 'always' },
-  integrations: [
-    tailwind({
-      // We manage the base layer / tokens ourselves in src/styles/global.css
-      applyBaseStyles: false,
-    }),
-  ],
 });

@@ -1,126 +1,17 @@
 ---
-/* Homepage — «Магистраль».
-   Every component class used here lives in src/styles/global.css; this file
-   holds only copy, structure and the page's JSON-LD graph. All Russian copy is
-   verbatim and passed through tt()/t(), which inserts U+00A0 and nothing else.
-
-   Three purely typographic liberties, all reversible:
-     · the kickers "01 · Услуги" … "06 · FAQ" are split by <SectionHead> into
-       their numeral (the section index plate) and their word (a signage
-       label). Same for "05 · Флагман" on the TMS row.
-     · the FAQ items carry an index 01–06 — a real index into a real list.
-     · t() binds short prepositions and em-dashes with non-breaking spaces. */
+/* Главная. Разметка страницы — статическая и лежит ниже; оживляет её
+   src/scripts/home.js (схема маршрутов, табло, вкладки услуг). Тексты услуг
+   во вкладках повторяют src/lib/services.ts: при правке услуги обновите оба места.
+   Автомобили и фамилии на схеме и в табло — демонстрационные, они рисуются
+   скриптом и в HTML страницы не попадают. */
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Hero from '../components/Hero.astro';
-import SectionHead from '../components/SectionHead.astro';
-import { Image } from 'astro:assets';
-import { img } from '../lib/img';
-import { t, tt } from '../lib/typo';
-
-const services = tt([
-  { n: '01', href: '/uslugi/arenda-avto-s-voditelem/', title: 'Автомобиль с водителем', body: 'Закреплённая машина и проверенный водитель под маршрутную программу компании: подача к офису, разъезды, встречи, аэропорты.' },
-  { n: '02', href: '/uslugi/arenda-avto-s-ekipazhem/', title: 'Аренда авто с экипажем по заявке', body: 'Поездки сотрудников по заявке или по правилам компании: лимиты, центры затрат, безналичный расчёт и единый отчёт в конце месяца.' },
-  { n: '03', href: '/uslugi/pervye-lica/', title: 'Обслуживание первых лиц', body: 'Представительский класс, персональный водитель с опытом работы с руководителями, конфиденциальность и точность до минуты.' },
-  { n: '04', href: '/uslugi/perevozka-korrespondencii/', title: 'Перевозка корреспонденции', body: 'Ежедневные маршруты между офисами, отделениями и контрагентами: документы, ценные пакеты, курьерская логистика по расписанию.' },
-]);
-
-const tms = tt({ n: '05', href: '/uslugi/tms/', flag: 'Флагман', title: 'TMS-платформа ОТК', body: 'Собственная система управления автопарком: заявки, маршруты, ГЛОНАСС-трекинг, лимиты и выгрузка отчётов в один клик.', tags: ['Заявки', 'Маршруты', 'ГЛОНАСС', 'Отчёты'] });
-
-const steps = tt([
-  { n: '01', title: 'Бриф и расчёт', body: 'Собираем маршрутную программу, класс автомобилей и график. Готовим коммерческое предложение за 1 рабочий день.' },
-  { n: '02', title: 'Договор', body: 'Собственная юридическая служба готовит договор в кратчайшие сроки — по итогам переговоров, конкурса или аукциона.' },
-  { n: '03', title: 'Запуск', body: 'За клиентом закрепляются автомобили и водители, подключается TMS, назначается персональный менеджер по транспорту.' },
-  { n: '04', title: 'Контроль', body: 'Ежедневный контроль выхода на линию, диспетчеризация, оптимизация маршрутов и прозрачная отчётность по каждой поездке.' },
-]);
-
-const safety = tt([
-  { ic: 'gps', title: 'ГЛОНАСС-мониторинг', body: 'Все автомобили на линии видны в системе: положение, маршрут, скорость, простои. Клиент получает доступ к трекингу своих машин.' },
-  { ic: 'med', title: 'Медконтроль водителей', body: 'Предрейсовые и послерейсовые осмотры, регулярное медицинское освидетельствование, контроль режима труда и отдыха.' },
-  { ic: 'tech', title: 'Техобслуживание и выпуск на линию', body: 'Плановое ТО у официальных сервисов, штатные механики, ежедневный контроль технического состояния и отметка о выпуске.' },
-  { ic: 'swap', title: 'Подмена без простоя', body: 'Резерв автомобилей и водителей: при поломке, ДТП или болезни замена выходит на маршрут в тот же день.' },
-  { ic: 'shield', title: 'Конфиденциальность', body: 'NDA с клиентом и с каждым водителем, проверка службой безопасности, работа с закрытыми маршрутами и первыми лицами.' },
-  { ic: 'umbrella', title: 'Страхование и чистота', body: 'ОСАГО и КАСКО на весь парк, страхование ответственности перед пассажирами, ежедневная уборка и санобработка салона.' },
-]);
-
-const industries = tt([
-  { n: '01', ic: 'bank', title: 'Банки и финсектор', body: 'Обслуживание отделений, инкассационные и курьерские маршруты документов' },
-  { n: '02', ic: 'gov', title: 'Госкорпорации', body: 'Закрытые маршруты, допуски, работа по 223-ФЗ и 44-ФЗ' },
-  { n: '03', ic: 'plant', title: 'Промышленные холдинги', body: 'Развоз смен, обслуживание филиалов в регионах' },
-  { n: '04', ic: 'it', title: 'ИТ и услуги', body: 'Поездки по заявке, трансферы, поездки к клиентам' },
-]);
-
-const cases = tt([
-  { tag: 'Банк · 40 автомобилей', stat: '−23%', body: 'транспортных расходов за первый год за счёт объединения маршрутов и отказа от собственного парка.' },
-  { tag: 'Госкорпорация · 200+ поездок в день', stat: '99,4%', body: 'поездок подано вовремя за год обслуживания, включая закрытые маршруты и работу в выходные.' },
-  { tag: 'Производственный холдинг · 12 филиалов', stat: '1 отчёт', body: 'вместо 12 разрозненных: единый договор и сводная отчётность по всем городам присутствия.' },
-]);
-
-const faqLeft = tt([
-  { q: 'Чем занимается ОТК?', a: 'ОТК оказывает корпоративные транспортные услуги: аренда автомобилей с водителем, аренда авто с экипажем по заявке, перевозка корреспонденции, обслуживание первых лиц компании и TMS-платформа для управления поездками и расходами.' },
-  { q: 'Где вы работаете?', a: 'Основная зона обслуживания — Москва и Московская область. Мы также обслуживаем корпоративных клиентов в крупнейших городах России и организуем единый договор на все филиалы.' },
-  { q: 'Как происходит оплата?', a: 'Все расчёты — безналичные, по договору с юридическим лицом. Ежемесячно вы получаете акт, счёт-фактуру и детализированный отчёт по каждой поездке.' },
-]);
-const faqRight = tt([
-  { q: 'Работаете ли вы по 44-ФЗ и 223-ФЗ?', a: 'Да. Мы участвуем в конкурсах и аукционах по 44-ФЗ и 223-ФЗ, готовим полный пакет закупочной документации и заключаем договоры на 12, 24, 36 месяцев и более.' },
-  { q: 'Что выгоднее: ваши услуги или свой водитель в штате?', a: 'Аутсорсинг снимает постоянные затраты: покупку и амортизацию автомобилей, ТО и страхование, зарплату и отпуска водителей, медконтроль и кадровый учёт. Вы платите за фактическое обслуживание, а замена водителя или машины — наша ответственность.' },
-  { q: 'Как быстро можно начать?', a: 'Расчёт — за один рабочий день, договор — в течение нескольких дней силами собственной юридической службы. Стандартный запуск обслуживания занимает от 3 до 10 рабочих дней в зависимости от объёма парка.' },
-]);
-
-/* st = the status chip's treatment: solid paper / solid signal / outline /
-   hatched. Four states, no extra hues. */
-const tmsRows = tt([
-  { board: 'А-114', route: 'Офис → Сити', driver: 'Иванов А.', status: 'на линии', st: 'solid' },
-  { board: 'А-207', route: 'Корреспонденция, круг 2', driver: 'Петров С.', status: 'на линии', st: 'solid' },
-  { board: 'А-032', route: 'Шереметьево, встреча', driver: 'Сафин Р.', status: 'подача', st: 'sig' },
-  { board: 'А-158', route: 'Резерв', driver: '—', status: 'свободен', st: 'line' },
-  { board: 'А-090', route: 'Плановое ТО', driver: '—', status: 'сервис', st: 'hatch' },
-]);
-
-const tmsBullets = tt([
-  'Заявка на автомобиль за 30 секунд: сотрудник из веб-формы, координатор — списком',
-  'Онлайн-карта с положением автомобилей и фактическим временем подачи',
-  'Лимиты и правила: центры затрат, согласование, контроль перерасхода',
-  'Отчёты за период в Excel: по сотруднику, подразделению, маршруту и стоимости',
-]);
-
-const bandStats: [string, string][] = tt([
-  ['500+', 'автомобилей в управлении'],
-  ['24/7', 'диспетчерская служба'],
-  ['15 мин', 'среднее время подачи в центре'],
-]);
-
-/* pictograms, drawn on a 24×24 grid, uniform 1.7 stroke, miter joins */
-const ico: Record<string, string> = {
-  gps: '<path d="M12 21.4S5.2 14.9 5.2 10.6a6.8 6.8 0 1 1 13.6 0c0 4.3-6.8 10.8-6.8 10.8Z"/><circle cx="12" cy="10.4" r="2.6"/>',
-  med: '<path d="M3.4 5.4h17.2v13.2H3.4z"/><path d="M12 8.6v6.8M8.6 12h6.8"/>',
-  tech: '<circle cx="12" cy="12" r="7.2"/><circle cx="12" cy="12" r="2.6"/><path d="M12 2.4v2.4M12 19.2v2.4M21.6 12h-2.4M4.8 12H2.4M18.8 5.2 17 7M7 17l-1.8 1.8M18.8 18.8 17 17M7 7 5.2 5.2"/>',
-  swap: '<path d="M3.2 9.2h15.6"/><path d="m14.8 5.2 4 4-4 4"/><path d="M20.8 15.4H5.2"/><path d="m9.2 11.4-4 4 4 4"/>',
-  shield: '<path d="M12 2.8 4.6 5.6v6.1c0 4.4 3.1 8.1 7.4 9.5 4.3-1.4 7.4-5.1 7.4-9.5V5.6L12 2.8Z"/><path d="M9.6 11.6h4.8v3.9H9.6z"/><path d="M10.7 11.6v-1.2a1.3 1.3 0 0 1 2.6 0v1.2"/>',
-  umbrella: '<path d="M2.8 12.4a9.2 9.2 0 0 1 18.4 0Z"/><path d="M12 12.4v5.9a2.4 2.4 0 0 0 4.8 0"/>',
-  bank: '<path d="M2.6 9.8 12 4.2l9.4 5.6"/><path d="M5.4 10.6v8M9.8 10.6v8M14.2 10.6v8M18.6 10.6v8"/><path d="M3 19.4h18"/>',
-  gov: '<path d="M6.2 20.6V8.8h11.6v11.8"/><path d="M3.4 20.6h17.2"/><path d="M12 8.8V3.2"/><path d="M12 3.6h5.4l-1.7 1.8 1.7 1.8H12"/><path d="M9.6 12.4h1.4M13 12.4h1.4M9.6 15.8h1.4M13 15.8h1.4"/>',
-  plant: '<path d="M2.8 20.4V11l5 3.2V11l5 3.2V11l5 3.2v6.2z"/><path d="M17.8 14.2V6.6h3.4v13.8"/>',
-  it: '<path d="M2.8 4.8h18.4v11.4H2.8z"/><path d="M8.4 20.4h7.2M12 16.2v4.2"/><path d="m7 8.6 2.4 2.4L7 13.4"/><path d="M12.4 13.4h4.2"/>',
-};
+import { organization, website } from '../lib/seo';
 
 const jsonLd = JSON.stringify({
   '@context': 'https://schema.org',
   '@graph': [
-    {
-      '@type': 'Organization',
-      '@id': 'https://otktrans.ru/#organization',
-      name: 'ОТК',
-      legalName: 'ООО «ОТК»',
-      url: 'https://otktrans.ru/',
-      logo: 'https://otktrans.ru/logo.svg',
-      description: 'Корпоративное транспортное обслуживание: аренда автомобилей с водителем, поездки сотрудников по заявке, доставка корреспонденции, обслуживание первых лиц, TMS-платформа управления автопарком.',
-      email: 'info@otktrans.ru',
-      telephone: '+7-495-787-40-95',
-      foundingDate: '2015',
-      areaServed: 'RU',
-      taxID: '7704855189',
-      address: { '@type': 'PostalAddress', streetAddress: 'наб. Академика Туполева, д. 15 к. 22, помещ. 1н', addressLocality: 'Москва', postalCode: '105005', addressCountry: 'RU' },
-    },
+    organization,
+    website,
     {
       '@type': 'LocalBusiness',
       '@id': 'https://otktrans.ru/#localbusiness',
@@ -129,22 +20,64 @@ const jsonLd = JSON.stringify({
       url: 'https://otktrans.ru/',
       telephone: '+7-495-787-40-95',
       priceRange: '$$',
-      address: { '@type': 'PostalAddress', streetAddress: 'наб. Академика Туполева, д. 15 к. 22, помещ. 1н', addressLocality: 'Москва', postalCode: '105005', addressCountry: 'RU' },
-      openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '09:00', closes: '19:00' }],
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: 'наб. Академика Туполева, д. 15 к. 22, помещ. 1н',
+        addressLocality: 'Москва',
+        postalCode: '105005',
+        addressCountry: 'RU',
+      },
+      openingHoursSpecification: [
+        {
+          '@type': 'OpeningHoursSpecification',
+          dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+          opens: '09:00',
+          closes: '19:00',
+        },
+      ],
     },
     {
       '@type': 'FAQPage',
       '@id': 'https://otktrans.ru/#faq',
       mainEntity: [
-        { '@type': 'Question', name: 'Чем занимается ОТК?', acceptedAnswer: { '@type': 'Answer', text: 'ОТК оказывает корпоративные транспортные услуги: аренда автомобилей с водителем, аренда авто с экипажем по заявке, доставка корреспонденции, транспортное обслуживание первых лиц компании и TMS-платформа для управления поездками и расходами.' } },
-        { '@type': 'Question', name: 'Где работает ОТК?', acceptedAnswer: { '@type': 'Answer', text: 'Основная зона обслуживания — Москва и Московская область. Также ОТК обслуживает корпоративных клиентов в крупнейших городах России.' } },
-        { '@type': 'Question', name: 'Как оплачиваются услуги ОТК?', acceptedAnswer: { '@type': 'Answer', text: 'Все расчёты ведутся в безналичной форме по договору с юридическим лицом. Ежемесячно клиент получает акт, счёт-фактуру и детализированный отчёт по поездкам.' } },
-        { '@type': 'Question', name: 'Работает ли ОТК по 44-ФЗ и 223-ФЗ?', acceptedAnswer: { '@type': 'Answer', text: 'Да. ОТК участвует в конкурсах и аукционах по 44-ФЗ и 223-ФЗ, готовит пакет документов для закупочных процедур и заключает договоры на срок от 12 до 36 месяцев и более.' } },
+        {
+          '@type': 'Question',
+          name: 'Чем занимается ОТК?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'ОТК оказывает корпоративные транспортные услуги: аренда автомобилей с водителем, аренда авто с экипажем по заявке, доставка корреспонденции, транспортное обслуживание первых лиц компании и TMS-платформа для управления поездками и расходами.',
+          },
+        },
+        {
+          '@type': 'Question',
+          name: 'Где работает ОТК?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'Основная зона обслуживания — Москва и Московская область. Также ОТК обслуживает корпоративных клиентов в крупнейших городах России.',
+          },
+        },
+        {
+          '@type': 'Question',
+          name: 'Как оплачиваются услуги ОТК?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'Все расчёты ведутся в безналичной форме по договору с юридическим лицом. Ежемесячно клиент получает акт, счёт-фактуру и детализированный отчёт по поездкам.',
+          },
+        },
+        {
+          '@type': 'Question',
+          name: 'Работает ли ОТК по 44-ФЗ и 223-ФЗ?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'Да. ОТК участвует в конкурсах и аукционах по 44-ФЗ и 223-ФЗ, готовит пакет документов для закупочных процедур и заключает договоры на срок от 12 до 36 месяцев и более.',
+          },
+        },
       ],
     },
   ],
 });
 ---
+
 <BaseLayout
   title="ОТК — корпоративный транспорт: авто с водителем, аренда авто с экипажем в Москве"
   description="ОТК — транспортное обслуживание для бизнеса: аренда автомобилей с водителем, поездки сотрудников по заявке, доставка корреспонденции, обслуживание первых лиц и TMS-платформа. Москва, область и города России. Безналичный расчёт, работа по 44-ФЗ и 223-ФЗ."
@@ -155,264 +88,1084 @@ const jsonLd = JSON.stringify({
   active="home"
   jsonLd={jsonLd}
 >
-  <Hero />
-
-  <!-- ═══ photo band ═══════════════════════════════════════════════════════ -->
-  <section class="mg-band">
-    <div class="mg-band-grid">
-      <div class="mg-band-txt">
-        <h2 class="mg-h2">{t('Более 10 лет на рынке — и только лучшие водители за рулём')}</h2>
-        <div class="mg-band-stats">
-          {bandStats.map(([big, small]) => (
-            <div class="mg-bs">
-              <div class="mg-bs-n">{big}</div>
-              <div class="mg-bs-s">{small}</div>
-            </div>
-          ))}
-        </div>
-      </div>
-      <div class="mg-band-img">
-        <Image
-          src={img('1728469876516-17a32611eb24.jpg')}
-          alt="Современный электромобиль китайского бренда на площадке автопарка"
-          widths={[640, 960, 1440, 1920]}
-          sizes="(min-width: 1000px) 56vw, 100vw"
-          loading="eager"
-          fetchpriority="high"
-        />
-      </div>
-    </div>
-  </section>
-
-  <!-- ═══ 01 · Услуги — departures board ═══════════════════════════════════ -->
-  <section id="services" class="mg-sec">
-    <div class="mg-wrap">
-      <SectionHead kicker="01 · Услуги" title="Пять форматов транспортного обслуживания" />
-
-      <div class="mg-board">
-        {services.map((s) => (
-          <a class="mg-row" href={s.href}>
-            <span class="mg-row-n">{s.n}</span>
-            <span class="mg-row-main">
-              <span class="mg-row-t">{s.title}</span>
-              <span class="mg-row-b">{s.body}</span>
-            </span>
-            <span class="mg-row-go">{t('Подробнее ›')}</span>
-          </a>
-        ))}
-        <a class="mg-row mg-row-flag" href={tms.href}>
-          <span class="mg-row-n">{tms.n}</span>
-          <span class="mg-row-main">
-            <span class="mg-micro mg-flag-k">{tms.flag}</span>
-            <span class="mg-row-t">{tms.title}</span>
-            <span class="mg-row-b">{tms.body}</span>
-            <span class="mg-tags">
-              {tms.tags.map((tag) => <span class="mg-tag">{tag}</span>)}
-            </span>
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-panel">
+        <canvas id="map" aria-hidden="true"></canvas>
+        <div class="hero-bar mono">
+          <span>Корпоративный транспорт · Москва и регионы России</span>
+          <span class="live">
+            <i class="dot"></i>Диспетчерская 24/7 · <time id="msk">--:--:--</time> МСК
           </span>
-          <span class="mg-row-go">{t('Открыть платформу ›')}</span>
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <!-- ═══ 02 · Как мы работаем — the route diagram ═════════════════════════ -->
-  <section class="mg-sec">
-    <div class="mg-wrap">
-      <SectionHead kicker="02 · Как мы работаем" title="От заявки до маршрута — четыре шага" />
-
-      <div class="mg-route" data-route>
-        <ol class="mg-stops">
-          {steps.map((st, i) => (
-            <li class="mg-stop">
-              <span class="mg-stop-n">{st.n}</span>
-              <span class="mg-stop-track" aria-hidden="true">
-                {i === steps.length - 1 && <span class="mg-stop-arrow"></span>}
-              </span>
-              <h3 class="mg-stop-t">{st.title}</h3>
-              <p class="mg-stop-b">{st.body}</p>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </div>
-  </section>
-
-  <!-- ═══ 03 · Безопасность — pictogram matrix ═════════════════════════════ -->
-  <section id="safety" class="mg-sec">
-    <div class="mg-wrap">
-      <SectionHead kicker="03 · Безопасность" title="Контроль на каждом уровне" />
-
-      <div class="mg-matrix mg-matrix-3">
-        {safety.map((c) => (
-          <div class="mg-cell">
-            <svg class="mg-ic" viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="miter" aria-hidden="true" focusable="false">
-              <Fragment set:html={ico[c.ic]} />
-            </svg>
-            <h3 class="mg-cell-t">{c.title}</h3>
-            <p class="mg-cell-b">{c.body}</p>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- ═══ 04 · Технологии — TMS + schematic board ══════════════════════════ -->
-  <section id="tms" class="mg-sec">
-    <div class="mg-wrap">
-      <SectionHead kicker="04 · Технологии" />
-
-      <div class="mg-split">
-        <div class="mg-split-txt">
-          <h2 class="mg-h2">{t('TMS-платформа для управления автопарком')}</h2>
-          <p class="mg-body">{t('Собственная система ОТК заменяет переписку и таблицы: заявки на поездку, маршруты, лимиты по подразделениям, статус машин на линии и закрывающие документы — в одном интерфейсе.')}</p>
-          <ul class="mg-list">
-            {tmsBullets.map((li) => (
-              <li><span class="mg-bullet" aria-hidden="true"></span><span>{li}</span></li>
-            ))}
-          </ul>
-          <a class="mg-btn mg-btn-dark" href="/uslugi/tms/">{t('Как устроена платформа')}</a>
         </div>
-
-        <figure class="mg-fig">
-          <div class="mg-panel">
-            <div class="mg-panel-h">
-              <span class="mg-micro">{t('Автомобили на линии')}</span>
-              <span class="mg-panel-time">{t('сегодня, 09:42')}</span>
-            </div>
-            <div class="mg-panel-scroll" tabindex="0" role="region" aria-label="Автомобили на линии">
-              <table class="mg-table mg-table-wide">
-                <thead>
-                  <tr><th>{t('Борт')}</th><th>{t('Маршрут')}</th><th>{t('Водитель')}</th><th>{t('Статус')}</th></tr>
-                </thead>
-                <tbody>
-                  {tmsRows.map((r) => (
-                    <tr>
-                      <td class="mg-num">{r.board}</td>
-                      <td>{r.route}</td>
-                      <td>{r.driver}</td>
-                      <td><span class={`mg-st mg-st-${r.st}`}>{r.status}</span></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+        <div class="hero-copy">
+          <h1>
+            Транспортное обслуживание бизнеса <em>под&nbsp;ключ</em>
+          </h1>
+          <p class="lead">
+            Автомобили с водителями, поездки сотрудников по заявке, доставка корреспонденции и собственная TMS-платформа
+            для контроля поездок и расходов. Договор, закрывающие документы и безналичный расчёт.
+          </p>
+          <div class="cta">
+            <a class="btn btn-light" href="https://t.me/otktrans" target="_blank" rel="noopener">
+              <svg>
+                <use href="#i-tg" />
+              </svg>
+              Написать в Telegram
+            </a>
+            <a class="btn btn-line" href="tel:+74957874095">
+              Позвонить <span>+7 (495) 787-40-95</span>
+            </a>
           </div>
-          <figcaption class="mg-figcap">{t('Схематичное представление интерфейса TMS ОТК')}</figcaption>
+          <p class="note">
+            Отвечаем в течение 15 минут в рабочее время. Расчёт по вашей маршрутной программе — за один день.
+          </p>
+        </div>
+        <div class="hero-foot mono">
+          <span class="feed" id="feed">
+            Шереметьево: подача · Mercedes
+          </span>
+          <span class="legend">
+            <span data-s="line">
+              <i></i>на линии
+            </span>
+            <span data-s="wait">
+              <i></i>подача
+            </span>
+            <span data-s="free">
+              <i></i>резерв
+            </span>
+            <span>схема, данные демонстрационные</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="facts">
+        <p class="facts-say">Более 10 лет на рынке — и только лучшие водители за рулём</p>
+        <dl class="facts-grid">
+          <div>
+            <dt>
+              <span data-count="10">10</span>+ лет
+            </dt>
+            <dd>на рынке корпоративных перевозок</dd>
+          </div>
+          <div>
+            <dt>
+              <span data-count="150">150</span>+
+            </dt>
+            <dd>сотрудников: водители, логисты, диспетчеры, механики в штате</dd>
+          </div>
+          <div>
+            <dt>
+              <span data-count="500">500</span>+
+            </dt>
+            <dd>автомобилей в управлении по договорам с клиентами</dd>
+          </div>
+          <div>
+            <dt>Вся Россия</dt>
+            <dd>Москва, область и крупнейшие города страны</dd>
+          </div>
+          <div>
+            <dt>24/7</dt>
+            <dd>диспетчерская служба</dd>
+          </div>
+          <div>
+            <dt>
+              <span data-count="15">15</span> мин
+            </dt>
+            <dd>среднее время подачи в центре</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="formaty">
+    <div class="wrap">
+      <p class="mark mono">
+        <b>01</b>
+        <span>Услуги</span>
+      </p>
+      <div class="sec-top">
+        <h2>Пять форматов транспортного обслуживания</h2>
+        <p class="sec-lead">
+          Форматы собираются в одну маршрутную программу и один договор. Выберите услугу — покажем, что входит и на
+          каких условиях.
+        </p>
+      </div>
+      <div class="svc">
+        <div class="svc-tabs" role="tablist" aria-label="Форматы обслуживания">
+          <button role="tab" id="svc-t1" aria-controls="svc-p1" aria-selected="true">
+            <i>01</i>
+            <b>Автомобиль с водителем</b>
+            <small>
+              Закреплённая машина и проверенный водитель под маршрутную программу компании: подача к офису, разъезды,
+              встречи, аэропорты.
+            </small>
+          </button>
+          <button role="tab" id="svc-t2" aria-controls="svc-p2" aria-selected="false" tabindex="-1">
+            <i>02</i>
+            <b>Аренда авто с экипажем по заявке</b>
+            <small>
+              Поездки сотрудников по заявке или по правилам компании: лимиты, центры затрат, безналичный расчёт и единый
+              отчёт в конце месяца.
+            </small>
+          </button>
+          <button role="tab" id="svc-t3" aria-controls="svc-p3" aria-selected="false" tabindex="-1">
+            <i>03</i>
+            <b>Обслуживание первых лиц</b>
+            <small>
+              Представительский класс, персональный водитель с опытом работы с руководителями, конфиденциальность и
+              точность до минуты.
+            </small>
+          </button>
+          <button role="tab" id="svc-t4" aria-controls="svc-p4" aria-selected="false" tabindex="-1">
+            <i>04</i>
+            <b>Перевозка корреспонденции</b>
+            <small>
+              Ежедневные маршруты между офисами, отделениями и контрагентами: документы, ценные пакеты, курьерская
+              логистика по расписанию.
+            </small>
+          </button>
+          <button role="tab" id="svc-t5" aria-controls="svc-p5" aria-selected="false" tabindex="-1">
+            <i>05</i>
+            <b>
+              TMS-платформа ОТК<em>ФЛАГМАН</em>
+            </b>
+            <small>
+              Собственная система управления автопарком: заявки, маршруты, ГЛОНАСС-трекинг, лимиты и выгрузка отчётов в
+              один клик.
+            </small>
+          </button>
+        </div>
+        <div class="svc-panels">
+          <article class="svc-panel" role="tabpanel" id="svc-p1" aria-labelledby="svc-t1">
+            <p class="mono svc-no">Формат 01 из 05 · помесячно</p>
+            <p class="svc-lead">
+              За компанией закрепляется автомобиль и постоянный водитель, который знает ваши маршруты, регламенты и
+              людей. Формат для ежедневных разъездов, обслуживания офиса, встреч в аэропортах и работы по расписанию —
+              без собственного парка и штата водителей.
+            </p>
+            <div class="svc-cols">
+              <div>
+                <h4 class="mono">Что входит</h4>
+                <ul class="tick">
+                  <li>Закреплённый автомобиль класса от комфорта до представительского и постоянный водитель</li>
+                  <li>Смены 8, 10, 12 часов или круглосуточное дежурство — по вашему графику</li>
+                  <li>Подмена автомобиля и водителя того же класса в день обращения</li>
+                  <li>Топливо, мойка, плановое ТО, страхование и налоги — полностью на стороне ОТК</li>
+                  <li>Путевые листы, предрейсовый медосмотр и контроль выпуска на линию</li>
+                </ul>
+              </div>
+              <div>
+                <h4 class="mono">Условия</h4>
+                <dl class="spec">
+                  <div>
+                    <dt>Класс автомобиля</dt>
+                    <dd>Комфорт · Бизнес · Представительский</dd>
+                  </div>
+                  <div>
+                    <dt>Минимальный срок</dt>
+                    <dd>от 1 месяца</dd>
+                  </div>
+                  <div>
+                    <dt>График</dt>
+                    <dd>по маршрутной программе клиента</dd>
+                  </div>
+                  <div>
+                    <dt>Оплата</dt>
+                    <dd>безналичная, помесячно</dd>
+                  </div>
+                  <div>
+                    <dt>Документы</dt>
+                    <dd>договор, акт, счёт-фактура, отчёт по поездкам</dd>
+                  </div>
+                </dl>
+              </div>
+            </div>
+            <p class="svc-for">
+              <b class="mono">Кому подходит</b>
+              <span>
+                Топ-менеджерам среднего бизнеса и крупных корпораций, которым нужен предсказуемый персональный транспорт
+                без содержания собственного парка, штата водителей и головной боли с ТО и документами.
+              </span>
+            </p>
+            <div class="svc-links">
+              <a class="btn btn-primary" href="/kontakty/">
+                Заказать расчёт
+                <svg>
+                  <use href="#i-arrow" />
+                </svg>
+              </a>
+              <a class="btn btn-ghost" href="/uslugi/arenda-avto-s-voditelem/">
+                Подробнее об услуге
+              </a>
+            </div>
+          </article>
+          <article class="svc-panel" role="tabpanel" id="svc-p2" aria-labelledby="svc-t2" hidden>
+            <p class="mono svc-no">Формат 02 из 05 · по заявке</p>
+            <p class="svc-lead">
+              Разовые поездки сотрудников без наличных и авансовых отчётов: заявка через координатора или личный
+              кабинет, поездка закрывается в общий счёт компании. Юридически это аренда транспортного средства с
+              экипажем по договору — прозрачно и по безналу.
+            </p>
+            <div class="svc-cols">
+              <div>
+                <h4 class="mono">Что входит</h4>
+                <ul class="tick">
+                  <li>Поездки по заявке через координатора или личный кабинет — 7 дней в неделю</li>
+                  <li>Правила и лимиты по подразделениям, согласование дорогих поездок</li>
+                  <li>Развоз сотрудников после смены и ночные поездки</li>
+                  <li>Трансферы в аэропорты и на вокзалы со встречей с табличкой</li>
+                  <li>Детализация по каждой поездке: сотрудник, маршрут, время, стоимость</li>
+                </ul>
+              </div>
+              <div>
+                <h4 class="mono">Условия</h4>
+                <dl class="spec">
+                  <div>
+                    <dt>Формат</dt>
+                    <dd>по заявке, 7 дней в неделю</dd>
+                  </div>
+                  <div>
+                    <dt>Подача</dt>
+                    <dd>от 20 минут в пределах МКАД</dd>
+                  </div>
+                  <div>
+                    <dt>Тарификация</dt>
+                    <dd>по маршруту или по времени</dd>
+                  </div>
+                  <div>
+                    <dt>Оплата</dt>
+                    <dd>постоплата по счёту, без наличных</dd>
+                  </div>
+                  <div>
+                    <dt>Отчётность</dt>
+                    <dd>ежемесячная выгрузка в Excel</dd>
+                  </div>
+                </dl>
+              </div>
+            </div>
+            <p class="svc-for">
+              <b class="mono">Кому подходит</b>
+              <span>
+                Компаниям, где сотрудникам регулярно нужны разовые поездки — встречи, развоз после смены, аэропорты — и
+                важны контроль расходов, лимиты и отсутствие наличных и авансовых отчётов.
+              </span>
+            </p>
+            <div class="svc-links">
+              <a class="btn btn-primary" href="/kontakty/">
+                Заказать расчёт
+                <svg>
+                  <use href="#i-arrow" />
+                </svg>
+              </a>
+              <a class="btn btn-ghost" href="/uslugi/arenda-avto-s-ekipazhem/">
+                Подробнее об услуге
+              </a>
+            </div>
+          </article>
+          <article class="svc-panel" role="tabpanel" id="svc-p3" aria-labelledby="svc-t3" hidden>
+            <p class="mono svc-no">Формат 03 из 05 · персонально</p>
+            <p class="svc-lead">
+              Персональный водитель представительского класса для собственника, генерального директора или
+              топ-менеджмента. Отбор водителя согласуется с вами, все сотрудники проходят проверку и подписывают
+              соглашение о неразглашении.
+            </p>
+            <div class="svc-cols">
+              <div>
+                <h4 class="mono">Что входит</h4>
+                <ul class="tick">
+                  <li>Представительский класс: Mercedes, Hongqi, Zeekr; водители со стажем от 10 лет</li>
+                  <li>Гибкий график, дежурство вне рабочего времени и по выходным</li>
+                  <li>Планирование дня совместно с помощником руководителя</li>
+                  <li>Постоянная подмена того же класса без потери качества сервиса</li>
+                  <li>NDA и проверка каждого водителя службой безопасности</li>
+                </ul>
+              </div>
+              <div>
+                <h4 class="mono">Условия</h4>
+                <dl class="spec">
+                  <div>
+                    <dt>Класс автомобиля</dt>
+                    <dd>Представительский, VIP (Mercedes, Hongqi, Zeekr)</dd>
+                  </div>
+                  <div>
+                    <dt>Водитель</dt>
+                    <dd>персональный, согласуется с клиентом</dd>
+                  </div>
+                  <div>
+                    <dt>Конфиденциальность</dt>
+                    <dd>NDA, проверка службой безопасности</dd>
+                  </div>
+                  <div>
+                    <dt>График</dt>
+                    <dd>по согласованию, включая 24/7</dd>
+                  </div>
+                  <div>
+                    <dt>Минимальный срок</dt>
+                    <dd>от 1 месяца</dd>
+                  </div>
+                </dl>
+              </div>
+            </div>
+            <p class="svc-for">
+              <b class="mono">Кому подходит</b>
+              <span>
+                Собственникам, генеральным директорам и топ-менеджменту, которым важны представительский уровень,
+                надёжность, конфиденциальность и водитель, которого можно согласовать под себя.
+              </span>
+            </p>
+            <div class="svc-links">
+              <a class="btn btn-primary" href="/kontakty/">
+                Заказать расчёт
+                <svg>
+                  <use href="#i-arrow" />
+                </svg>
+              </a>
+              <a class="btn btn-ghost" href="/uslugi/pervye-lica/">
+                Подробнее об услуге
+              </a>
+            </div>
+          </article>
+          <article class="svc-panel" role="tabpanel" id="svc-p4" aria-labelledby="svc-t4" hidden>
+            <p class="mono svc-no">Формат 04 из 05 · по расписанию</p>
+            <p class="svc-lead">
+              Ежедневные закреплённые маршруты между офисами, отделениями, архивом и контрагентами. Документы едут по
+              расписанию, а не «когда получится», и каждая передача фиксируется.
+            </p>
+            <div class="svc-cols">
+              <div>
+                <h4 class="mono">Что входит</h4>
+                <ul class="tick">
+                  <li>Круговые маршруты 1–3 раза в день по расписанию</li>
+                  <li>Опись, реестр передачи и подтверждение получения</li>
+                  <li>Перевозка ценных пакетов и работа с банковской документацией</li>
+                  <li>Срочные доставки вне маршрута в течение дня</li>
+                  <li>ГЛОНАСС-контроль автомобиля и истории передач</li>
+                </ul>
+              </div>
+              <div>
+                <h4 class="mono">Условия</h4>
+                <dl class="spec">
+                  <div>
+                    <dt>Формат</dt>
+                    <dd>закреплённый маршрут и водитель</dd>
+                  </div>
+                  <div>
+                    <dt>Частота</dt>
+                    <dd>ежедневно или по графику клиента</dd>
+                  </div>
+                  <div>
+                    <dt>Зона</dt>
+                    <dd>Москва, область, межгород по согласованию</dd>
+                  </div>
+                  <div>
+                    <dt>Контроль</dt>
+                    <dd>ГЛОНАСС-трекинг, реестр передач</dd>
+                  </div>
+                  <div>
+                    <dt>Оплата</dt>
+                    <dd>фиксированная стоимость маршрута</dd>
+                  </div>
+                </dl>
+              </div>
+            </div>
+            <p class="svc-for">
+              <b class="mono">Кому подходит</b>
+              <span>
+                Страховым компаниям, банкам и финансовым организациям, а также FMCG — всем, у кого ежедневный
+                документооборот между офисами и контрагентами требует расписания, контроля и подтверждения передач.
+              </span>
+            </p>
+            <div class="svc-links">
+              <a class="btn btn-primary" href="/kontakty/">
+                Заказать расчёт
+                <svg>
+                  <use href="#i-arrow" />
+                </svg>
+              </a>
+              <a class="btn btn-ghost" href="/uslugi/perevozka-korrespondencii/">
+                Подробнее об услуге
+              </a>
+            </div>
+          </article>
+          <article class="svc-panel" role="tabpanel" id="svc-p5" aria-labelledby="svc-t5" hidden>
+            <p class="mono svc-no">Формат 05 из 05 · флагман</p>
+            <p class="svc-lead">
+              Собственная система ОТК закрывает весь цикл: заявка — назначение автомобиля — исполнение — отчёт.
+              Подключается вместе с обслуживанием: отдельная интеграция и обучение сотрудников не требуются.
+            </p>
+            <div class="svc-cols">
+              <div>
+                <h4 class="mono">Что входит</h4>
+                <ul class="tick">
+                  <li>Заявки и согласование: очередь заявок и свободные машины у координатора</li>
+                  <li>ГЛОНАСС/GPS-мониторинг: положение, время подачи, пробег и простои</li>
+                  <li>Приложение водителя: подача, связь и статусы поездок</li>
+                  <li>Бюджет и лимиты: центры затрат, предупреждения о перерасходе</li>
+                  <li>Встроенные топливные карты и парковки, оплата штрафов</li>
+                  <li>Скоринг аварийности и риска вождения водителей</li>
+                  <li>Отчёты и закрывающие документы в Excel</li>
+                </ul>
+              </div>
+              <div>
+                <h4 class="mono">Условия</h4>
+                <dl class="spec">
+                  <div>
+                    <dt>Подключение</dt>
+                    <dd>вместе с обслуживанием ОТК</dd>
+                  </div>
+                  <div>
+                    <dt>Интеграция</dt>
+                    <dd>не требуется, обучение минимально</dd>
+                  </div>
+                  <div>
+                    <dt>Мониторинг</dt>
+                    <dd>ГЛОНАСС/GPS в реальном времени</dd>
+                  </div>
+                  <div>
+                    <dt>Контроль расходов</dt>
+                    <dd>центры затрат, лимиты, топливные карты, штрафы</dd>
+                  </div>
+                  <div>
+                    <dt>Отчётность</dt>
+                    <dd>выгрузка в Excel, закрывающие документы</dd>
+                  </div>
+                </dl>
+              </div>
+            </div>
+            <p class="svc-for">
+              <b class="mono">Кому подходит</b>
+              <span>
+                Среднему и крупному бизнесу со своим автопарком, которому нужны оптимизация и прозрачный контроль
+                внутренних парков — расходы, маршруты, водители и документы в одной системе.
+              </span>
+            </p>
+            <div class="svc-links">
+              <a class="btn btn-primary" href="#tms">
+                Посмотреть платформу
+                <svg>
+                  <use href="#i-arrow" />
+                </svg>
+              </a>
+              <a class="btn btn-ghost" href="/uslugi/tms/">
+                Подробнее об услуге
+              </a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="process">
+    <div class="wrap">
+      <p class="mark mono">
+        <b>02</b>
+        <span>Как мы работаем</span>
+      </p>
+      <div class="sec-top">
+        <h2>От заявки до маршрута — четыре шага</h2>
+        <p class="sec-lead">
+          Расчёт готовим за один рабочий день. Стандартный запуск обслуживания занимает от 3 до 10 рабочих дней в
+          зависимости от объёма парка.
+        </p>
+      </div>
+      <ol class="route">
+        <li>
+          <b>01</b>
+          <h3>Бриф и расчёт</h3>
+          <p>
+            Собираем маршрутную программу, класс автомобилей и график. Готовим коммерческое предложение за 1 рабочий
+            день.
+          </p>
+          <span class="mono">КП за 1 рабочий день</span>
+        </li>
+        <li>
+          <b>02</b>
+          <h3>Договор</h3>
+          <p>
+            Собственная юридическая служба готовит договор в кратчайшие сроки — по итогам переговоров, конкурса или
+            аукциона.
+          </p>
+          <span class="mono">Несколько дней</span>
+        </li>
+        <li>
+          <b>03</b>
+          <h3>Запуск</h3>
+          <p>
+            За клиентом закрепляются автомобили и водители, подключается TMS, назначается персональный менеджер по
+            транспорту.
+          </p>
+          <span class="mono">3–10 рабочих дней</span>
+        </li>
+        <li>
+          <b>04</b>
+          <h3>Контроль</h3>
+          <p>
+            Ежедневный контроль выхода на линию, диспетчеризация, оптимизация маршрутов и прозрачная отчётность по
+            каждой поездке.
+          </p>
+          <span class="mono">Ежедневно</span>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="sec" id="bezopasnost">
+    <div class="wrap">
+      <p class="mark mono">
+        <b>03</b>
+        <span>Безопасность</span>
+      </p>
+      <div class="sec-top">
+        <h2>Контроль на каждом уровне</h2>
+        <p class="sec-lead">
+          Шесть уровней контроля: от допуска водителя к рейсу до страхования парка и подмены в тот же день.
+        </p>
+      </div>
+      <div class="safe-grid">
+        <article class="safe spot">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 1 1 13 0C18.500 15.400 12 21 12 21z" />
+            <circle cx="12" cy="10.5" r="2.3" />
+          </svg>
+          <h3>ГЛОНАСС-мониторинг</h3>
+          <p>
+            Все автомобили на линии видны в системе: положение, маршрут, скорость, простои. Клиент получает доступ к
+            трекингу своих машин.
+          </p>
+          <span class="mono">Трекинг для клиента</span>
+        </article>
+        <article class="safe spot">
+          <svg viewBox="0 0 24 24">
+            <rect x="3.5" y="5" width="17" height="14" rx="2" />
+            <path d="M12 9v6M9 12h6" />
+          </svg>
+          <h3>Медконтроль водителей</h3>
+          <p>
+            Предрейсовые и послерейсовые осмотры, регулярное медицинское освидетельствование, контроль режима труда и
+            отдыха.
+          </p>
+          <span class="mono">Осмотр до и после рейса</span>
+        </article>
+        <article class="safe spot">
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="3.2" />
+            <path d="M12 3v2.500M12 18.500V21M3 12h2.500M18.500 12H21M5.600 5.600l1.800 1.800M16.600 16.600l1.800 1.800M18.400 5.600l-1.800 1.800M7.400 16.600l-1.800 1.800" />
+          </svg>
+          <h3>Техобслуживание и выпуск на линию</h3>
+          <p>
+            Плановое ТО у официальных сервисов, штатные механики, ежедневный контроль технического состояния и отметка о
+            выпуске.
+          </p>
+          <span class="mono">Отметка о выпуске ежедневно</span>
+        </article>
+        <article class="safe spot">
+          <svg viewBox="0 0 24 24">
+            <path d="M4 8h14l-3.500-3.500M20 16H6l3.500 3.500" />
+          </svg>
+          <h3>Подмена без простоя</h3>
+          <p>Резерв автомобилей и водителей: при поломке, ДТП или болезни замена выходит на маршрут в тот же день.</p>
+          <span class="mono">Замена в тот же день</span>
+        </article>
+        <article class="safe spot">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 3l7.500 2.800v5.400c0 4.600-3.200 8-7.500 9.800-4.300-1.800-7.500-5.200-7.500-9.800V5.800L12 3z" />
+            <rect x="9.500" y="11" width="5" height="4" rx="1" />
+            <path d="M10.500 11V9.800a1.500 1.500 0 0 1 3 0V11" />
+          </svg>
+          <h3>Конфиденциальность</h3>
+          <p>
+            NDA с клиентом и с каждым водителем, проверка службой безопасности, работа с закрытыми маршрутами и первыми
+            лицами.
+          </p>
+          <span class="mono">NDA с каждым водителем</span>
+        </article>
+        <article class="safe spot">
+          <svg viewBox="0 0 24 24">
+            <path d="M3.500 12a8.500 8.500 0 0 1 17 0H3.500zM12 12v6.200a2 2 0 0 0 4 0M12 3.500v-1" />
+          </svg>
+          <h3>Страхование и чистота</h3>
+          <p>
+            ОСАГО и КАСКО на весь парк, страхование ответственности перед пассажирами, ежедневная уборка и санобработка
+            салона.
+          </p>
+          <span class="mono">ОСАГО и КАСКО на весь парк</span>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="tms">
+    <div class="wrap">
+      <p class="mark mono">
+        <b>04</b>
+        <span>Технологии</span>
+      </p>
+      <div class="tms">
+        <div class="tms-copy">
+          <h2>TMS-платформа для управления автопарком</h2>
+          <p>
+            Собственная система ОТК заменяет переписку и таблицы: заявки на поездку, маршруты, лимиты по подразделениям,
+            статус машин на линии и закрывающие документы — в одном интерфейсе.
+          </p>
+          <ol class="tms-list">
+            <li>Заявка на автомобиль за 30 секунд: сотрудник из веб-формы, координатор — списком</li>
+            <li>Онлайн-карта с положением автомобилей и фактическим временем подачи</li>
+            <li>Лимиты и правила: центры затрат, согласование, контроль перерасхода</li>
+            <li>Отчёты за период в Excel: по сотруднику, подразделению, маршруту и стоимости</li>
+          </ol>
+          <a class="btn btn-ghost" href="/uslugi/tms/">
+            Как устроена платформа
+            <svg>
+              <use href="#i-arrow" />
+            </svg>
+          </a>
+        </div>
+        <figure class="board">
+          <header>
+            <b>Автомобили на линии</b>
+            <span class="mono">
+              сегодня, <time id="board-time">09:42</time> МСК
+            </span>
+          </header>
+          <div class="filters mono" role="group" aria-label="Фильтр по статусу">
+            <button type="button" data-f="all" aria-pressed="true">
+              Все<b>5</b>
+            </button>
+            <button type="button" data-f="line" aria-pressed="false">
+              На линии<b>2</b>
+            </button>
+            <button type="button" data-f="wait" aria-pressed="false">
+              Подача<b>1</b>
+            </button>
+            <button type="button" data-f="free" aria-pressed="false">
+              Резерв<b>1</b>
+            </button>
+            <button type="button" data-f="svc" aria-pressed="false">
+              Сервис<b>1</b>
+            </button>
+          </div>
+          <div class="board-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Автомобиль</th>
+                  <th scope="col">Маршрут</th>
+                  <th scope="col">Водитель</th>
+                  <th scope="col">Статус</th>
+                </tr>
+              </thead>
+              <tbody id="board-rows">
+                <tr data-s="line">
+                  <td>
+                    <span class="veh">
+                      <svg>
+                        <use href="#i-sedan" />
+                      </svg>
+                      <span>
+                        <b>Toyota</b>
+                        <small>бизнес</small>
+                      </span>
+                    </span>
+                  </td>
+                  <td>
+                    <span>Офис → Сити</span>
+                    <i class="trk">
+                      <i></i>
+                    </i>
+                  </td>
+                  <td>Иванов А.</td>
+                  <td>
+                    <span class="st">на линии</span>
+                  </td>
+                </tr>
+                <tr data-s="line">
+                  <td>
+                    <span class="veh">
+                      <svg>
+                        <use href="#i-sedan" />
+                      </svg>
+                      <span>
+                        <b>Lada</b>
+                        <small>эконом</small>
+                      </span>
+                    </span>
+                  </td>
+                  <td>
+                    <span>Корреспонденция, круг 2</span>
+                    <i class="trk">
+                      <i></i>
+                    </i>
+                  </td>
+                  <td>Петров С.</td>
+                  <td>
+                    <span class="st">на линии</span>
+                  </td>
+                </tr>
+                <tr data-s="wait">
+                  <td>
+                    <span class="veh">
+                      <svg>
+                        <use href="#i-sedan" />
+                      </svg>
+                      <span>
+                        <b>Mercedes</b>
+                        <small>представительский</small>
+                      </span>
+                    </span>
+                  </td>
+                  <td>
+                    <span>Шереметьево, встреча</span>
+                    <i class="trk">
+                      <i></i>
+                    </i>
+                  </td>
+                  <td>Сафин Р.</td>
+                  <td>
+                    <span class="st">подача</span>
+                  </td>
+                </tr>
+                <tr data-s="free">
+                  <td>
+                    <span class="veh">
+                      <svg>
+                        <use href="#i-sedan" />
+                      </svg>
+                      <span>
+                        <b>Volkswagen</b>
+                        <small>комфорт</small>
+                      </span>
+                    </span>
+                  </td>
+                  <td>
+                    <span>Резерв</span>
+                  </td>
+                  <td>—</td>
+                  <td>
+                    <span class="st">свободен</span>
+                  </td>
+                </tr>
+                <tr data-s="svc">
+                  <td>
+                    <span class="veh">
+                      <svg>
+                        <use href="#i-sedan" />
+                      </svg>
+                      <span>
+                        <b>Geely</b>
+                        <small>эконом</small>
+                      </span>
+                    </span>
+                  </td>
+                  <td>
+                    <span>Плановое ТО</span>
+                  </td>
+                  <td>—</td>
+                  <td>
+                    <span class="st">сервис</span>
+                  </td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr class="none" id="board-none" hidden>
+                  <td colspan="4">Сейчас автомобилей с таким статусом нет</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+          <figcaption>
+            Схематичное представление интерфейса TMS ОТК. Автомобили, маршруты и фамилии — демонстрационные.
+          </figcaption>
         </figure>
       </div>
     </div>
   </section>
 
-  <!-- ═══ Отрасли — pictogram-and-label matrix ═════════════════════════════ -->
-  <section class="mg-sec">
-    <div class="mg-wrap">
-      <SectionHead kicker="Отрасли" title="Отрасли, которые обслуживает ОТК" />
-
-      <div class="mg-matrix mg-matrix-4">
-        {industries.map((ind) => (
-          <div class="mg-cell">
-            <div class="mg-cell-head">
-              <span class="mg-cell-n">{ind.n}</span>
-              <svg class="mg-ic" viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="miter" aria-hidden="true" focusable="false">
-                <Fragment set:html={ico[ind.ic]} />
-              </svg>
-            </div>
-            <h3 class="mg-cell-t">{ind.title}</h3>
-            <p class="mg-cell-b">{ind.body}</p>
-          </div>
-        ))}
+  <section class="sec" id="otrasli">
+    <div class="wrap">
+      <p class="mark mono">
+        <b>05</b>
+        <span>Отрасли</span>
+      </p>
+      <div class="sec-top">
+        <h2>Отрасли, которые обслуживает ОТК</h2>
+        <p class="sec-lead">
+          Услугами ОТК пользуются банки, государственные корпорации, акционерные общества, производственные и торговые
+          компании.
+        </p>
       </div>
+      <ul class="ind">
+        <li>
+          <i class="mono">01</i>
+          <h3>Банки и финсектор</h3>
+          <p>Обслуживание отделений, инкассационные и курьерские маршруты документов</p>
+        </li>
+        <li>
+          <i class="mono">02</i>
+          <h3>Госкорпорации</h3>
+          <p>Закрытые маршруты, допуски, работа по 223-ФЗ и 44-ФЗ</p>
+        </li>
+        <li>
+          <i class="mono">03</i>
+          <h3>Промышленные холдинги</h3>
+          <p>Развоз смен, обслуживание филиалов в регионах</p>
+        </li>
+        <li>
+          <i class="mono">04</i>
+          <h3>ИТ и услуги</h3>
+          <p>Поездки по заявке, трансферы, поездки к клиентам</p>
+        </li>
+      </ul>
     </div>
   </section>
 
-  <!-- ═══ 05 · Кейсы ═══════════════════════════════════════════════════════ -->
-  <section class="mg-sec">
-    <div class="mg-wrap">
-      <SectionHead kicker="05 · Кейсы" title="Что меняется после перехода на ОТК" />
-
-      <div class="mg-stats">
-        {cases.map((c) => (
-          <div class="mg-stat">
-            <span class="mg-micro mg-stat-tag">{c.tag}</span>
-            <div class="mg-stat-n">{c.stat}</div>
-            <p class="mg-stat-b">{c.body}</p>
-          </div>
-        ))}
+  <section class="sec" id="rezultaty">
+    <div class="wrap">
+      <p class="mark mono">
+        <b>06</b>
+        <span>Кейсы</span>
+      </p>
+      <div class="sec-top">
+        <h2>Что меняется после перехода на ОТК</h2>
+        <p class="sec-lead">
+          Часть клиентов работает с нами по NDA, поэтому кейсы опубликованы без названий компаний. Отраслевые детали и
+          рекомендации предоставляем по запросу в рамках закупочных процедур.
+        </p>
       </div>
-      <a class="mg-btn mg-btn-dark mg-mt" href="/keysy/">{t('Все кейсы и отзывы')}</a>
-    </div>
-  </section>
-
-  <!-- ═══ 06 · FAQ — a numbered, ruled register ════════════════════════════ -->
-  <section id="faq" class="mg-sec">
-    <div class="mg-wrap">
-      <SectionHead kicker="06 · FAQ" title="Частые вопросы" />
-
-      <div class="mg-reg">
-        <div class="mg-reg-col">
-          {faqLeft.map((item, i) => (
-            <div class="mg-reg-item">
-              <span class="mg-reg-n">{'0' + (i + 1)}</span>
-              <div class="mg-reg-body">
-                <h3 class="mg-reg-q">{item.q}</h3>
-                <p class="mg-reg-a">{item.a}</p>
+      <div class="cases">
+        <article class="case spot">
+          <p class="mono">Банк из топ-20 · 40 автомобилей</p>
+          <h3>Отказ от собственного автопарка</h3>
+          <p class="case-n">
+            −<span data-count="23">23</span>%
+          </p>
+          <p>транспортных расходов за первый год за счёт объединения маршрутов и отказа от собственного парка.</p>
+          <details class="acc">
+            <summary>Задача, решение, результат</summary>
+            <dl class="case-story">
+              <div>
+                <dt class="mono">Задача</dt>
+                <dd>
+                  Содержание своего парка и штата водителей обходилось дороже рынка, а загрузка машин была
+                  неравномерной: часть простаивала, часть работала на износ.
+                </dd>
               </div>
-            </div>
-          ))}
-        </div>
-        <div class="mg-reg-col">
-          {faqRight.map((item, i) => (
-            <div class="mg-reg-item">
-              <span class="mg-reg-n">{'0' + (i + 4)}</span>
-              <div class="mg-reg-body">
-                <h3 class="mg-reg-q">{item.q}</h3>
-                <p class="mg-reg-a">{item.a}</p>
+              <div>
+                <dt class="mono">Решение</dt>
+                <dd>
+                  Провели аудит маршрутов, объединили пересекающиеся рейсы, перевели офисные разъезды на поездки по
+                  заявке, а регулярные маршруты — на закреплённые автомобили с водителями.
+                </dd>
               </div>
-            </div>
-          ))}
-        </div>
+              <div>
+                <dt class="mono">Результат</dt>
+                <dd>
+                  Транспортные расходы снизились на 23% за первый год, а кадровый и технический блок перестал заниматься
+                  автопарком.
+                </dd>
+              </div>
+            </dl>
+            <ul class="case-kpi">
+              <li>
+                <b>−23%</b>транспортных расходов
+              </li>
+              <li>
+                <b>40</b>автомобилей на обслуживании
+              </li>
+              <li>
+                <b>1</b>договор вместо штата водителей
+              </li>
+              <li>
+                <b>3 нед.</b>на полный переход
+              </li>
+            </ul>
+          </details>
+        </article>
+        <article class="case spot">
+          <p class="mono">Госкорпорация · 200+ поездок в день</p>
+          <h3>Обслуживание по 223-ФЗ без сбоев</h3>
+          <p class="case-n">
+            <span data-count="99.4">99,4</span>%
+          </p>
+          <p>поездок подано вовремя за год обслуживания, включая закрытые маршруты и работу в выходные.</p>
+          <details class="acc">
+            <summary>Задача, решение, результат</summary>
+            <dl class="case-story">
+              <div>
+                <dt class="mono">Задача</dt>
+                <dd>
+                  Обеспечить перевозку сотрудников и корреспонденции по закрытым маршрутам с жёсткими требованиями к
+                  документам, допускам и срокам подачи.
+                </dd>
+              </div>
+              <div>
+                <dt class="mono">Решение</dt>
+                <dd>
+                  Выиграли конкурс, согласовали состав водителей со службой безопасности заказчика, подключили
+                  ГЛОНАСС-контроль и ежедневную отчётность по каждому маршруту.
+                </dd>
+              </div>
+              <div>
+                <dt class="mono">Результат</dt>
+                <dd>99,4% поездок подано вовремя за год обслуживания, договор продлён на новый срок.</dd>
+              </div>
+            </dl>
+            <ul class="case-kpi">
+              <li>
+                <b>99,4%</b>поездок вовремя
+              </li>
+              <li>
+                <b>200+</b>поездок ежедневно
+              </li>
+              <li>
+                <b>223-ФЗ</b>закупочная процедура
+              </li>
+              <li>
+                <b>24/7</b>диспетчерское сопровождение
+              </li>
+            </ul>
+          </details>
+        </article>
+        <article class="case spot">
+          <p class="mono">Производственный холдинг · 12 филиалов</p>
+          <h3>Единый стандарт транспорта в регионах</h3>
+          <p class="case-n">
+            1 <small>отчёт</small>
+          </p>
+          <p>вместо 12 разрозненных: единый договор и сводная отчётность по всем городам присутствия.</p>
+          <details class="acc">
+            <summary>Задача, решение, результат</summary>
+            <dl class="case-story">
+              <div>
+                <dt class="mono">Задача</dt>
+                <dd>
+                  В каждом городе присутствия был свой перевозчик, свой уровень сервиса и свой формат отчётности —
+                  сводить расходы приходилось вручную.
+                </dd>
+              </div>
+              <div>
+                <dt class="mono">Решение</dt>
+                <dd>
+                  Заключили один рамочный договор, унифицировали классы автомобилей и требования к водителям, подключили
+                  филиалы к TMS-платформе ОТК.
+                </dd>
+              </div>
+              <div>
+                <dt class="mono">Результат</dt>
+                <dd>
+                  Одна сводная отчётность вместо двенадцати и прозрачное сравнение стоимости поездки между филиалами.
+                </dd>
+              </div>
+            </dl>
+            <ul class="case-kpi">
+              <li>
+                <b>12</b>филиалов в одном договоре
+              </li>
+              <li>
+                <b>1</b>сводный отчёт в месяц
+              </li>
+              <li>
+                <b>TMS</b>во всех регионах
+              </li>
+              <li>
+                <b>−15%</b>стоимости поездки
+              </li>
+            </ul>
+          </details>
+        </article>
       </div>
-      <a class="mg-textlink mg-mt" href="/kontakty/#faq">{t('Все вопросы и ответы ›')}</a>
+      <a class="more-link" href="/keysy/">
+        Все кейсы и отзывы
+        <svg>
+          <use href="#i-arrow" />
+        </svg>
+      </a>
     </div>
   </section>
 
-  <!-- ═══ CTA — the last full board ════════════════════════════════════════ -->
-  <section class="mg-cta">
-    <div class="mg-wrap mg-cta-in">
-      <div class="mg-cta-txt">
-        <h2 class="mg-h2">{t('Рассчитаем обслуживание по вашей маршрутной программе')}</h2>
-        <p class="mg-cta-p">{t('Пришлите список маршрутов или просто опишите задачу — вернёмся с расчётом и вариантами класса автомобилей.')}</p>
-      </div>
-      <div class="mg-btnrow">
-        <a class="mg-btn mg-btn-onsig-fill" href="https://t.me/otktrans" target="_blank" rel="noopener">Telegram</a>
-        <a class="mg-btn mg-btn-onsig-line" href="tel:+74957874095">Позвонить</a>
-        <a class="mg-btn mg-btn-onsig-line" href="/kontakty/">{t('Форма на сайте')}</a>
+  <section class="sec" id="faq">
+    <div class="wrap">
+      <p class="mark mono">
+        <b>07</b>
+        <span>FAQ</span>
+      </p>
+      <div class="faq">
+        <div class="faq-side">
+          <h2>Частые вопросы</h2>
+          <p>Не нашли свой вопрос — напишите, ответим в течение 15 минут в рабочее время.</p>
+          <a class="more-link" style="margin-top:0" href="/kontakty/#voprosy">
+            Все вопросы и ответы
+            <svg>
+              <use href="#i-arrow" />
+            </svg>
+          </a>
+        </div>
+        <div>
+          <details class="acc" name="faq" open>
+            <summary>
+              <i>01</i>Чем занимается ОТК?
+            </summary>
+            <p>
+              ОТК оказывает корпоративные транспортные услуги: аренда автомобилей с водителем, аренда авто с экипажем по
+              заявке, перевозка корреспонденции, обслуживание первых лиц компании и TMS-платформа для управления
+              поездками и расходами.
+            </p>
+          </details>
+          <details class="acc" name="faq">
+            <summary>
+              <i>02</i>Где вы работаете?
+            </summary>
+            <p>
+              Основная зона обслуживания — Москва и Московская область. Мы также обслуживаем корпоративных клиентов в
+              крупнейших городах России и организуем единый договор на все филиалы.
+            </p>
+          </details>
+          <details class="acc" name="faq">
+            <summary>
+              <i>03</i>Как происходит оплата?
+            </summary>
+            <p>
+              Все расчёты — безналичные, по договору с юридическим лицом. Ежемесячно вы получаете акт, счёт-фактуру и
+              детализированный отчёт по каждой поездке.
+            </p>
+          </details>
+          <details class="acc" name="faq">
+            <summary>
+              <i>04</i>Работаете ли вы по 44-ФЗ и 223-ФЗ?
+            </summary>
+            <p>
+              Да. Мы участвуем в конкурсах и аукционах по 44-ФЗ и 223-ФЗ, готовим полный пакет закупочной документации и
+              заключаем договоры на 12, 24, 36 месяцев и более.
+            </p>
+          </details>
+          <details class="acc" name="faq">
+            <summary>
+              <i>05</i>Что выгоднее: ваши услуги или свой водитель в штате?
+            </summary>
+            <p>
+              Аутсорсинг снимает постоянные затраты: покупку и амортизацию автомобилей, ТО и страхование, зарплату и
+              отпуска водителей, медконтроль и кадровый учёт. Вы платите за фактическое обслуживание, а замена водителя
+              или машины — наша ответственность.
+            </p>
+          </details>
+          <details class="acc" name="faq">
+            <summary>
+              <i>06</i>Как быстро можно начать?
+            </summary>
+            <p>
+              Расчёт — за один рабочий день, договор — в течение нескольких дней силами собственной юридической службы.
+              Стандартный запуск обслуживания занимает от 3 до 10 рабочих дней в зависимости от объёма парка.
+            </p>
+          </details>
+        </div>
       </div>
     </div>
   </section>
+
+  <script>
+    import '../scripts/home.js';
+  </script>
 </BaseLayout>
-
-<script>
-  // The one gesture on the site: the route line in «02 · Как мы работаем»
-  // draws itself the first time it scrolls into view. Nothing above the fold is
-  // ever hidden, so the h1 is a valid LCP candidate from the very first paint.
-  //
-  // The hidden state is armed only after this runs, so with JS disabled or
-  // failed the diagram renders complete. Under prefers-reduced-motion
-  // .mg-ready is never added at all, which is the same code path.
-  const route = document.querySelector<HTMLElement>('[data-route]');
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  if (route && 'IntersectionObserver' in window && !reduce) {
-    document.documentElement.classList.add('mg-ready');
-    const io = new IntersectionObserver((entries) => {
-      for (const e of entries) {
-        if (!e.isIntersecting) continue;
-        (e.target as HTMLElement).classList.add('mg-in');
-        io.unobserve(e.target);
-      }
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
-    io.observe(route);
-  }
-</script>

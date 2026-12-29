@@ -1,7 +1,13 @@
 ---
+import '../styles/fonts.css';
 import '../styles/global.css';
+import Sprite from '../components/Sprite.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { ORIGIN, type NavKey } from '../lib/site';
+import { breadcrumbLd, type Crumb } from '../lib/seo';
+import { typoHtml } from '../lib/typo';
 
 interface Props {
   title: string;
@@ -15,9 +21,13 @@ interface Props {
   ogImage?: string;
   /** Raw JSON-LD string(s) injected into <script type="application/ld+json">. */
   jsonLd?: string | string[];
-  active?: 'services' | 'fleet' | 'cases' | 'about' | 'blog' | 'contacts' | 'home';
+  /** Путь страницы после «Главной» — из него строится BreadcrumbList. */
+  breadcrumbs?: Crumb[];
+  active?: NavKey;
   /** Add <meta name="robots" content="noindex"> (e.g. the 404 page). */
   noindex?: boolean;
+  /** Показывать блок с призывом перед подвалом (на «Контактах» он не нужен). */
+  cta?: boolean;
 }
 
 const {
@@ -30,82 +40,130 @@ const {
   ogType = 'website',
   ogImage,
   jsonLd,
+  breadcrumbs,
   active = 'home',
   noindex = false,
+  cta = true,
 } = Astro.props;
 
-const origin = 'https://otktrans.ru';
-const canonical = new URL(path, origin).href;
+const canonical = new URL(path, ORIGIN).href;
 // Absolute OG image URL (social crawlers require absolute URLs). Defaults to a
 // representative photo; any page may override via the `ogImage` prop.
-const ogImageUrl = new URL(ogImage ?? '/og-cover.jpg', origin).href;
+const ogImageUrl = new URL(ogImage ?? '/og-cover.jpg', ORIGIN).href;
 const jsonLdBlocks = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+if (breadcrumbs?.length) jsonLdBlocks.push(breadcrumbLd(breadcrumbs));
+
+// Тело страницы проходит через typoHtml(): короткие предлоги и тире
+// привязываются неразрывным пробелом, чтобы не повисать в конце строки.
+// Микроразметка и мета-теги живут в <head> и сюда не попадают.
+const body = typoHtml(await Astro.slots.render('default'));
 ---
-<!DOCTYPE html>
+
+<!doctype html>
 <html lang="ru">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="/favicon.svg" />
-  <!-- matches the «Магистраль» sticky bar (--mg-ink-deep), so the browser
-       chrome continues the header instead of flashing the old steel blue -->
-  <meta name="theme-color" content="#20242B" />
-  <title>{title}</title>
-  <meta name="description" content={description} />
-  {keywords && <meta name="keywords" content={keywords} />}
-  {noindex && <meta name="robots" content="noindex" />}
-  <link rel="canonical" href={canonical} />
-  <meta property="og:type" content={ogType} />
-  <meta property="og:site_name" content="ОТК" />
-  <meta property="og:locale" content="ru_RU" />
-  <meta property="og:title" content={ogTitle ?? title} />
-  <meta property="og:description" content={ogDescription ?? description} />
-  <meta property="og:url" content={canonical} />
-  <meta property="og:image" content={ogImageUrl} />
-  <meta property="og:image:alt" content={ogTitle ?? title} />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content={ogTitle ?? title} />
-  <meta name="twitter:description" content={ogDescription ?? description} />
-  <meta name="twitter:image" content={ogImageUrl} />
-  <!-- PT Sans 700 carries the display block, i.e. the LCP element -->
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/ptsans-cyrillic-700.woff2" />
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/inter-cyrillic-400.woff2" />
-  {jsonLdBlocks.map((block) => (
-    <script type="application/ld+json" set:html={block} />
-  ))}
-  <slot name="head" />
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/favicon.svg" />
+    <!-- цвет интерфейса браузера совпадает с фоном страницы в обеих темах -->
+    <meta name="theme-color" content="#f2f4f7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a121c" media="(prefers-color-scheme: dark)" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {keywords && <meta name="keywords" content={keywords} />}
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content="ОТК" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:title" content={ogTitle ?? title} />
+    <meta property="og:description" content={ogDescription ?? description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:alt" content={ogTitle ?? title} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={ogTitle ?? title} />
+    <meta name="twitter:description" content={ogDescription ?? description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+    <!-- заголовки (самый крупный текст первого экрана) и основной текст -->
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      crossorigin
+      href="/fonts/sofia-sans-extra-condensed-cyrillic-wght-normal.woff2"
+    />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/onest-cyrillic-wght-normal.woff2" />
+    {jsonLdBlocks.map((block) => (
+      <script type="application/ld+json" set:html={block} />
+    ))}
+    <slot name="head" />
 
-  <!-- Яндекс.Метрика -->
-  <script is:inline>
-    (function(m,e,t,r,i,k,a){
-        m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
-        m[i].l=1*new Date();
-        for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
-        k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
-    })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=111825348', 'ym');
+    <!-- Яндекс.Метрика -->
+    <script is:inline>
+      (function (m, e, t, r, i, k, a) {
+        m[i] =
+          m[i] ||
+          function () {
+            (m[i].a = m[i].a || []).push(arguments);
+          };
+        m[i].l = 1 * new Date();
+        for (var j = 0; j < document.scripts.length; j++) {
+          if (document.scripts[j].src === r) {
+            return;
+          }
+        }
+        ((k = e.createElement(t)),
+          (a = e.getElementsByTagName(t)[0]),
+          (k.async = 1),
+          (k.src = r),
+          a.parentNode.insertBefore(k, a));
+      })(window, document, 'script', 'https://mc.yandex.ru/metrika/tag.js?id=111825348', 'ym');
 
-    ym(111825348, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
-  </script>
-  <!-- /Яндекс.Метрика -->
+      ym(111825348, 'init', {
+        ssr: true,
+        webvisor: true,
+        clickmap: true,
+        ecommerce: 'dataLayer',
+        referrer: document.referrer,
+        url: location.href,
+        accurateTrackBounce: true,
+        trackLinks: true,
+      });
+    </script>
+    <!-- /Яндекс.Метрика -->
 
-  <!-- Google tag (gtag.js) -->
-  <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-W80CGP1QE3"></script>
-  <script is:inline>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-W80CGP1QE3');
-  </script>
-  <!-- /Google tag -->
-</head>
-<body>
-  <noscript><div><img src="https://mc.yandex.ru/watch/111825348" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
-  <a href="#main" class="skip-link">Перейти к содержанию</a>
-  <Header active={active} />
-  <main id="main">
-    <slot />
-  </main>
-  <Footer />
-</body>
+    <!-- Google tag (gtag.js) -->
+    <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-W80CGP1QE3"></script>
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag('js', new Date());
+      gtag('config', 'G-W80CGP1QE3');
+    </script>
+    <!-- /Google tag -->
+  </head>
+  <body class:list={{ 'is-home': active === 'home' && path === '/' }}>
+    <noscript>
+      <div>
+        <img src="https://mc.yandex.ru/watch/111825348" style="position:absolute; left:-9999px;" alt="" />
+      </div>
+    </noscript>
+    <a href="#main" class="skip-link">
+      Перейти к содержанию
+    </a>
+    <Sprite />
+    <Header active={active} />
+    <main id="main">
+      <Fragment set:html={body} />
+      {cta && <CtaBand />}
+    </main>
+    <Footer />
+    <script>
+      import '../scripts/site.js';
+    </script>
+  </body>
 </html>

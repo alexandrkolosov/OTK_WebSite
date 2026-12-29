@@ -1,66 +1,7 @@
 ---
-/* О компании — «Магистраль».
-   A visual migration only: every Russian string below is byte-identical to the
-   previous version apart from the U+00A0 that t()/tt() insert, and the
-   BaseLayout props (title, description, path, active, jsonLd) are untouched.
-
-   How the language is applied here:
-     · the hero is a route sign — blue tab, display block, one 4px ink rule,
-       then the four company specs as a platform board in signal blue. The
-       stats strip IS that board: «10+ / 150+ / 500+ / РФ» set at poster scale,
-       tabular, because numerals are the feature.
-     · the three sections are indexed 01–03. Where the section's own heading is
-       a single word («Миссия», «Команда») that word becomes the strip's
-       signage label and stays marked up as the <h2>, so the document outline
-       is unchanged while the type is. Only «Закупки» has a real headline of
-       its own, so that one uses <SectionHead kicker + title>.
-     · the director's quote is a floating panel — the one element type the
-       system allows to float on paper (radius 14, lift-2, 3px sig cap).
-     · the tender block is the page's specification sheet: a numbered clause
-       register on paper against a dark document register with its own numeral
-       column, and the sig CTA on paper where its fill clears 3:1.
-   Local CSS lives in the <style> block at the bottom; everything there is
-   annotated with the .mg-* name it should be promoted to. */
+/* О компании: миссия, цифры, команда, документы и раздел для закупок
+   (#tenders — на него ведёт ссылка «Тендеры и закупки» из подвала). */
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { Image } from 'astro:assets';
-import { img } from '../lib/img';
-import SectionHead from '../components/SectionHead.astro';
-import { t, tt } from '../lib/typo';
-
-const stats = tt([
-  { big: '10+', small: 'лет на рынке' },
-  { big: '150+', small: 'сотрудников в штате' },
-  { big: '500+', small: 'автомобилей в управлении' },
-  { big: 'РФ', small: 'крупнейшие города страны' },
-]);
-
-const team = tt([
-  { name: 'Мурад Ханмамедов', role: 'Генеральный директор' },
-  { name: 'Максим Язынин', role: 'Операционный директор' },
-  { name: 'Светлана Бутова', role: 'Руководитель проектов развития' },
-  { name: 'Екатерина Морякова', role: 'Менеджер по продажам проектов' },
-  { name: 'Руслан Судзиловский', role: 'Старший менеджер по транспорту' },
-  { name: 'Надежда Куликова', role: 'Старший логист' },
-  { name: 'Елена Меньшикова', role: 'Логист' },
-  { name: 'Григорий Михайлов', role: 'Механик по ремонту автомобилей' },
-]);
-
-const tenderPoints = tt([
-  'Участие в процедурах по 44-ФЗ и 223-ФЗ, коммерческих конкурсах и запросах предложений',
-  'Договоры на 12, 24, 36 месяцев и более с фиксацией ставки',
-  'Подготовка коммерческих предложений для обоснования НМЦК',
-  'Рекомендательные письма и опыт исполнения аналогичных контрактов',
-]);
-
-const tenderDocs = tt([
-  'Учредительные документы и выписка ЕГРЮЛ',
-  'Бухгалтерская отчётность и справка об отсутствии задолженности',
-  'Полисы страхования парка и ответственности перевозчика',
-  'Документы о лицензировании перевозок и медконтроле',
-  'Рекомендательные письма действующих клиентов',
-]);
-
-const nn = (i: number) => String(i + 1).padStart(2, '0');
 
 const jsonLd = JSON.stringify({
   '@context': 'https://schema.org',
@@ -82,265 +23,219 @@ const jsonLd = JSON.stringify({
   },
 });
 ---
+
 <BaseLayout
   title="О компании ОТК — корпоративные перевозки в Москве и регионах России"
   description="ОТК — транспортная компания для корпоративного рынка: более 10 лет на рынке, 150+ сотрудников в штате, 500+ автомобилей в управлении. Миссия, команда, документы, работа по 44-ФЗ и 223-ФЗ."
   path="/o-kompanii/"
   active="about"
   jsonLd={jsonLd}
+  breadcrumbs={[{ name: 'О компании', path: '/o-kompanii/' }]}
 >
-  <!-- ═══ hero + the stats strip as a platform board ════════════════════════ -->
-  <section class="mg-hero">
-    <div class="mg-wrap mg-hero-in">
-      <p class="mg-tab">{t('О компании')}</p>
-      <h1 class="mg-display">{t('Транспортный подрядчик, которому передают весь автопарк')}</h1>
-      <div class="mg-rule4" aria-hidden="true"></div>
-      <p class="mg-lead">{t('ОТК работает на корпоративном рынке более 10 лет: перевозка сотрудников, багажа и корреспонденции в Москве, Московской области и крупнейших городах России. Мы учитываем деликатность корпоративных задач и обеспечиваем сервис с высоким уровнем безопасности и комфорта.')}</p>
-    </div>
-
-    <div class="mg-specs ok-specs">
-      <div class="mg-wrap">
-        <div class="mg-specs-grid">
-          {stats.map((s) => (
-            <div class="mg-spec">
-              <div class="mg-spec-t">{s.big}</div>
-              <div class="mg-spec-s">{s.small}</div>
-            </div>
-          ))}
-        </div>
+  <header class="ph">
+    <div class="wrap">
+      <nav class="crumbs mono" aria-label="Навигационная цепочка">
+        <a href="/">Главная</a>
+        <span>/</span>
+        <span>О компании</span>
+      </nav>
+      <div class="ph-grid">
+        <h1>Транспортный подрядчик, которому передают весь автопарк</h1>
+        <p class="ph-lead">
+          ОТК работает на корпоративном рынке более 10 лет: перевозка сотрудников, багажа и корреспонденции в Москве,
+          Московской области и крупнейших городах России. Мы учитываем деликатность корпоративных задач и обеспечиваем
+          сервис с высоким уровнем безопасности и комфорта.
+        </p>
       </div>
+    </div>
+  </header>
+  <section class="sec">
+    <div class="wrap">
+      <dl class="facts-grid four">
+        <div>
+          <dt>
+            <span data-count="10">10</span>+
+          </dt>
+          <dd>лет на рынке</dd>
+        </div>
+        <div>
+          <dt>
+            <span data-count="150">150</span>+
+          </dt>
+          <dd>сотрудников в штате</dd>
+        </div>
+        <div>
+          <dt>
+            <span data-count="500">500</span>+
+          </dt>
+          <dd>автомобилей в управлении</dd>
+        </div>
+        <div>
+          <dt>РФ</dt>
+          <dd>крупнейшие города страны</dd>
+        </div>
+      </dl>
     </div>
   </section>
-
-  <!-- ═══ 01 · Миссия ══════════════════════════════════════════════════════ -->
-  <section class="mg-sec">
-    <div class="mg-wrap">
-      <div class="mg-strip">
-        <span class="mg-strip-n">01</span>
-        <span class="mg-strip-line" aria-hidden="true"></span>
-        <h2 class="mg-micro mg-strip-l">{t('Миссия')}</h2>
-      </div>
-
-      <div class="mg-split">
-        <div class="mg-split-txt">
-          <p class="mg-lead">{t('Помочь бизнесу решать сложные логистические вопросы без лишних временных и денежных затрат. Мы развиваем не только сервис, но и рабочие процессы: автоматизируем задачи, ускоряем документооборот и повышаем качество отчётности по поездкам.')}</p>
-          <p class="mg-h3">{t('ОТК превращает сложные логистические процессы в простые и понятные для любого клиента.')}</p>
+  <section class="sec">
+    <div class="wrap">
+      <p class="mark mono">
+        <b>01</b>
+        <span>Миссия</span>
+      </p>
+      <div class="about">
+        <div class="about-copy">
+          <p class="h3d about-say">
+            ОТК превращает сложные логистические процессы в простые и понятные для любого клиента.
+          </p>
+          <p class="big">
+            Помочь бизнесу решать сложные логистические вопросы без лишних временных и денежных затрат. Мы развиваем не
+            только сервис, но и рабочие процессы: автоматизируем задачи, ускоряем документооборот и повышаем качество
+            отчётности по поездкам.
+          </p>
         </div>
-
-        <figure class="mg-fig mg-panel ok-quote">
-          <blockquote class="ok-quote-q">{t('«Соответствие нормам, высоким стандартам качества и пожеланиям заказчика — наши главные приоритеты. Именно так на ежедневной основе решаются логистические вопросы по перевозке сотрудников и корреспонденции».')}</blockquote>
-          <figcaption class="ok-quote-cap">
-            <strong class="ok-quote-name">Мурад Ханмамедов</strong>
-            {t('Генеральный директор ОТК')}
+        <figure class="ceo">
+          <blockquote>
+            «Соответствие нормам, высоким стандартам качества и пожеланиям заказчика — наши главные приоритеты. Именно
+            так на ежедневной основе решаются логистические вопросы по перевозке сотрудников и корреспонденции».
+          </blockquote>
+          <figcaption>
+            <span class="ava" aria-hidden="true">
+              МХ
+            </span>
+            <span>
+              <b>Мурад Ханмамедов</b>
+              <small class="mono">Генеральный директор ОТК</small>
+            </span>
           </figcaption>
         </figure>
       </div>
     </div>
   </section>
-
-  <!-- ═══ 02 · Команда — a 1px-gap matrix, so the rules ARE the grid ════════ -->
-  <section class="mg-sec">
-    <div class="mg-wrap">
-      <div class="mg-strip">
-        <span class="mg-strip-n">02</span>
-        <span class="mg-strip-line" aria-hidden="true"></span>
-        <h2 class="mg-micro mg-strip-l">{t('Команда')}</h2>
-      </div>
-
-      <div class="mg-matrix mg-matrix-4 ok-flush ok-team">
-        {team.map((m, i) => (
-          <div class="mg-cell">
-            <span class="mg-cell-n">{nn(i)}</span>
-            <div class="mg-cell-t ok-name">{m.name}</div>
-            <div class="mg-micro ok-role">{m.role}</div>
-          </div>
-        ))}
-      </div>
+  <section class="sec">
+    <div class="wrap">
+      <p class="mark mono">
+        <b>02</b>
+        <span>Команда</span>
+      </p>
+      <ul class="team">
+        <li>
+          <span class="ava" aria-hidden="true">
+            МХ
+          </span>
+          <span>
+            <b>Мурад Ханмамедов</b>
+            <small class="mono">Генеральный директор</small>
+          </span>
+        </li>
+        <li>
+          <span class="ava" aria-hidden="true">
+            МЯ
+          </span>
+          <span>
+            <b>Максим Язынин</b>
+            <small class="mono">Операционный директор</small>
+          </span>
+        </li>
+        <li>
+          <span class="ava" aria-hidden="true">
+            СБ
+          </span>
+          <span>
+            <b>Светлана Бутова</b>
+            <small class="mono">Руководитель проектов развития</small>
+          </span>
+        </li>
+        <li>
+          <span class="ava" aria-hidden="true">
+            ЕМ
+          </span>
+          <span>
+            <b>Екатерина Морякова</b>
+            <small class="mono">Менеджер по продажам проектов</small>
+          </span>
+        </li>
+        <li>
+          <span class="ava" aria-hidden="true">
+            РС
+          </span>
+          <span>
+            <b>Руслан Судзиловский</b>
+            <small class="mono">Старший менеджер по транспорту</small>
+          </span>
+        </li>
+        <li>
+          <span class="ava" aria-hidden="true">
+            НК
+          </span>
+          <span>
+            <b>Надежда Куликова</b>
+            <small class="mono">Старший логист</small>
+          </span>
+        </li>
+        <li>
+          <span class="ava" aria-hidden="true">
+            ЕМ
+          </span>
+          <span>
+            <b>Елена Меньшикова</b>
+            <small class="mono">Логист</small>
+          </span>
+        </li>
+        <li>
+          <span class="ava" aria-hidden="true">
+            ГМ
+          </span>
+          <span>
+            <b>Григорий Михайлов</b>
+            <small class="mono">Механик по ремонту автомобилей</small>
+          </span>
+        </li>
+      </ul>
     </div>
   </section>
-
-  <!-- ═══ full-bleed photo band ═════════════════════════════════════════════ -->
-  <div class="ok-photo">
-    <Image
-      src={img('/img/1449965408869-eaa3f722e40d.jpg')}
-      alt="Руки водителя на руле во время поездки"
-      widths={[640, 960, 1280, 1600]}
-      sizes="100vw"
-      loading="lazy"
-    />
-  </div>
-
-  <!-- ═══ 03 · Закупки — the specification sheet ════════════════════════════ -->
-  <section id="tenders" class="mg-sec">
-    <div class="mg-wrap">
-      <SectionHead kicker="03 · Закупки" title="Тендеры, 44-ФЗ и 223-ФЗ" />
-
-      <div class="mg-split ok-block">
-        <div class="mg-split-txt">
-          <p class="mg-lead">{t('ОТК участвует в конкурсах и аукционах, работает с закупочными процедурами государственных и корпоративных заказчиков. Собственная юридическая служба готовит пакет документов и заключает договор в кратчайшие сроки.')}</p>
-
-          <!-- numbered clause register: .mg-reg-col / .mg-reg-item straight out
-               of the system sheet, run in one column instead of two -->
-          <div class="mg-reg-col ok-clauses">
-            {tenderPoints.map((point, i) => (
-              <div class="mg-reg-item">
-                <span class="mg-reg-n">{nn(i)}</span>
-                <div class="mg-reg-body"><p class="mg-reg-a">{point}</p></div>
-              </div>
-            ))}
-          </div>
+  <section class="sec">
+    <div class="wrap">
+      <p class="mark mono">
+        <b>03</b>
+        <span>Закупки</span>
+      </p>
+      <div class="tender" id="tenders">
+        <div>
+          <h3 class="h3d">Тендеры, 44-ФЗ и 223-ФЗ</h3>
+          <p>
+            ОТК участвует в конкурсах и аукционах, работает с закупочными процедурами государственных и корпоративных
+            заказчиков. Собственная юридическая служба готовит пакет документов и заключает договор в кратчайшие сроки.
+          </p>
+          <a class="btn btn-primary" href="/kontakty/">
+            Запросить пакет документов
+            <svg>
+              <use href="#i-arrow" />
+            </svg>
+          </a>
         </div>
-
-        <div class="ok-docs-col">
-          <div class="mg-panel">
-            <div class="mg-panel-h">
-              <span class="mg-micro">{t('Документы по запросу')}</span>
-            </div>
-            <!-- role="list" restores the semantics Safari drops from a list
-                 whose list-style is none -->
-            <ol class="ok-docs" role="list">
-              {tenderDocs.map((doc, i) => (
-                <li>
-                  <span class="ok-docs-n" aria-hidden="true">{nn(i)}</span>
-                  <span>{doc}</span>
-                </li>
-              ))}
+        <div class="tender-lists">
+          <div>
+            <h4 class="mono">Как работаем с закупками</h4>
+            <ol class="num">
+              <li>Участие в процедурах по 44-ФЗ и 223-ФЗ, коммерческих конкурсах и запросах предложений</li>
+              <li>Договоры на 12, 24, 36 месяцев и более с фиксацией ставки</li>
+              <li>Подготовка коммерческих предложений для обоснования НМЦК</li>
+              <li>Рекомендательные письма и опыт исполнения аналогичных контрактов</li>
             </ol>
           </div>
-          <a class="mg-btn mg-btn-fill" href="mailto:info@otktrans.ru?subject=Запрос%20документов%20для%20закупки">{t('Запросить пакет документов')}</a>
+          <div>
+            <h4 class="mono">Документы по запросу</h4>
+            <ol class="num">
+              <li>Учредительные документы и выписка ЕГРЮЛ</li>
+              <li>Бухгалтерская отчётность и справка об отсутствии задолженности</li>
+              <li>Полисы страхования парка и ответственности перевозчика</li>
+              <li>Документы о лицензировании перевозок и медконтроле</li>
+              <li>Рекомендательные письма действующих клиентов</li>
+            </ol>
+          </div>
         </div>
       </div>
     </div>
   </section>
 </BaseLayout>
-
-<style>
-  /* ── LOCAL COMPONENTS ────────────────────────────────────────────────────
-     Nothing below invents a colour, a radius or a rule thickness: every value
-     is a «Магистраль» token. Each block names the .mg-* class it should be
-     promoted to once more than one page needs it. */
-
-  /* PROMOTE AS: `.mg-strip h2 { margin: 0 }` in the section-head block.
-     When a section's only heading is its own word, that word runs as the
-     strip's signage label and stays an <h2>; the base h1–h6 bottom margin
-     would otherwise push it off the strip's centre line. */
-  .mg-strip h2 { margin: 0; }
-
-  /* PROMOTE AS: `.mg-flush { margin-top: 0 }`.
-     Every promoted content block (.mg-matrix, .mg-board, .mg-reg, …) carries
-     its own --mg-gap-block top margin, sized for a head that has a heading.
-     Under a head that is only the index strip, --mg-gap-head is already the
-     whole gap — see the note on .mg-head in global.css.
-     Written against the promoted class as well as the local one so the two
-     rules cannot tie on specificity and fall back to sheet order. */
-  .mg-matrix.ok-flush { margin-top: 0; }
-
-  /* PROMOTE AS: the counterpart — a block that follows a head WITH a heading.
-     .mg-split is the one promoted block with no top margin of its own, because
-     on the homepage it only ever appears under a title-less head. */
-  .ok-block { margin-top: var(--mg-gap-block); }
-
-  /* PROMOTE AS: `.mg-specs-num` — a platform board whose cells are numerals
-     rather than phrases. Same board, same rules, poster type scale. */
-  .ok-specs .mg-spec-t {
-    font-size: clamp(40px, 4.6vw, 66px);
-    line-height: 1.02;
-    letter-spacing: -0.015em;
-  }
-
-  /* PROMOTE AS: `.mg-quote` — a pull quote inside .mg-panel.
-     paper on ink-deep 13.66:1 · on-ink-70 on ink-deep 6.50:1 ·
-     the 2px sig-lift rule on ink 4.73:1. */
-  .ok-quote {
-    padding: clamp(26px, 3vw, 40px) clamp(22px, 2.6vw, 36px) clamp(24px, 2.6vw, 34px);
-  }
-  .ok-quote-q {
-    margin: 0;
-    font-family: var(--mg-f-disp);
-    font-weight: 700;
-    font-size: clamp(19px, 1.9vw, 26px);
-    line-height: 1.34;
-    letter-spacing: -0.005em;
-    color: var(--mg-on-ink);
-  }
-  .ok-quote-cap {
-    margin-top: clamp(20px, 2.2vw, 28px);
-    padding-top: 16px;
-    border-top: var(--mg-rule-2) solid var(--mg-sig-lift);
-    font-size: 14px;
-    line-height: 1.55;
-    color: var(--mg-on-ink-70);
-  }
-  .ok-quote-name {
-    display: block;
-    font-family: var(--mg-f-disp);
-    font-weight: 700;
-    font-size: 17px;
-    color: var(--mg-on-ink);
-  }
-
-  /* PROMOTE AS: `.mg-cell-roster` — a matrix cell that is a name and a rank.
-     The index plate is inline-sized so its 3px sig underline stays the width
-     of the numeral instead of stretching across the cell. */
-  .ok-team .mg-cell-n { align-self: flex-start; }
-  /* .mg-cell-t sets overflow-wrap:anywhere for long compound headings; a
-     surname must not be split mid-word unless the column truly cannot hold it */
-  .mg-cell-t.ok-name { overflow-wrap: break-word; hyphens: none; }
-  .ok-role { color: var(--mg-sig); }   /* sig on paper 6.87:1 */
-
-  /* PROMOTE AS: `.mg-photoband` — a full-bleed photograph used as a section
-     break. Same grade as the .mg-band image treatment. */
-  .ok-photo {
-    height: clamp(220px, 32vw, 440px);
-    background: var(--mg-ink-deep);
-    overflow: hidden;
-  }
-  .ok-photo :global(img) {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-    filter: grayscale(0.18) contrast(1.04);
-  }
-
-  /* the clause register is .mg-reg-col; inside .mg-split-txt (align-items:
-     flex-start) it has to be told to take the column's full width */
-  .ok-clauses { align-self: stretch; }
-
-  /* flex-start so the CTA keeps its own width; the panel is stretched back to
-     the column, because a shrink-to-fit board is not a board */
-  .ok-docs-col {
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: clamp(20px, 2.2vw, 28px);
-  }
-  .ok-docs-col .mg-panel { align-self: stretch; }
-
-  /* PROMOTE AS: `.mg-register` — a numbered list inside a dark panel, with the
-     same left numeral column as the departures board.
-     paper on ink-deep 13.66:1 · sig-tint on ink-deep 6.70:1 ·
-     hair-ink row rules are decorative separators, duplicated by the padding. */
-  .ok-docs { list-style: none; margin: 0; padding: 0; }
-  .ok-docs li {
-    display: grid;
-    grid-template-columns: 34px minmax(0, 1fr);
-    gap: 0 14px;
-    padding: 15px clamp(20px, 2.2vw, 28px);
-    border-top: var(--mg-rule-1) solid var(--mg-hair-ink);
-    font-size: 14.5px;
-    line-height: 1.55;
-    color: var(--mg-on-ink);
-  }
-  .ok-docs li:first-child { border-top: 0; }
-  .ok-docs-n {
-    font-family: var(--mg-f-disp);
-    font-weight: 700;
-    font-size: 14px;
-    letter-spacing: 0.02em;
-    color: var(--mg-sig-tint);
-    font-variant-numeric: tabular-nums;
-    font-feature-settings: "tnum" 1;
-  }
-</style>

@@ -1,436 +1,190 @@
 ---
-/* /uslugi/[slug]/ — «Магистраль».
-   One template, five pages, generated from src/lib/services.ts. The data is
-   never touched: everything below is layout.
-
-   The two elements that carry this page are set as instruments of the
-   language — «Условия» as a ruled specification sheet with a header row,
-   tabular numerals and a stacking (never sideways-scrolling) phone layout, and
-   «Как это работает» as the route diagram, whose four steps become four stops
-   on the line.
-
-   Copy is verbatim. t()/tt() insert U+00A0 and nothing else, and they run on a
-   COPY of the service: the three JSON-LD blocks are built from the raw
-   `service` prop, so no non-breaking space can leak into structured data.
-
-   One typographic liberty, reversible: the section index plates ([01]…[04])
-   and the FAQ indices are real indices into real lists. */
+/* /uslugi/[slug]/ — один шаблон на все страницы услуг. Тексты, условия и FAQ
+   лежат в src/lib/services.ts и здесь только раскладываются по блокам:
+   что входит и условия → как это работает → кому подходит → вопросы.
+   Микроразметка (Service и FAQPage) строится из тех же данных, поэтому текст
+   на странице и в разметке всегда совпадает. */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { services } from '../../lib/services';
-import { t, tt } from '../../lib/typo';
+import { ORIGIN, TELEGRAM } from '../../lib/site';
+import { faqLd, orgRef } from '../../lib/seo';
 
 export function getStaticPaths() {
-  return services.map((service) => ({
+  return services.map((service, i) => ({
     params: { slug: service.slug },
-    props: { service },
+    props: {
+      service,
+      prev: services[(i + services.length - 1) % services.length],
+      next: services[(i + 1) % services.length],
+    },
   }));
 }
 
-const { service } = Astro.props;
-const origin = 'https://otktrans.ru';
-const url = `${origin}/uslugi/${service.slug}/`;
-
-/* display copy — the raw prop above stays untouched for the JSON-LD below */
-const s = tt(service);
+const { service: s, prev, next } = Astro.props;
+const path = `/uslugi/${s.slug}/`;
 const nn = (i: number) => String(i + 1).padStart(2, '0');
 
 const jsonLd = [
   JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'Service',
-    name: service.name,
-    serviceType: service.serviceType,
+    name: s.name,
+    serviceType: s.serviceType,
     areaServed: 'Москва и Россия',
-    provider: { '@type': 'Organization', name: 'ОТК', url: origin },
-    description: service.seoDescription,
-    url,
+    provider: orgRef,
+    description: s.seoDescription,
+    url: `${ORIGIN}${path}`,
   }),
-  JSON.stringify({
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: service.faq.map((f) => ({
-      '@type': 'Question',
-      name: f.q,
-      acceptedAnswer: { '@type': 'Answer', text: f.a },
-    })),
-  }),
-  JSON.stringify({
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Главная', item: `${origin}/` },
-      { '@type': 'ListItem', position: 2, name: 'Услуги', item: `${origin}/uslugi/` },
-      { '@type': 'ListItem', position: 3, name: service.name, item: url },
-    ],
-  }),
+  faqLd(s.faq),
 ];
 ---
+
 <BaseLayout
-  title={service.seoTitle}
-  description={service.seoDescription}
-  path={`/uslugi/${service.slug}/`}
+  title={s.seoTitle}
+  description={s.seoDescription}
+  path={path}
   active="services"
   jsonLd={jsonLd}
+  breadcrumbs={[
+    { name: 'Услуги', path: '/uslugi/' },
+    { name: s.name, path },
+  ]}
 >
-  <!-- ═══ hero — a route sign, never animated ══════════════════════════════ -->
-  <section class="mg-hero">
-    <div class="mg-wrap mg-hero-in">
-      <nav class="sv-crumbs" aria-label="Хлебные крошки">
+  <header class="ph">
+    <div class="wrap">
+      <nav class="crumbs mono" aria-label="Навигационная цепочка">
         <a href="/">Главная</a>
-        <span aria-hidden="true">/</span>
+        <span>/</span>
         <a href="/uslugi/">Услуги</a>
-        <span aria-hidden="true">/</span>
-        <span class="sv-crumb-cur" aria-current="page">{s.name}</span>
+        <span>/</span>
+        <span>{s.name}</span>
       </nav>
-
-      <p class="mg-tab">Услуги</p>
-      <h1 class="mg-display">{s.name}</h1>
-      <div class="mg-rule4" aria-hidden="true"></div>
-      <div class="mg-hero-grid">
-        <p class="mg-lead">{s.heroLead}</p>
-        <div class="mg-hero-act">
-          <div class="mg-btnrow">
-            <a class="mg-btn mg-btn-fill" href="/kontakty/">{t('Заказать расчёт')}</a>
-            <a class="mg-btn mg-btn-line" href="https://t.me/otktrans" target="_blank" rel="noopener">Telegram</a>
+      <div class="ph-grid">
+        <h1>{s.name}</h1>
+        <div>
+          <p class="ph-lead">{s.heroLead}</p>
+          <div class="cta">
+            <a class="btn btn-primary" href="/kontakty/">
+              Заказать расчёт
+              <svg>
+                <use href="#i-arrow" />
+              </svg>
+            </a>
+            <a class="btn btn-ghost" href={TELEGRAM} target="_blank" rel="noopener">
+              Telegram
+            </a>
           </div>
         </div>
       </div>
     </div>
-  </section>
+  </header>
 
-  <!-- ═══ 01 — что входит, and the specification sheet ═════════════════════ -->
-  <section class="mg-sec">
-    <div class="mg-wrap">
-      <div class="mg-head">
-        <div class="mg-strip">
-          <span class="mg-strip-n">01</span>
-          <span class="mg-strip-line" aria-hidden="true"></span>
-        </div>
-        <h2 class="mg-h2">{t('Что входит')}</h2>
-      </div>
-
-      <div class="mg-split sv-block">
-        <div class="mg-split-txt">
-          <ul class="mg-list">
-            {s.whatIncludes.map((li) => (
-              <li><span class="mg-bullet" aria-hidden="true"></span><span>{li}</span></li>
+  <section class="sec">
+    <div class="wrap">
+      <p class="mark mono">
+        <b>01</b>
+        <span>Что входит</span>
+      </p>
+      <div class="sv-in">
+        <div>
+          <h2 class="mono">Что входит</h2>
+          <ul class="tick">
+            {s.whatIncludes.map((x) => (
+              <li>{x}</li>
             ))}
           </ul>
         </div>
-
-        <div class="sv-sheet">
-          <table class="sv-spec">
-            <caption class="mg-micro">Условия</caption>
-            <thead>
-              <tr>
-                <th aria-hidden="true"></th>
-                <th scope="col">Параметр</th>
-                <th scope="col">Значение</th>
-              </tr>
-            </thead>
-            <tbody>
-              {s.conditions.map(([label, value], i) => (
-                <tr>
-                  <td class="sv-spec-n" aria-hidden="true">{nn(i)}</td>
-                  <th scope="row">{label}</th>
-                  <td>{value}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ═══ 02 — the route diagram ═══════════════════════════════════════════ -->
-  <section class="mg-sec">
-    <div class="mg-wrap">
-      <div class="mg-head">
-        <div class="mg-strip">
-          <span class="mg-strip-n">02</span>
-          <span class="mg-strip-line" aria-hidden="true"></span>
-        </div>
-        <h2 class="mg-h2">{t('Как это работает')}</h2>
-      </div>
-
-      <div class="mg-route" data-route>
-        <ol class="mg-stops">
-          {s.howItWorks.map((step, i) => (
-            <li class="mg-stop">
-              <span class="mg-stop-n">{nn(i)}</span>
-              <span class="mg-stop-track" aria-hidden="true">
-                {i === s.howItWorks.length - 1 && <span class="mg-stop-arrow"></span>}
-              </span>
-              <h3 class="mg-stop-t">{step.title}</h3>
-              <p class="mg-stop-b">{step.body}</p>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </div>
-  </section>
-
-  <!-- ═══ 03 — кому подходит · почему ОТК ══════════════════════════════════ -->
-  <section class="mg-sec">
-    <div class="mg-wrap">
-      <div class="mg-head">
-        <div class="mg-strip">
-          <span class="mg-strip-n">03</span>
-          <span class="mg-strip-line" aria-hidden="true"></span>
-        </div>
-      </div>
-
-      <div class="mg-split">
-        <div class="mg-split-txt">
-          <h2 class="mg-h2">{t('Кому подходит')}</h2>
-          <p class="mg-lead">{s.forWhom}</p>
-        </div>
-        <div class="mg-split-txt">
-          <h2 class="mg-h2">{t('Почему ОТК')}</h2>
-          <ul class="mg-list">
-            {s.whyOtk.map((li) => (
-              <li><span class="mg-bullet" aria-hidden="true"></span><span>{li}</span></li>
+        <div>
+          <h2 class="mono">Условия</h2>
+          <dl class="spec">
+            {s.conditions.map(([label, value]) => (
+              <div>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
             ))}
-          </ul>
+          </dl>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ═══ типовой сценарий — the page's one full-bleed ink board ═══════════ -->
-  <section class="sv-board">
-    <div class="mg-wrap sv-board-in">
-      <p class="mg-micro sv-board-k">{t('Типовой сценарий')}</p>
-      <p class="sv-board-p">{s.example}</p>
-    </div>
-  </section>
-
-  <!-- ═══ 04 — FAQ, a ruled register that opens ════════════════════════════ -->
-  <section class="mg-sec">
-    <div class="mg-wrap">
-      <div class="mg-head">
-        <div class="mg-strip">
-          <span class="mg-strip-n">04</span>
-          <span class="mg-strip-line" aria-hidden="true"></span>
-        </div>
-        <h2 class="mg-h2">{t('Частые вопросы')}</h2>
-      </div>
-
-      <div class="sv-faq sv-block">
-        {s.faq.map((f, i) => (
-          <details class="sv-q">
-            <summary class="sv-q-s">
-              <span class="sv-q-in">
-                <span class="sv-q-n" aria-hidden="true">{nn(i)}</span>
-                <span class="sv-q-t">{f.q}</span>
-                <span class="sv-q-mark" aria-hidden="true"></span>
-              </span>
-            </summary>
-            <div class="sv-q-a"><p>{f.a}</p></div>
-          </details>
+  <section class="sec">
+    <div class="wrap">
+      <p class="mark mono">
+        <b>02</b>
+        <span>Как это работает</span>
+      </p>
+      <ol class="route">
+        {s.howItWorks.map((step, i) => (
+          <li>
+            <b>{nn(i)}</b>
+            <h3>{step.title}</h3>
+            <p>{step.body}</p>
+          </li>
         ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap">
+      <p class="mark mono">
+        <b>03</b>
+        <span>Кому подходит</span>
+      </p>
+      <div class="sv-two">
+        <p class="sv-who">{s.forWhom}</p>
+        <div>
+          <h2 class="mono">Почему ОТК</h2>
+          <ol class="num">
+            {s.whyOtk.map((x) => (
+              <li>{x}</li>
+            ))}
+          </ol>
+        </div>
+      </div>
+      <div class="scene">
+        <p class="mono">Типовой сценарий</p>
+        <p>{s.example}</p>
       </div>
     </div>
   </section>
 
-  <!-- ═══ CTA — the last full board ════════════════════════════════════════ -->
-  <section class="mg-cta">
-    <div class="mg-wrap mg-cta-in">
-      <div class="mg-cta-txt">
-        <h2 class="mg-h2">{t('Рассчитаем услугу под вашу задачу за один рабочий день')}</h2>
-      </div>
-      <div class="mg-btnrow">
-        <a class="mg-btn mg-btn-onsig-fill" href="/kontakty/">{t('Оставить заявку')}</a>
-        <a class="mg-btn mg-btn-onsig-line" href="https://t.me/otktrans" target="_blank" rel="noopener">Telegram</a>
-        <a class="mg-btn mg-btn-onsig-line" href="tel:+74957874095">Позвонить</a>
+  <section class="sec">
+    <div class="wrap">
+      <p class="mark mono">
+        <b>04</b>
+        <span>FAQ</span>
+      </p>
+      <div class="faq">
+        <div class="faq-side">
+          <h2>Частые вопросы</h2>
+        </div>
+        <div>
+          {s.faq.map((f, i) => (
+            <details class="acc" name="svcfaq" open={i === 0}>
+              <summary>
+                <i>{nn(i)}</i>
+                {f.q}
+              </summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
       </div>
     </div>
   </section>
+
+  <div class="wrap sv-nav">
+    <a class="more-link" href={`/uslugi/${prev.slug}/`}>
+      ← {prev.name}
+    </a>
+    <a class="more-link" href={`/uslugi/${next.slug}/`}>
+      {next.name}
+      <svg>
+        <use href="#i-arrow" />
+      </svg>
+    </a>
+  </div>
 </BaseLayout>
-
-<style>
-  /* ────────────────────────────────────────────────────────────────────────
-     PAGE-LOCAL until a second page needs them. Every value below is a token
-     from src/styles/global.css — nothing new is invented here.
-
-     TO PROMOTE to global.css:
-       .sv-spec*   → .mg-spec-table — the ruled specification sheet. An
-                     IDENTICAL copy lives in src/pages/uslugi.astro; the two
-                     must be promoted together, not diverged.
-       .sv-crumbs  → .mg-crumbs — the sub-page breadcrumb row.
-       .sv-board*  → .mg-statement — a full-bleed ink board carrying one
-                     paragraph, the text-only sibling of .mg-band.
-       .sv-q*      → .mg-qreg — the FAQ register built on <details>.
-       .sv-block   → a generic "content block under a section head" top margin.
-     ──────────────────────────────────────────────────────────────────────── */
-
-  .sv-block { margin-top: var(--mg-gap-block); }
-
-  /* ── BREADCRUMBS ─────────────────────────────────────────────────────────
-     The links are 44px tall targets, so the row is a 44px band rather than a
-     line of 18px text. The separators are aria-hidden: the list is already a
-     nav landmark and a screen reader gains nothing from reading "slash". */
-  .sv-crumbs {
-    display: flex; flex-wrap: wrap; align-items: center;
-    gap: 0 9px; margin-bottom: clamp(14px, 1.6vw, 22px);
-    font-size: 13px; line-height: 1.4; color: var(--mg-ink-70);
-  }
-  .sv-crumbs a {
-    display: inline-flex; align-items: center; min-height: 44px;
-    color: var(--mg-sig); text-decoration: none;
-  }
-  .sv-crumbs a:hover { text-decoration: underline; text-underline-offset: 3px; }
-  .sv-crumb-cur { display: inline-flex; align-items: center; min-height: 44px; }
-
-  /* ── SPECIFICATION TABLE ───────────────────────────────────────────────────
-     A spec sheet in the «Магистраль» language: a 3px ink cap over a micro
-     header row, 1px hair rules between rows, a 2px ink foot, a left index
-     column and tabular numerals throughout. Below 760px every row becomes a
-     stacked block, so a phone never has to scroll a table sideways — and here
-     the term cell IS the row's label, which is why no cell needs a data-l. */
-  .sv-sheet { min-width: 0; }
-  .sv-spec {
-    width: 100%; border-collapse: collapse; text-align: left;
-    font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1;
-  }
-  .sv-spec caption { text-align: left; color: var(--mg-ink); padding-bottom: 14px; }
-  .sv-spec thead th {
-    font-family: var(--mg-f-text); font-weight: 600;
-    font-size: 11px; line-height: 1.4; letter-spacing: 0.12em; text-transform: uppercase;
-    color: var(--mg-ink-70); vertical-align: bottom;
-    padding: 0 clamp(14px, 1.6vw, 26px) 12px 0;
-    border-bottom: var(--mg-rule-3) solid var(--mg-ink);
-  }
-  .sv-spec tbody th, .sv-spec tbody td {
-    vertical-align: top; overflow-wrap: break-word;
-    padding: clamp(15px, 1.5vw, 19px) clamp(14px, 1.6vw, 26px) clamp(15px, 1.5vw, 19px) 0;
-    border-bottom: var(--mg-rule-1) solid var(--mg-hair);
-  }
-  .sv-spec tr > :last-child { padding-right: 0; }
-  .sv-spec tbody tr:last-child > * { border-bottom: var(--mg-rule-2) solid var(--mg-ink); }
-  .sv-spec tbody th {
-    font-family: var(--mg-f-disp); font-weight: 700;
-    font-size: 15px; line-height: 1.5; color: var(--mg-ink);
-  }
-  .sv-spec tbody td { font-size: 15px; line-height: 1.55; color: var(--mg-ink-70); }
-  /* two classes, so it beats `.sv-spec tbody td` on class count */
-  .sv-spec .sv-spec-n {
-    width: 40px; white-space: nowrap;
-    font-family: var(--mg-f-disp); font-weight: 700; font-size: 14px;
-    letter-spacing: 0.02em; color: var(--mg-sig);
-  }
-
-  @media (max-width: 760px) {
-    .sv-spec, .sv-spec caption, .sv-spec tbody, .sv-spec tr,
-    .sv-spec tbody th, .sv-spec tbody td { display: block; width: auto; }
-    .sv-spec thead {
-      position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
-      overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%);
-      white-space: nowrap; border: 0;
-    }
-    .sv-spec tbody tr {
-      border-top: var(--mg-rule-2) solid var(--mg-ink);
-      padding: 14px 0 20px;
-    }
-    .sv-spec tbody tr:first-child { border-top-width: var(--mg-rule-3); }
-    .sv-spec tbody tr:last-child { border-bottom: var(--mg-rule-2) solid var(--mg-ink); }
-    .sv-spec tbody th, .sv-spec tbody td,
-    .sv-spec tbody tr:last-child > * { border-bottom: 0; padding: 0; }
-    .sv-spec tbody th { margin-top: 4px; }
-    .sv-spec tbody th + td, .sv-spec tbody td + td { margin-top: 9px; }
-    .sv-spec .sv-spec-n { width: auto; }
-  }
-
-  /* ── STATEMENT BOARD — one paragraph, full bleed, flat ink ───────────────
-     The text-only sibling of .mg-band: same ink-deep fill, same edge-ink seams
-     where it meets paper. The paragraph is set in PT Sans 400 — the display
-     face at its ONLY other weight — which is what makes it read as a quoted
-     scenario rather than as another heading. */
-  .sv-board {
-    background: var(--mg-ink-deep); color: var(--mg-on-ink);
-    border-top: var(--mg-rule-1) solid var(--mg-edge-ink);
-    border-bottom: var(--mg-rule-1) solid var(--mg-edge-ink);
-  }
-  .sv-board :focus-visible { outline-color: var(--mg-paper); }
-  .sv-board-in {
-    padding-block: var(--mg-sec-ink);
-    display: grid; gap: clamp(20px, 2.4vw, 34px); align-items: start;
-  }
-  @media (min-width: 900px) {
-    .sv-board-in { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
-  }
-  .sv-board p { margin: 0; min-width: 0; }
-  .sv-board-k { color: var(--mg-sig-tint); }
-  .sv-board-p {
-    font-family: var(--mg-f-disp); font-weight: 400;
-    font-size: clamp(19px, 1.9vw, 26px); line-height: 1.45; letter-spacing: -0.005em;
-    max-width: 48ch;
-  }
-
-  /* ── FAQ REGISTER ────────────────────────────────────────────────────────
-     A ruled register that happens to open: 2px ink rules, an index numeral in
-     signal blue, and a marker drawn from two 2px rules — a plus that loses its
-     vertical stroke and becomes a minus. No chevron, no rotation, no radius.
-     The grid lives on an inner span, not on <summary> itself, so no browser
-     loses the disclosure behaviour to a display change. */
-  .sv-faq { max-width: 940px; }
-  .sv-q { border-top: var(--mg-rule-2) solid var(--mg-ink); }
-  .sv-q:last-child { border-bottom: var(--mg-rule-2) solid var(--mg-ink); }
-  .sv-q-s { display: block; cursor: pointer; list-style: none; }
-  .sv-q-s::-webkit-details-marker { display: none; }
-  .sv-q-in {
-    display: grid; grid-template-columns: 44px minmax(0, 1fr) 18px;
-    align-items: start; column-gap: 12px;
-    min-height: 44px; padding: 17px 0;
-  }
-  .sv-q-n {
-    font-family: var(--mg-f-disp); font-weight: 700; font-size: 14px;
-    letter-spacing: 0.02em; color: var(--mg-sig); padding-top: 5px;
-    font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1;
-  }
-  .sv-q-t {
-    font-family: var(--mg-f-disp); font-weight: 700;
-    font-size: clamp(17px, 1.5vw, 21px); line-height: 1.3; letter-spacing: -0.005em;
-    color: var(--mg-ink);
-  }
-  .sv-q-mark { position: relative; width: 18px; height: 18px; margin-top: 6px; }
-  .sv-q-mark::before, .sv-q-mark::after { content: ""; position: absolute; background: var(--mg-sig); }
-  .sv-q-mark::before { left: 0; right: 0; top: 8px; height: var(--mg-rule-2); }
-  .sv-q-mark::after {
-    top: 0; bottom: 0; left: 8px; width: var(--mg-rule-2);
-    transition: transform var(--mg-t);
-  }
-  .sv-q[open] .sv-q-mark::after { transform: scaleY(0); }
-  .sv-q-s:hover .sv-q-t { color: var(--mg-sig); }
-  .sv-q-a { padding: 0 18px 24px 56px; }
-  .sv-q-a p { font-size: 15px; line-height: 1.65; color: var(--mg-ink-70); max-width: 70ch; }
-  @media (max-width: 560px) {
-    .sv-q-in { grid-template-columns: 34px minmax(0, 1fr) 18px; column-gap: 10px; }
-    .sv-q-a { padding: 0 0 22px 44px; }
-  }
-</style>
-
-<script>
-  // The one gesture on the site: the route line in «02 · Как это работает»
-  // draws itself the first time it scrolls into view. Nothing above the fold
-  // is ever hidden, so the h1 stays a valid LCP candidate.
-  //
-  // The hidden state is armed only after this runs, so with JS disabled or
-  // failed the diagram renders complete. Under prefers-reduced-motion
-  // .mg-ready is never added at all, which is the same code path.
-  const route = document.querySelector<HTMLElement>('[data-route]');
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  if (route && 'IntersectionObserver' in window && !reduce) {
-    document.documentElement.classList.add('mg-ready');
-    const io = new IntersectionObserver((entries) => {
-      for (const e of entries) {
-        if (!e.isIntersecting) continue;
-        (e.target as HTMLElement).classList.add('mg-in');
-        io.unobserve(e.target);
-      }
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
-    io.observe(route);
-  }
-</script>

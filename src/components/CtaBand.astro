@@ -1,0 +1,35 @@
+---
+/* Тёмный блок с призывом в конце каждой страницы, кроме «Контактов»
+   (там вместо него сама заявка). */
+import { PHONE, PHONE_HREF, TELEGRAM } from '../lib/site';
+import { t } from '../lib/typo';
+---
+
+<section class="cta-band" id="cta">
+  <div class="wrap">
+    <div class="cta-in">
+      <h2>{t('Рассчитаем обслуживание по вашей маршрутной программе')}</h2>
+      <div>
+        <p>
+          {t(
+            'Пришлите список маршрутов или просто опишите задачу — вернёмся с расчётом и вариантами класса автомобилей.',
+          )}
+        </p>
+        <div class="cta">
+          <a class="btn btn-light" href={TELEGRAM} target="_blank" rel="noopener">
+            <svg>
+              <use href="#i-tg" />
+            </svg>
+            Telegram
+          </a>
+          <a class="btn btn-line" href={PHONE_HREF}>
+            Позвонить <span>{PHONE}</span>
+          </a>
+          <a class="btn btn-line" href="/kontakty/">
+            Форма на сайте
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

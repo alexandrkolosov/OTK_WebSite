@@ -22,5 +22,13 @@ Allow: /
 User-agent: YandexBot
 Allow: /
 
+# Алиса AI и быстрые ответы в Поиске Яндекса берут материалы через этих роботов.
+# Запрет (Disallow) для них убрал бы сайт из ответов Алисы — здесь он разрешён явно.
+User-agent: YandexAdditional
+Allow: /
+
+User-agent: YandexAdditionalBot
+Allow: /
+
 Sitemap: https://otktrans.ru/sitemap.xml
 Host: https://otktrans.ru
